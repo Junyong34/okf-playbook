@@ -1,6 +1,3 @@
-// "인용 검사" 탭. 스펙의 표시 규칙:
-//  - 모델에 주지 않은 문서를 인용함(unknownCitations) → 경고
-//  - 인용 없는 문장(uncitedSentences) → 경고가 아니라 "확인 필요" 목록 (사과·인사 문장도 여기에 들어간다)
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Card } from '@astryxdesign/core/Card';

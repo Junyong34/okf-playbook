@@ -1,4 +1,3 @@
-// 결과 맨 위 한 줄: 상태 · 모델 · 고른 개념 수 · 토큰 · 소요 시간
 import { useEffect, useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { HStack } from '@astryxdesign/core/Layout';
@@ -10,7 +9,6 @@ import { PHASE_LABEL } from '@/features/qa/labels.ts';
 import type { QaRun } from '@/features/qa/runs.ts';
 import { formatDuration, formatNumber } from '@/shared/utils/format.ts';
 
-// 생성 중에는 경과 시간을 0.1초마다 갱신한다.
 function useElapsed(run: QaRun): number {
   const [now, setNow] = useState(() => Date.now());
   const running = run.finishedAt === null;

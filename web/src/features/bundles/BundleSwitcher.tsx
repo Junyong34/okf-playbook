@@ -1,4 +1,3 @@
-// 사이드바 맨 위의 번들 선택기.
 import { Selector } from '@astryxdesign/core/Selector';
 import { RectangleStackIcon } from '@heroicons/react/24/outline';
 import { useBundles } from './BundleContext.ts';

@@ -1,4 +1,3 @@
-// 로컬 API 서버 실행: 키를 읽어 SDK adapter를 만들고 app을 띄운다.
 import Anthropic from '@anthropic-ai/sdk';
 import { createApp } from './app.ts';
 import { generate } from './generate.ts';

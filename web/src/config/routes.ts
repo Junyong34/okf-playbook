@@ -1,4 +1,3 @@
-// 라우트 경로와 좌측 메뉴 항목. 스펙: .scratch/okf-web-ui/spec.md "화면과 라우트"
 import type { IconType } from '@astryxdesign/core/Icon';
 import { BugAntIcon, ChatBubbleLeftRightIcon, ShareIcon } from '@heroicons/react/24/outline';
 import {
@@ -21,7 +20,7 @@ export type NavItem = {
   description: string;
   icon: IconType;
   selectedIcon: IconType;
-  isReady: boolean; // false면 메뉴에 "준비 중"으로 비활성화
+  isReady: boolean;
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [

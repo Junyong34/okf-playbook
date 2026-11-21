@@ -1,4 +1,3 @@
-// 웹 화면의 인용 칩 준비 (web/src/features/qa/citations.ts)
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citationSources, normalizeCitations } from '../web/src/features/qa/citations.ts';

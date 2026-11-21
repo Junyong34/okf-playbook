@@ -1,4 +1,3 @@
-// 로컬 API 서버 (server/app.ts, server/generate.ts). 생성기 seam에 가짜를 넣어 실제 HTTP로 검사한다.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';

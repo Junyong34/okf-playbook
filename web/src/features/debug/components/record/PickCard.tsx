@@ -1,4 +1,3 @@
-// 고른 개념 하나: 제목·경로, 고른 이유(키워드 점수·겹친 키워드 / 링크 출발점), 신뢰 등급과 주의.
 import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Layout';

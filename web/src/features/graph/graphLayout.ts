@@ -1,12 +1,9 @@
 import { UndirectedGraph } from 'graphology';
 import forceAtlas2Import, { type ForceAtlas2Settings, type ForceAtlas2SynchronousLayoutParameters } from 'graphology-layout-forceatlas2';
 import noverlapImport, { type NoverlapLayoutParameters } from 'graphology-layout-noverlap';
-// 루트 테스트(node --test)도 이 파일을 불러오므로 @okf 별칭 대신 상대 경로를 쓴다.
 import type { EdgeKind, Graph, GraphEdge, GraphNode } from '../../../../src/okf/graph.ts';
 import type { Bundle } from '../../../../src/okf/types.ts';
 
-// 두 레이아웃 패키지는 CommonJS라 루트(nodenext)와 웹(bundler)에서 default import 타입이 달라진다.
-// 실행할 때는 양쪽 모두 함수 자체가 들어오므로 쓰는 부분만 타입을 붙인다.
 const forceAtlas2 = forceAtlas2Import as unknown as {
   assign(graph: UndirectedGraph, params: ForceAtlas2SynchronousLayoutParameters): void;
   inferSettings(graph: UndirectedGraph): ForceAtlas2Settings;
@@ -35,18 +32,14 @@ export const EDGE_STYLES: Record<EdgeKind, { label: string; color: string }> = {
   attester: { label: '검증기', color: '#90631d' },
 };
 
-// 노드가 이보다 많으면 큰 그래프로 보고 노드를 작게, 보조 선을 숨겨 그린다.
 export const LARGE_GRAPH = 80;
 
-// 같은 두 개념 사이의 간선(방향·종류가 달라도)은 선 하나로 그린다.
-// kinds는 색을 고를 우선순위 순서다. 가장 흔한 본문 링크는 맨 뒤로 보낸다.
 export type DrawnEdge = {
   key: string;
   from: string;
   to: string;
   kinds: EdgeKind[];
   bidirectional: boolean;
-  // 같은 유형끼리 잇는 선(FAQ↔FAQ, 주제↔주제). 큰 그래프에서는 선택했을 때만 보인다.
   secondary: boolean;
 };
 
@@ -69,8 +62,6 @@ export function mergeEdges(nodes: readonly GraphNode[], edges: readonly GraphEdg
   return [...merged.values()];
 }
 
-// 노드가 모일 무리. 주제(Topic)는 자기 자신이 무리의 중심이고, 다른 개념은 이어진 주제를 따른다.
-// 주제가 없는 번들에서는 FAQ 카테고리, 그다음 문서 유형으로 묶는다.
 function clusterOf(nodes: readonly GraphNode[], drawn: readonly DrawnEdge[]): Map<string, string> {
   const types = new Map(nodes.map(({ path, type }) => [path, type]));
   const topics = new Map<string, string[]>();
@@ -102,8 +93,6 @@ function degrees(drawn: readonly DrawnEdge[]): Map<string, number> {
   return degree;
 }
 
-// 무리마다 큰 원 위에 자리를 주고 그 둘레에 구성원을 놓은 뒤, ForceAtlas2로 연결을 따라 다듬는다.
-// 시작 위치가 정해져 있어 같은 번들은 늘 같은 모양으로 그려진다.
 function forcePositions(graph: Graph): Map<string, { x: number; y: number }> {
   const drawn = mergeEdges(graph.nodes, graph.edges);
   const clusters = clusterOf(graph.nodes, drawn);
@@ -128,7 +117,6 @@ function forcePositions(graph: Graph): Map<string, { x: number; y: number }> {
     if (clusters.get(cluster) === cluster) network.addNode(cluster, { x: cx, y: cy, size: size(cluster) });
     const list = members.get(cluster) ?? [];
     const radius = 0.5 + Math.sqrt(list.length) * 0.4;
-    // 무리마다 시작 각도를 황금각만큼 돌려, 대칭인 시작 위치에서 노드가 한 줄에 갇히지 않게 한다.
     const offset = index * 2.39996;
     list.forEach((path, i) => {
       const a = offset + (i / list.length) * 2 * Math.PI;
@@ -206,7 +194,6 @@ export function conceptPositions(graph: Graph, layout: NodeLayout) {
   }
 
   if (layout === 'type') {
-    // 같은 유형의 노드는 한 구역에 모으고, 큰 유형은 여러 줄로 나눈다.
     const groups = new Map<string, GraphNode[]>();
     for (const node of nodes) {
       const group = groups.get(node.type);

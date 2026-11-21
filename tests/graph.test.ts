@@ -1,5 +1,3 @@
-// 9회차 피드백 루프: `pnpm test`의 graph 부분이 모두 통과하면 src/okf/graph.ts 구현이 끝난 것이다.
-// 단계별로: node --test --test-name-pattern="G1단계" "tests/**/*.test.ts"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
@@ -30,7 +28,7 @@ describe('G0단계 제공 함수 확인 (이미 통과)', () => {
     assert.ok(m.includes('  n0 -. 출처 .-> n1'));
     assert.ok(m.includes('  n0 -. 대체 .-> n1'));
     assert.ok(m.includes('  n0 --> n2'));
-    assert.ok(!m.some((l) => l.includes('README.md'))); // 개념이 아닌 파일은 그리지 않는다
+    assert.ok(!m.some((l) => l.includes('README.md')));
     assert.ok(m.some((l) => l.includes('n2["c.md') && l.endsWith(':::missing')));
   });
 });
@@ -46,7 +44,7 @@ describe('G1단계 buildGraph', () => {
     'processes/refunds.md': concept('type: Process\ntitle: 환불', '본문'),
     'references/faq.md': concept('type: Reference\ntitle: FAQ', '본문'),
   });
-  const graph = () => buildGraph(b); // 테스트마다 부른다: TODO면 테스트마다 실패 메시지가 보인다
+  const graph = () => buildGraph(b);
 
   test('노드는 index.md를 뺀 개념, 경로순, type·title', () => {
     assert.deepEqual(graph().nodes, [
@@ -104,7 +102,7 @@ describe('G1단계 buildGraph', () => {
     };
     const v02 = buildGraph(bundle({ ...files, 'index.md': '---\nokf_version: "0.2"\n---\n' }));
     assert.deepEqual(pairs(v02), ['policies/a.md -source-> references/faq.md (legacy)']);
-    assert.deepEqual(dangling(v02), ['policies/a.md -link-> policies/references/faq.md (missing)']); // 본문 링크는 대체 해석 없음
+    assert.deepEqual(dangling(v02), ['policies/a.md -link-> policies/references/faq.md (missing)']);
     const v03 = buildGraph(bundle({ ...files, 'index.md': '---\nokf_version: "0.3"\n---\n' }));
     assert.deepEqual(pairs(v03), []);
     assert.deepEqual(dangling(v03).length, 2);

@@ -1,4 +1,3 @@
-// 번들 루트 index.md의 번들 메타데이터(§8.1)를 읽는다. okf_version이 없으면 번들로 치지 않는다.
 import type { Bundle } from '@okf/types.ts';
 import { bundleVersion, frontmatterData, isBlank, readBundleFile } from '@okf/concept.ts';
 

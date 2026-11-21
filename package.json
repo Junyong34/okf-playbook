@@ -9,6 +9,8 @@
     "validate": "node cli/validate.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && pnpm --filter @okf-playbook/web typecheck",
+    "lint": "pnpm lint:comments",
+    "lint:comments": "node scripts/lint-comments.ts",
     "retrieve": "node cli/retrieve.ts",
     "prompt": "node cli/prompt.ts",
     "check-answer": "node cli/check-answer.ts",

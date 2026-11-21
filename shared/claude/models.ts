@@ -1,9 +1,7 @@
-// 웹과 서버가 사용하는 Claude 모델과 생성 옵션.
 export type ModelId = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5';
 
 type ModelOption = {
   id: ModelId;
-  // Claude API의 fallbacks: "default"를 지원하는가.
   serverFallback: boolean;
 };
 

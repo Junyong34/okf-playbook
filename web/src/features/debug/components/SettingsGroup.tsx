@@ -1,4 +1,3 @@
-// 설정 패널의 묶음 하나: 제목 + 설명 + 컨트롤들.
 import type { ReactNode } from 'react';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';

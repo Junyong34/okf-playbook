@@ -1,4 +1,3 @@
-// 상담원 답변 한 개. 고객에게 보이는 화면이라 내부 정보(고른 개념, 인용 검사)는 보여 주지 않는다.
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { ChatMessage, ChatMessageBubble, ChatSystemMessage } from '@astryxdesign/core/Chat';
 import { useAnnounce, useClipboard } from '@astryxdesign/core/hooks';

@@ -1,4 +1,3 @@
-// 웹 화면의 실행 목록 store (web/src/features/qa/runs.ts). 생성기 seam에 가짜를 넣어 수명주기를 검사한다.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createQaRuns, isRunning, type QaInput, type RunBundle, type RunPhase } from '../web/src/features/qa/runs.ts';
@@ -33,13 +32,11 @@ const result = (text: string, patch: Partial<GenerationResult> = {}): Generation
   ...patch,
 });
 
-// 조각을 흘려보내고 결과를 돌려주는 가짜
 const scripted = (deltas: string[], final: GenerationResult): Generate => async ({ onText }) => {
   for (const delta of deltas) onText(delta);
   return final;
 };
 
-// 끊길 때까지 기다리는 가짜. 끊기면 DOMException이 아닌 일반 Error로 reject한다.
 function hanging() {
   const calls: GenerateParams[] = [];
   const generate: Generate = (params) => {

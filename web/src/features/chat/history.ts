@@ -1,8 +1,3 @@
-// 상담 대화 기록: 실행(QaRun)에서 화면에 필요한 것만 남긴 ChatTurn과, 그 목록을 브라우저 저장소에 읽고 쓰는 함수.
-// - 문서 본문(prepared)은 저장하지 않는다. 상담 화면은 인용 링크용 providedPaths만 쓴다.
-// - 번들마다 최근 HISTORY_LIMIT개만 남긴다. 형식이 다르거나 깨졌으면 빈 기록으로 시작한다(마이그레이션 안 함).
-// - 생성 도중 저장된 실행(streaming)은 복원할 때 stopped로 바꾼다.
-// node 테스트가 별칭을 못 읽으므로 이 파일은 상대 경로로만 import한다.
 import type { QaRun, RunPhase } from '../qa/runs.ts';
 import type { GenerationError, Refusal } from '../../../../shared/claude/types.ts';
 
@@ -22,7 +17,6 @@ export type ChatTurn = {
   providedPaths: string[];
 };
 
-// localStorage가 이 모양을 만족한다. 테스트는 Map으로 만든 가짜를 넣는다.
 export type HistoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 type Stored = { version: typeof HISTORY_VERSION; bundles: Record<string, ChatTurn[]> };
@@ -72,7 +66,6 @@ export function loadHistory(storage: HistoryStorage, bundleId: string): ChatTurn
   );
 }
 
-// 저장에 실패해도(용량 초과, 저장소 막힘) 화면은 계속 쓴다. 기록만 남지 않는다.
 export function saveHistory(storage: HistoryStorage, bundleId: string, turns: readonly ChatTurn[]): void {
   const bundles = readAll(storage);
   if (turns.length === 0) delete bundles[bundleId];
@@ -81,6 +74,5 @@ export function saveHistory(storage: HistoryStorage, bundleId: string, turns: re
     if (Object.keys(bundles).length === 0) storage.removeItem(HISTORY_KEY);
     else storage.setItem(HISTORY_KEY, JSON.stringify({ version: HISTORY_VERSION, bundles } satisfies Stored));
   } catch {
-    // 무시한다
   }
 }

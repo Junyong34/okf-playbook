@@ -1,4 +1,3 @@
-// 질문 입력과 예시 질문. Cmd/Ctrl+Enter로 실행한다.
 import type { KeyboardEvent } from 'react';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { TextArea } from '@astryxdesign/core/TextArea';

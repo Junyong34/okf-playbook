@@ -1,5 +1,3 @@
-// 8회차 피드백 루프: `pnpm test`의 trust 부분이 모두 통과하면 src/okf/trust.ts 구현이 끝난 것이다.
-// 단계별로: node --test --test-name-pattern="T1단계" "tests/**/*.test.ts"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
@@ -83,8 +81,8 @@ describe('T2단계 trustTier', () => {
     const night = { by: 'process:nightly', at: '2026-07-02T00:00:00Z' };
     assert.equal(trustTier([human], '2026-07-01T00:00:00Z'), 'unverified');
     assert.equal(trustTier([human, night], '2026-07-01T00:00:00Z'), 'machine-confirmed');
-    assert.equal(trustTier([human, night], '2026-06-01T00:00:00Z'), 'human-reviewed'); // 같은 시각은 현재
-    assert.equal(trustTier([human, night], '2026-06-01T09:00:00+09:00'), 'human-reviewed'); // 오프셋을 반영해 비교
+    assert.equal(trustTier([human, night], '2026-06-01T00:00:00Z'), 'human-reviewed');
+    assert.equal(trustTier([human, night], '2026-06-01T09:00:00+09:00'), 'human-reviewed');
   });
 });
 
@@ -150,7 +148,7 @@ describe('T3단계 assess', () => {
     assert.equal(assess(fmOf('type: Policy\nstale_after: 2026-11-18T00:00:00Z'), NOW).stale, true);
   });
   test('읽을 수 없는 stale_after는 bad-date. stale은 false지만 신선하다고 보지도 않는다 (§5.5 MUST NOT)', () => {
-    for (const v of ['다음 분기', '2026-12-31T00:00:00']) { // 오프셋 없는 date-time도 무효 (§5)
+    for (const v of ['다음 분기', '2026-12-31T00:00:00']) {
       const a = assess(fmOf(`type: Policy\nstale_after: ${v}`), NOW);
       assert.equal(a.stale, false, v);
       assert.equal(a.fresh, false, v);

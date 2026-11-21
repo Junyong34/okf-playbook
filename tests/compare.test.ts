@@ -1,5 +1,3 @@
-// 6회차 피드백 루프: `pnpm test`의 compare 부분이 모두 통과하면 src/okf/compare.ts 구현이 끝난 것이다.
-// 단계별로: node --test --test-name-pattern="C1단계" "tests/**/*.test.ts"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
@@ -51,7 +49,6 @@ describe('C1단계 judge', () => {
 });
 
 describe('C2단계 compare', () => {
-  // 본문에는 "기간"이 없고 description에만 있다. 링크는 a → b.
   const b: Bundle = new Map(
     Object.entries({
       'a.md': '---\ntype: Policy\n---\n\n반품 신청 안내. [환불](b.md)\n',
@@ -62,7 +59,7 @@ describe('C2단계 compare', () => {
     { id: 'x1', text: '반품 신청', expected: ['a.md', 'b.md'] },
     { id: 'x2', text: '환불 기간', expected: ['b.md'] },
   ];
-  const rows = () => compare(b, qs, settings(3, 2)); // 테스트마다 실행해야 TODO 실패가 테스트별로 보인다
+  const rows = () => compare(b, qs, settings(3, 2));
 
   test('질문 순서가 바깥, 설정 순서가 안쪽이다', () => {
     assert.deepEqual(rows().map((r) => `${r.question.id}/${r.setting}`), [

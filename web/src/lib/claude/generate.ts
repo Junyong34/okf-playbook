@@ -1,4 +1,3 @@
-// 생성기 seam의 브라우저 adapter: /api/generate에 요청을 보내고 NDJSON 응답을 프로토콜 module로 읽는다.
 import { NDJSON, readGeneration } from '@claude/protocol.ts';
 import type { GenerateParams, GenerationResult } from '@claude/types.ts';
 
@@ -15,7 +14,6 @@ export async function generate({ request, settings, signal, onText }: GeneratePa
   return readGeneration(chunksOf(response.body.pipeThrough(new TextDecoderStream())), onText);
 }
 
-// ReadableStream의 for await는 Safari 26.4부터라 reader로 직접 읽는다. 중간에 멈추면 스트림을 취소한다.
 async function* chunksOf(stream: ReadableStream<string>): AsyncGenerator<string> {
   const reader = stream.getReader();
   try {

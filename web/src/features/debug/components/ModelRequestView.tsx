@@ -1,4 +1,3 @@
-// "모델 요청" 탭: SDK에 넘기는 파라미터, system·user 원문, JSON 내려받기.
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -11,7 +10,6 @@ import { downloadJson, timestampForFile } from '@/shared/utils/download.ts';
 import { formatNumber } from '@/shared/utils/format.ts';
 import { TextBlock } from '@/shared/ui/TextBlock.tsx';
 
-// 내려받는 파일: 입력 설정 + API 파라미터 + 요청 조립 기록 + (있으면) 결과·인용 검사
 function exportOf(run: QaRun) {
   return {
     exportedAt: new Date().toISOString(),

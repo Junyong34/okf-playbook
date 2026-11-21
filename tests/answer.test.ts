@@ -1,5 +1,3 @@
-// 5회차 피드백 루프: A단계 테스트가 모두 통과하면 src/okf/answer.ts 구현이 끝난 것이다.
-// 단계별로: node --test --test-name-pattern="A1단계" "tests/**/*.test.ts"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPrompt, checkAnswer, extractCitations, INSTRUCTION, splitSentences } from '../src/okf/answer.ts';

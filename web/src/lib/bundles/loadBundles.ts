@@ -1,6 +1,3 @@
-// 번들 읽기의 유일한 입구. 화면은 이 함수만 쓴다.
-// bundles/ 아래 디렉터리를 자동으로 찾는다 (config/bundles.ts). 지금은 빌드할 때 묶은 파일(import.meta.glob)을 읽고,
-// 배포할 때는 내부만 서버 fetch로 바꾼다. 그래서 지금도 Promise를 돌려준다.
 import type { Bundle } from '@okf/types.ts';
 import type { VoiceGuide } from '@okf/request.ts';
 import { DEFAULT_OPTIONS, type Options as RetrievalOptions } from '@okf/retrieve.ts';
@@ -13,15 +10,15 @@ import { toBundle } from './toBundle.ts';
 export type ConceptSummary = { path: string; title: string; type: string };
 
 export type LoadedBundle = {
-  id: string;           // URL ?bundle= 값 (bundles/ 아래 디렉터리 이름)
-  label: string;        // index.md title, 없으면 id
-  description: string;  // index.md description
-  root: string;         // 저장소 루트 기준 번들 루트 (bundles/<이름>)
+  id: string;
+  label: string;
+  description: string;
+  root: string;
   okfVersion: string;
   bundle: Bundle;
   voice: VoiceGuide | null;
   sampleQuestions: string[];
-  retrieval: RetrievalOptions; // 이 번들의 기본 검색 설정 (DEFAULT_OPTIONS + BUNDLE_SETTINGS.retrieval)
+  retrieval: RetrievalOptions;
   concepts: ConceptSummary[];
 };
 

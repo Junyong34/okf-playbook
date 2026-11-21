@@ -1,4 +1,3 @@
-// 좌측 메뉴 (Astryx shell-side-nav 템플릿 구조): 제목 → 번들 선택 → 화면 메뉴 → 상태
 import { useLocation } from 'react-router';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Icon } from '@astryxdesign/core/Icon';

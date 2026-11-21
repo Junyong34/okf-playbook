@@ -1,4 +1,3 @@
-// 디버깅 화면 오른쪽 열: 요약 한 줄 + 탭 네 개.
 import { Badge } from '@astryxdesign/core/Badge';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Icon } from '@astryxdesign/core/Icon';

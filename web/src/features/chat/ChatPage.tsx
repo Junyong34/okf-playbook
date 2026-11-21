@@ -1,6 +1,3 @@
-// 상담 화면 (/chat): 질문과 답변만 보인다. Astryx ai-chat 템플릿 구조(ChatLayout + ChatMessageList + ChatComposer).
-// 질문 하나에 모델 요청 하나(단일 턴). 이전 대화는 화면에만 남고 모델에는 보내지 않는다.
-// 대화는 번들마다 따로 있고 브라우저에 저장된다(session.ts). 다른 화면에 다녀오거나 새로고침해도 남는다.
 import { Fragment, useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
@@ -20,7 +17,6 @@ import { UserTurn } from './components/UserTurn.tsx';
 import { dayLabel, sameDay } from './dayLabel.ts';
 import { useChatSession } from './useChatSession.ts';
 
-// ChatLayout은 flex: 1로 남은 높이를 채운다. 부모가 높이를 가진 세로 flex여야 입력창이 바닥에 붙는다.
 const styles = stylex.create({
   chatFrame: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
 });

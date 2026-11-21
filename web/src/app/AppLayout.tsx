@@ -1,5 +1,3 @@
-// 모든 화면의 틀: 좌측 메뉴(AppShell sideNav) + 본문(라우트).
-// 번들은 URL 쿼리에서 정하므로 BundleProvider는 라우터 안에 둔다.
 import { Suspense } from 'react';
 import { Outlet } from 'react-router';
 import { AppShell } from '@astryxdesign/core/AppShell';

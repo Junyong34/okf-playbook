@@ -1,4 +1,3 @@
-// 개념 읽기 모듈: 파일 하나를 한 번 나누고 파싱한 결과와, 그 결과를 소비자가 같은 규칙으로 읽는지.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
@@ -28,8 +27,8 @@ describe('readFile', () => {
   });
   test('frontmatter 상태: absent · invalid · ok', () => {
     assert.deepEqual(readFile('a.md', '본문').frontmatter, { state: 'absent' });
-    assert.equal(readFile('a.md', '---\ntype: X\n').frontmatter.state, 'invalid'); // 열었는데 닫히지 않음 (§4)
-    assert.equal(readFile('a.md', '---\ntags:[x]\n---\n').frontmatter.state, 'invalid'); // 매핑이 아님
+    assert.equal(readFile('a.md', '---\ntype: X\n').frontmatter.state, 'invalid');
+    assert.equal(readFile('a.md', '---\ntags:[x]\n---\n').frontmatter.state, 'invalid');
     assert.equal(readFile('a.md', '---\ntype:\tX\n  bad: : :\n---\n').frontmatter.state, 'invalid');
     assert.deepEqual(readFile('a.md', '---\ntype: X\n---\n본문').frontmatter, { state: 'ok', data: { type: 'X' } });
   });
@@ -116,7 +115,7 @@ describe('번들 버전과 경로 필드 (§6.2, §8.1, §12.1)', () => {
   test('pathFields: 경로 필드를 순서대로, URL·범위 설명·빈 값은 뺀다', () => {
     const fm = {
       resource: 'tables/a.md',
-      sources: { resource: '/references/faq.md' }, // 대시 없는 항목 하나
+      sources: { resource: '/references/faq.md' },
       superseded_by: '/policies/new.md',
       computation: '',
       executor: { resource: 'https://example.com/run' },
@@ -146,9 +145,7 @@ describe('번들 버전과 경로 필드 (§6.2, §8.1, §12.1)', () => {
     for (const extra of [{ 'index.md': index('okf_version: "0.2"') }, {}] as Record<string, string>[]) {
       const b = bundle({ ...files, ...extra });
       assert.deepEqual(resolvePathField(b, 'policies/a.md', 'references/faq.md'), { target: 'references/faq.md', legacy: true });
-      // 파일 기준으로 찾히면 대체 해석을 하지 않는다
       assert.deepEqual(resolvePathField(b, 'policies/a.md', 'references/x.md'), { target: 'policies/references/x.md', legacy: false });
-      // 루트 기준으로도 없으면 파일 기준 결과를 그대로 준다
       assert.deepEqual(resolvePathField(b, 'policies/a.md', 'none.md'), { target: 'policies/none.md', legacy: false });
     }
   });

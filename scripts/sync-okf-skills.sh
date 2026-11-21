@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# 공식 OKF 스킬(okf-generate, okf-consume)을 고정 커밋에서 받아 저장소에 복사한다.
-#   Codex:       .agents/skills/<name>/
-#   Claude Code: .claude/skills/<name>/
-# 두 위치는 같은 내용이다. 스킬 파일은 직접 고치지 않고 이 스크립트로만 갱신한다.
-#
-# 사용법: scripts/sync-okf-skills.sh [커밋]   (기본값: 아래 COMMIT)
 set -euo pipefail
 
 REPO_URL="https://github.com/open-knowledge-format/open-knowledge-format.git"

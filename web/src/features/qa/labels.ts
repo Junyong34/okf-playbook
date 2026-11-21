@@ -1,4 +1,3 @@
-// 화면에 보여 줄 한국어 이름. OKF 값(신뢰 등급·주의·검색 방식)과 실행 상태를 사람 말로 바꾼다.
 import type { Caution, Tier } from '@okf/trust.ts';
 import type { Pick } from '@okf/retrieve.ts';
 import type { StopReason } from '@claude/types.ts';
@@ -45,5 +44,4 @@ export const STOP_REASON_LABEL: Record<StopReason, string> = {
   other: '기타',
 };
 
-// 고른 개념이 없을 때 상담 화면에 보여 주는 답. NO_EVIDENCE("확인할 수 없")와 맞춘다.
 export const NO_PICKS_ANSWER = '문의하신 내용은 현재 안내 자료에서 확인할 수 없습니다. 질문을 조금 더 구체적으로 남겨 주시면 다시 찾아보겠습니다.';

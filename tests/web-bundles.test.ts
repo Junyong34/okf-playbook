@@ -1,4 +1,3 @@
-// 웹 화면의 번들 자동 탐색 (web/src/lib/bundles/groupByBundle.ts)
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bundleIdOf, groupByBundle, orderBundleIds } from '../web/src/lib/bundles/groupByBundle.ts';

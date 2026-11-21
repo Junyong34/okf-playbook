@@ -25,7 +25,6 @@ function usageOf(message: FinalMessage): TokenUsage {
   };
 }
 
-// fallback 모델이 답했는지: usage.iterations에 fallback_message가 있으면 다른 모델이 이어 받은 것이다.
 function fallbackUsedOf(message: FinalMessage): boolean {
   const iterations = (message.usage as { iterations?: ReadonlyArray<{ type?: string }> | null }).iterations ?? [];
   return iterations.some((entry) => entry.type === 'fallback_message');
@@ -37,7 +36,6 @@ function refusalOf(message: FinalMessage): Refusal | null {
   return { category: details?.category ?? null, explanation: details?.explanation ?? null };
 }
 
-// SDK 최종 메시지 → 생성 결과. SDK를 부르지 않는 순수 매퍼라 메시지 예시로 테스트한다.
 export function toGenerationResult(message: FinalMessage): GenerationResult {
   return {
     text: textOf(message),
@@ -49,7 +47,6 @@ export function toGenerationResult(message: FinalMessage): GenerationResult {
   };
 }
 
-// 생성기 seam의 SDK adapter
 export async function generate(client: Anthropic, { request, settings, signal, onText }: GenerateParams): Promise<GenerationResult> {
   const stream = client.beta.messages.stream(toApiRequest(request, settings), { signal });
   stream.on('text', onText);

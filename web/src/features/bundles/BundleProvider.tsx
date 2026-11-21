@@ -1,5 +1,3 @@
-// 번들 목록을 읽고, URL 쿼리 ?bundle=<id>로 현재 번들을 정한다. 쿼리가 없거나 모르는 id면 첫 번들.
-// 번들이 하나도 없으면 화면 대신 안내를 보여 준다.
 import { use, useCallback, useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { loadBundles, type LoadedBundle } from '@/lib/bundles/loadBundles.ts';

@@ -1,5 +1,3 @@
-// CLI 인자 → 검색 설정. retrieve·prompt·check-answer·compare가 함께 쓴다.
-// 잘못된 값은 조용히 넘기지 않고 오류 문구를 돌려준다. (예: --max abc가 "고른 개념 없음"으로 보이면 근거 없음과 구별되지 않는다.)
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 import { DEFAULT_OPTIONS, type Options } from './retrieve.ts';
 
@@ -8,15 +6,14 @@ export type SearchArgs = {
   dir: string;
   now: Date;
   positionals: string[];
-  extra: Record<string, string | boolean | undefined>; // extra로 등록한 옵션 값
+  extra: Record<string, string | boolean | undefined>;
 };
 
 export type ParsedArgs = { ok: true; args: SearchArgs } | { ok: false; error: string };
 
 export type ParseConfig = {
-  // compare처럼 fields·링크 확장을 설정 목록이 정하는 CLI는 true. 그때 --fields·--no-links는 알 수 없는 옵션이다.
   fixedSetting?: boolean;
-  extra?: ParseArgsOptionsConfig; // CLI 고유 옵션 (예: check-answer --prompt)
+  extra?: ParseArgsOptionsConfig;
 };
 
 const intAtLeast = (raw: string, min: number): number | null => {
@@ -25,7 +22,6 @@ const intAtLeast = (raw: string, min: number): number | null => {
   return n >= min ? n : null;
 };
 
-// CLI가 --dir 없이 읽는 번들. 번들은 모두 bundles/ 아래에 둔다.
 export const DEFAULT_BUNDLE_DIR = 'bundles/knowledge';
 
 export function parseSearchArgs(argv: string[], config: ParseConfig = {}): ParsedArgs {
@@ -34,7 +30,7 @@ export function parseSearchArgs(argv: string[], config: ParseConfig = {}): Parse
     min: { type: 'string', default: String(DEFAULT_OPTIONS.minScore) },
     dir: { type: 'string', default: DEFAULT_BUNDLE_DIR },
     now: { type: 'string' },
-    'boost-meta': { type: 'boolean', default: false }, // title·tags 일치 가산 (fixedSetting에서도 받는다)
+    'boost-meta': { type: 'boolean', default: false },
   };
   if (!config.fixedSetting) {
     base.fields = { type: 'string', default: DEFAULT_OPTIONS.fields };
@@ -78,7 +74,6 @@ export function parseSearchArgs(argv: string[], config: ParseConfig = {}): Parse
   };
 }
 
-// CLI용: 실패하면 문구를 찍고 종료 코드 2로 끝낸다.
 export function searchArgsOrExit(argv: string[], usage: string, config: ParseConfig = {}): SearchArgs {
   const r = parseSearchArgs(argv, config);
   if (r.ok) return r.args;

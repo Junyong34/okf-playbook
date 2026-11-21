@@ -1,4 +1,3 @@
-// 질의응답 모듈: 검색 → 신뢰·수명 판정 → 프롬프트. 인용 검사는 실제로 준 문서와 비교한다.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ask } from '../src/okf/ask.ts';

@@ -4,7 +4,7 @@ OKF(Open Knowledge Format) v0.3을 학습하고, 반품·환불 지식 번들로
 
 ## 명령
 
-- 수정 후 확인: `pnpm test` · `pnpm typecheck` (루트 + web 타입 검사)
+- 수정 후 확인: `pnpm test` · `pnpm typecheck` (루트 + web 타입 검사) · `pnpm lint`
 - 번들을 고쳤으면: `pnpm validate bundles/<이름>`
 - 웹: `pnpm dev:api`(Express, 127.0.0.1:3001)와 `pnpm dev`(Vite)를 각각 실행한다. 키 없이도 디버깅 화면의 "조립만 보기"는 동작한다
 
@@ -18,7 +18,7 @@ okf-playbook/
 ├── GLOSSARY.md                # 용어집 (개념·메타 필드·인용 등 정한 말과 피할 말)
 ├── docs/                      # 학습 계획과 기록
 │   ├── README.md
-│   ├── adr/                   # 결정 기록 (0001-topic-retrieval: 주제 허브를 검색에서 다루는 방식)
+│   ├── adr/                   # 결정 기록. 코드 주석 대신 여기 적는다 (0001 주제 허브 검색, 0002 검증 규칙 코드, 0003 명세 해석, 0004 검색·인용 검사, 0005 웹 생성·상태, 0006 웹 플랫폼 제약)
 │   ├── agents/                # 에이전트 스킬 설정 (이슈 트래커, 라벨, 도메인 문서 규칙)
 │   ├── images/                # README용 웹 화면 스크린샷 (상담·디버깅·그래프)
 │   ├── okf-learning-plan.md   # 전체 학습·실습 계획 (기준 문서)
@@ -36,12 +36,15 @@ okf-playbook/
 │   ├── assets/                # 공용 CSS·퀴즈·OKF 검사기·경로 연습·bigram 실습
 │   └── learning-records/      # 익힌 것 기록 (0001-*.md)
 ├── .agents/skills/            # Codex용 공식 OKF 스킬 (okf-generate·okf-consume, 손대지 않음)
-├── .claude/skills/            # Claude Code용 같은 스킬 사본 (출처 커밋은 sync 스크립트의 COMMIT)
+├── .claude/skills/            # Claude Code용 같은 스킬 사본 (출처 커밋은 sync 스크립트의 COMMIT)과 저장소 스킬 delete-comment
 ├── scripts/
-│   └── sync-okf-skills.sh     # 공식 스킬을 고정 커밋에서 받아 위 두 위치에 복사 (pnpm okf:sync-skills [커밋])
+│   ├── sync-okf-skills.sh     # 공식 스킬을 고정 커밋에서 받아 위 두 위치에 복사 (pnpm okf:sync-skills [커밋])
+│   ├── lint-comments.ts       # 주석 금지 lint (pnpm lint:comments [--list 파일 · --strip 파일 · --update])
+│   └── comment-baseline.json  # 파일별 허용 주석 수. 줄이기만 한다 (래칫)
 ├── .scratch/                  # 로컬 Markdown 이슈·스펙 (필요할 때 생성)
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
-│   └── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙
+│   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙
+│   └── comment-cleanup/       # 주석 정리 기록과 우회 구현 이슈
 ├── source/                    # OKF로 변환하기 전 데이터
 │   └── sample-faq.json       # FAQ 테스트 샘플
 ├── bundles/                   # OKF 번들 모음. 번들 하나 = 하위 디렉터리 하나 (CLI 기본값은 bundles/knowledge)
@@ -105,6 +108,10 @@ okf-playbook/
 
 디렉터리를 추가하거나 옮기면 이 구조도를 함께 갱신한다. 새 번들은 `bundles/<이름>/`에 두고 그 `index.md`에 `okf_version`을 넣는다. 웹 화면은 `bundles/` 아래를 자동으로 찾는다. 예시 질문이나 다른 말투 설정이 필요할 때만 `web/src/config/bundles.ts`의 `BUNDLE_SETTINGS`에 적는다.
 
+## 주석 금지
+
+`src/`·`cli/`·`server/`·`shared/`·`tests/`·`scripts/`·`web/src/`에 코드 주석을 쓰지 않는다. 뜻은 이름·타입·테스트로 드러내고, 코드만 봐서는 알 수 없는 결정은 `docs/adr/`에 적고, 우회 구현은 `.scratch/` 이슈로 남긴다. `pnpm lint:comments`가 `scripts/comment-baseline.json`보다 주석이 늘면 실패한다. 도구 지시문(`/// <reference>`, `// @ts-expect-error`, `/* @vite-ignore */`)은 세지 않는다. 남은 주석을 정리할 때는 `/delete-comment` 스킬을 쓴다.
+
 ## 실습 코드 주의
 
 `src/okf/` 실습 함수(0003 `validate.ts`, 0004 `retrieve.ts`, 0005 `answer.ts`)는 사용자 요청으로 구현을 마쳤다(2026-11-18). 0006 `compare.ts`의 `judge`·`compare`도 사용자 요청으로 채웠다. 0007 `provenance.ts`의 `checkAttribution`·`trace`와 `knowledge/references/returns-faq.md`·`returns.md` 출처도 사용자 요청으로 채웠다. 0008 `trust.ts`의 `normalizeVerified`·`trustTier`·`assess`도 사용자 요청으로 채웠다. 0009 `graph.ts`의 `buildGraph`·`backlinks`도 사용자 요청으로 채웠다(2026-11-19). 2026-11-19 사용자 요청으로 v0.3 마이그레이션(코드·실습·learn)을 에이전트가 진행했다. 공식 저장소는 `open-knowledge-format/open-knowledge-format`(v0.3, 뷰어·공식 스킬 포함)이고 옛 `GoogleCloudPlatform/open-knowledge-format`(v0.2)은 deprecated다. 받을 때는 이 저장소 밖(`/tmp/okf-official` 등)에 받는다. `verified`의 `human:` 기록은 사용자가 직접 대조한 뒤 사용자가 적는다. 에이전트가 대신 `human:`을 적지 않는다. 새 레슨에서 TODO 실습을 만들면 사용자가 요청하기 전에는 채우지 않는다. 사용자가 요청하지 않으면 채우지 않는다. 테스트 실패가 `Error: TODO …`라면 버그가 아니라 남은 실습이다. 모범 답안은 각 레슨 HTML 안에 접혀 있다.
@@ -115,7 +122,7 @@ okf-playbook/
 
 `okf-generate`(번들 작성·수정·이전·검증)와 `okf-consume`(번들에서 답하기, 읽기 전용)는 공식 저장소 `open-knowledge-format/open-knowledge-format`의 스킬을 그대로 넣은 것이다. Codex는 `.agents/skills/`, Claude Code는 `.claude/skills/`에서 읽는다. 두 사본은 같아야 하므로 직접 고치지 않고 `pnpm okf:sync-skills [커밋]`으로만 갱신한다. 이 저장소에 맞춘 규칙은 스킬 파일이 아니라 이 문서와 `docs/team-rules.md`에 둔다.
 
-**검증은 TS 검증기(`pnpm validate`)가 기준이다.** `okf-generate` 8단계의 `python3 scripts/validate.py <bundle-root>`는 이 저장소에서 `pnpm validate <bundle-root>`로 바꿔 실행한다. 공식 검증기 규칙은 `src/okf/validate.ts`로 옮겨 두었고(규칙 이름과 공식 코드 W103 등의 대응은 `src/okf/types.ts`의 `Rule` 주석), Attested Computation 규칙(§10)만 아직 없다. 새 검증 규칙은 Python이 아니라 `validate.ts`와 `tests/validate.test.ts`에 추가한다. 공식 검증기는 판정을 대조할 때만 쓴다: `pnpm okf:validate bundles/knowledge`(Python과 PyYAML이 필요하고 `uv`가 PyYAML을 임시로 받는다). 두 결과가 다르면 명세를 읽고 어느 쪽이 맞는지 확인한 뒤 TS를 고친다. `okf-consume`의 `scripts/scan.py`는 `pnpm okf:scan bundles/knowledge [--current --stale --deprecated --unverified --grep 텍스트]`로 돌린다. `okf-generate`의 `verified` 규칙(이번 실행에서 만든 내용에 검토 기록 금지, `human:` id는 본인이 알려 줄 때만)은 이 문서의 `human:` 규칙과 같은 뜻이다.
+**검증은 TS 검증기(`pnpm validate`)가 기준이다.** `okf-generate` 8단계의 `python3 scripts/validate.py <bundle-root>`는 이 저장소에서 `pnpm validate <bundle-root>`로 바꿔 실행한다. 공식 검증기 규칙은 `src/okf/validate.ts`로 옮겨 두었고(규칙 이름과 공식 코드 W103 등의 대응은 `docs/adr/0002-ts-validator-rule-codes.md`), Attested Computation 규칙(§10)만 아직 없다. 새 검증 규칙은 Python이 아니라 `validate.ts`와 `tests/validate.test.ts`에 추가한다. 공식 검증기는 판정을 대조할 때만 쓴다: `pnpm okf:validate bundles/knowledge`(Python과 PyYAML이 필요하고 `uv`가 PyYAML을 임시로 받는다). 두 결과가 다르면 명세를 읽고 어느 쪽이 맞는지 확인한 뒤 TS를 고친다. `okf-consume`의 `scripts/scan.py`는 `pnpm okf:scan bundles/knowledge [--current --stale --deprecated --unverified --grep 텍스트]`로 돌린다. `okf-generate`의 `verified` 규칙(이번 실행에서 만든 내용에 검토 기록 금지, `human:` id는 본인이 알려 줄 때만)은 이 문서의 `human:` 규칙과 같은 뜻이다.
 
 ### Issue tracker
 

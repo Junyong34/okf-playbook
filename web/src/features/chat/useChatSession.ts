@@ -1,4 +1,3 @@
-// 번들 하나의 상담 대화(session.ts)를 화면에 잇는 adapter.
 import { useSyncExternalStore } from 'react';
 import { useQaSessions } from '@/features/qa/sessions.ts';
 import type { ChatTurn } from './history.ts';

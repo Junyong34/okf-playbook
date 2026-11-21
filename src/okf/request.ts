@@ -1,14 +1,7 @@
-// 모델 요청 조립: 고른 개념 + 말투 설정 + 오늘 날짜 + 질문 → 모델 요청과 요청 조립 기록.
-// 웹 화면(상담·디버깅)이 쓴다. CLI의 buildPrompt(answer.ts)는 복사·붙여넣기용 문자열 하나라서 그대로 둔다.
-// 스펙: .scratch/okf-web-ui/spec.md "처리 흐름"
-//  - system = 지시문 + 말투 설정 → 질문이 바뀌어도 같아서 프롬프트 캐시를 쓸 수 있다
-//  - user   = 오늘 날짜 + 문서 묶음 + 질문
-// 이 모듈은 SDK를 모른다. 모델 요청을 SDK 파라미터로 바꾸는 일은 호출하는 쪽(web/src/lib/claude)이 한다.
 import type { Bundle } from './types.ts';
 import type { Pick } from './retrieve.ts';
 import { readBundleFile, splitFrontmatter, toConcept } from './concept.ts';
 
-// 웹 화면용 지시문. 0005의 INSTRUCTION에 말투 설정과 함께 쓸 규칙을 더했다.
 export const MODEL_INSTRUCTION = [
   '제공한 문서 내용으로 고객 문의에 답하고, 정책·절차 주장마다 근거 문서 경로를 표시해 줘.',
   '규칙:',
@@ -23,22 +16,18 @@ export const MODEL_INSTRUCTION = [
 
 export const DEFAULT_TIME_ZONE = 'Asia/Seoul';
 
-// 말투 설정: 번들 밖의 가이드 문서 (GLOSSARY "말투 설정")
 export type VoiceGuide = { path: string; text: string };
 
-// 모델 요청: 생성 단계에서 모델에 실제로 보내는 내용 (모델 선택은 호출하는 쪽이 더한다)
 export type ModelRequest = {
   system: string;
   messages: [{ role: 'user'; content: string }];
 };
 
-// ── 요청 조립 기록 ──────────────────────────────────────────────────
-// 질문 하나에서 모델 요청이 만들어진 과정. 답변과 인용 검사는 담지 않는다 (GLOSSARY "요청 조립 기록").
 export type AssembledDocument = {
   path: string;
   title: string;
-  pick: Pick;              // 고른 이유 (keyword 점수·겹친 키워드 / link 출발 개념)
-  bodyChars: number;       // 모델에 넣은 본문 글자 수
+  pick: Pick;
+  bodyChars: number;
   frontmatterRemoved: boolean;
 };
 
@@ -54,12 +43,12 @@ export type AssemblyStep =
 export type AssemblyRecord = {
   question: string;
   today: string;
-  providedPaths: string[]; // 모델에 준 문서 경로. 인용 검사(checkAnswer)가 이 목록과 비교한다
+  providedPaths: string[];
   steps: AssemblyStep[];
 };
 
 export type Assembled = {
-  request: ModelRequest | null; // 고른 개념이 없으면 null (모델 요청 생략)
+  request: ModelRequest | null;
   record: AssemblyRecord;
 };
 
@@ -69,7 +58,6 @@ export type BuildOptions = {
   timeZone?: string;
 };
 
-// now를 그 시간대의 YYYY-MM-DD로 쓴다. 'en-CA'는 날짜를 ISO 순서(연-월-일)로 쓰는 로캘이다.
 export function formatToday(now: Date, timeZone: string = DEFAULT_TIME_ZONE): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
@@ -85,7 +73,6 @@ export function buildModelRequest(bundle: Bundle, question: string, picks: Pick[
     return { request: null, record: { question, today, providedPaths: [], steps } };
   }
 
-  // 고른 순서대로 본문만 넣는다. frontmatter는 검색에만 쓴다 (buildPrompt와 같은 규칙).
   const documents: AssembledDocument[] = [];
   const blocks: string[] = [];
   for (const pick of picks) {

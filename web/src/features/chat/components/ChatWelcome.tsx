@@ -1,4 +1,3 @@
-// 대화가 비어 있을 때: 인사와 예시 질문 카드.
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Icon } from '@astryxdesign/core/Icon';

@@ -1,5 +1,3 @@
-// 3회차 피드백 루프: `pnpm test`가 모두 통과하면 src/okf/validate.ts 구현이 끝난 것이다.
-// 단계별로 보려면: node --test --test-name-pattern="1단계" tests/
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
@@ -8,8 +6,6 @@ import { readFile } from '../src/okf/concept.ts';
 import type { Bundle } from '../src/okf/types.ts';
 
 const bundle = (files: Record<string, string>): Bundle => new Map(Object.entries(files));
-// 이슈를 "level rule file" 한 줄로 줄여 비교한다. 메시지 문구는 자유.
-// 대부분의 사례는 루트 index.md 없이 파일 몇 개만 둔다. 그때마다 붙는 missing-root-index는 따로 시험하고 여기서는 뺀다.
 const summary = (b: Bundle, options = {}) =>
   validateBundle(b, options).filter((i) => i.rule !== 'missing-root-index').map((i) => `${i.level} ${i.rule} ${i.file}`);
 

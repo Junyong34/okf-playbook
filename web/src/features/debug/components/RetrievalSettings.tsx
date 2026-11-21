@@ -1,4 +1,3 @@
-// 검색 설정: CLI의 --fields, --no-links, --max, --min, --boost-meta
 import { HStack, StackItem } from '@astryxdesign/core/Layout';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';

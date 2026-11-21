@@ -1,4 +1,3 @@
-// Astryx LinkProvider에 끼울 링크: href를 React Router의 to로 넘겨 페이지를 새로 읽지 않고 이동한다.
 import type { ComponentPropsWithoutRef, Ref } from 'react';
 import { Link } from 'react-router';
 

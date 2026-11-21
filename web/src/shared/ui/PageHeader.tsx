@@ -1,4 +1,3 @@
-// 화면 상단 머리글: 제목·설명과 오른쪽 동작 버튼.
 import type { ReactNode } from 'react';
 import { LayoutHeader } from '@astryxdesign/core/Layout';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Layout';

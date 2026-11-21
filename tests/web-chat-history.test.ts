@@ -1,5 +1,3 @@
-// 상담 대화 기록(web/src/features/chat/history.ts·session.ts·dayLabel.ts)과 번들별 store 모음(qa/registry.ts).
-// 저장소는 Map으로 만든 가짜, 생성기는 runs.ts 테스트처럼 가짜를 넣는다.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -202,7 +200,7 @@ describe('createRegistry', () => {
     let finish!: (r: GenerationResult) => void;
     const registry = createRegistry(() => createQaRuns({ generate: () => new Promise((resolve) => { finish = resolve; }) }));
     const done = registry.get('knowledge').start(source, input());
-    registry.get('mart'); // 다른 번들로 이동
+    registry.get('mart');
     finish(result('답'));
     await done;
     assert.equal(registry.get('knowledge').getRuns()[0].phase, 'done');

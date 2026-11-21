@@ -73,7 +73,7 @@ flowchart TD
 - 신뢰 등급은 `generated.at` 이후의 현재 검토 기록만 보고 정한다. 없으면 `unverified`, `human:` 기록이 있으면 `human-reviewed`, 나머지는 `machine-confirmed`다.
 - `status`(draft·deprecated), `stale_after` 경과, 읽을 수 없는 `verified` 항목에는 주의를 붙인다. deprecated면 `superseded_by`를 번들 경로로 풀어 `replacement`에 담는다.
 - 주의가 있어도 개념을 빼지 않는다(명세 §5.3). 대체 개념을 고른 개념에 더하지도 않는다.
-- 고도화 포인트: 이 판정은 모델에 전혀 전달되지 않고, 디버깅 화면 `PickCard`의 배지로만 보인다. 가장 비어 있는 자리다. `buildModelRequest()`의 시그니처를 `AssessedPick[]`로 넓히면 `<document status="deprecated" tier="unverified">` 같은 표시를 붙일 수 있다. `ask.ts` 주석에도 "0008 실습 5단계에서 정한다"는 미결 항목으로 남아 있다.
+- 고도화 포인트: 이 판정은 모델에 전혀 전달되지 않고, 디버깅 화면 `PickCard`의 배지로만 보인다. 가장 비어 있는 자리다. `buildModelRequest()`의 시그니처를 `AssessedPick[]`로 넓히면 `<document status="deprecated" tier="unverified">` 같은 표시를 붙일 수 있다. 아직 넘기지 않는다는 결정은 `docs/adr/0004-retrieval-prompt-citation-check.md`에 있다.
 
 ### 2-5. 모델 요청 조립, 말투 설정 포함 (`src/okf/request.ts`의 `buildModelRequest()`)
 

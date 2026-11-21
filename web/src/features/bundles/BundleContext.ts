@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { LoadedBundle } from '@/lib/bundles/loadBundles.ts';
 
-// URL 쿼리 이름: /chat?bundle=knowledge
 export const BUNDLE_PARAM = 'bundle';
 
 export type BundleContextValue = {

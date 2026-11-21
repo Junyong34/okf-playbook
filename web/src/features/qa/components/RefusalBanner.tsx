@@ -3,7 +3,7 @@ import type { Refusal } from '@claude/types.ts';
 
 type RefusalBannerProps = {
   refusal: Refusal;
-  showDetails?: boolean; // 디버깅 화면에서만 분류와 설명을 보여 준다
+  showDetails?: boolean;
 };
 
 export function RefusalBanner({ refusal, showDetails = false }: RefusalBannerProps) {

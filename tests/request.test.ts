@@ -1,4 +1,3 @@
-// 웹 화면의 모델 요청 조립 (src/okf/request.ts). 스펙: .scratch/okf-web-ui/spec.md "처리 흐름"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildModelRequest, formatToday, MODEL_INSTRUCTION, type AssemblyStep } from '../src/okf/request.ts';
@@ -13,7 +12,7 @@ const bundle: Bundle = new Map([
 const keyword = (path: string): Pick => ({ path, via: 'keyword', score: 3, matched: ['반품'] });
 const link = (path: string, from: string): Pick => ({ path, via: 'link', score: 0, matched: [], from });
 const voice = { path: 'docs/voc-answer-guide.md', text: '# 말투\n\n밝고 편안한 말투를 쓴다.\n' };
-const NOW = new Date('2026-11-18T16:30:00Z'); // 한국 시각으로는 11월 19일 01:30
+const NOW = new Date('2026-11-18T16:30:00Z');
 const stepOf = <K extends AssemblyStep['kind']>(steps: AssemblyStep[], kind: K) =>
   steps.find((s): s is Extract<AssemblyStep, { kind: K }> => s.kind === kind);
 
@@ -58,7 +57,7 @@ describe('buildModelRequest', () => {
     assert.ok(!user.includes('type: Policy'));
     assert.deepEqual(record.providedPaths, ['processes/refunds.md', 'policies/returns.md']);
     const docs = stepOf(record.steps, 'documents')!.documents;
-    assert.deepEqual(docs.map((d) => d.title), ['processes/refunds.md', '반품 정책']); // title이 없으면 경로
+    assert.deepEqual(docs.map((d) => d.title), ['processes/refunds.md', '반품 정책']);
     assert.equal(docs[1].pick.from, 'processes/refunds.md');
     assert.ok(docs.every((d) => d.frontmatterRemoved && d.bodyChars > 0));
   });

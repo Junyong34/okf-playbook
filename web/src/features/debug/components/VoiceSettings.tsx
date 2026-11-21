@@ -1,4 +1,3 @@
-// 말투 설정 켜기·끄기. 가이드 문서는 번들마다 지정한다 (config/bundles.ts).
 import { Switch } from '@astryxdesign/core/Switch';
 import type { VoiceGuide } from '@okf/request.ts';
 import { formatChars } from '@/shared/utils/format.ts';

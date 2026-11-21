@@ -1,4 +1,3 @@
-// "요청 조립 기록" 탭: 질문 → 검색 단계 → 문서 넣기 → 지시문 → 말투 설정 → 오늘 날짜 → 모델 요청 크기
 import { Banner } from '@astryxdesign/core/Banner';
 import { CollapsibleGroup } from '@astryxdesign/core/Collapsible';
 import { VStack } from '@astryxdesign/core/Layout';

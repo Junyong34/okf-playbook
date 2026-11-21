@@ -1,4 +1,3 @@
-// CLI 인자 → 검색 설정. 잘못된 값은 조용히 넘기지 않는다.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSearchArgs } from '../src/okf/args.ts';

@@ -1,9 +1,3 @@
-// 실행 목록 store. 질문 하나를 조립 → 생성(스트리밍) → 인용 검사까지 처리하고, 상태를 React 없이 들고 있다.
-// - 한 번에 하나만 생성한다. 새 실행을 시작하면 진행 중인 생성은 멈춘다(stopped).
-// - 고른 개념이 0개면 모델을 부르지 않는다(skipped). dryRun이면 조립만 한다(assembled).
-// - 거절된 답변은 인용 검사를 하지 않는다.
-// - 생성기는 밖에서 받는다(Generate seam): 화면은 /api/generate adapter, 테스트는 가짜.
-// node 테스트가 별칭을 못 읽으므로 이 파일은 상대 경로로만 import한다.
 import { ask, type Asked } from '../../../../src/okf/ask.ts';
 import { checkAnswer, type AnswerCheck } from '../../../../src/okf/answer.ts';
 import { buildModelRequest, type Assembled, type VoiceGuide } from '../../../../src/okf/request.ts';
@@ -16,7 +10,6 @@ import type { ApiRequestPreview, Generate, GenerationError, GenerationResult } f
 
 export type { RetrievalOptions };
 
-// 실행에 필요한 번들 정보. LoadedBundle이 이 모양을 만족한다.
 export type RunBundle = { bundle: Bundle; voice: VoiceGuide | null };
 
 export type QaInput = {
@@ -27,14 +20,12 @@ export type QaInput = {
   generation: GenerationSettings;
 };
 
-// 모델을 부르기 전까지 만든 것: 검색 결과 + 모델 요청 + 요청 조립 기록 + API 파라미터 미리보기
 export type PreparedRun = {
   asked: Asked;
   assembled: Assembled;
-  apiRequest: ApiRequestPreview | null; // 고른 개념이 없으면 null
+  apiRequest: ApiRequestPreview | null;
 };
 
-// assembled | skipped | streaming → done | stopped | error
 export type RunPhase = 'streaming' | 'done' | 'stopped' | 'error' | 'assembled' | 'skipped';
 
 export type QaRun = {
@@ -44,14 +35,14 @@ export type QaRun = {
   finishedAt: number | null;
   prepared: PreparedRun;
   phase: RunPhase;
-  text: string;                     // 지금까지 받은 답변 (스트리밍 중에는 부분)
+  text: string;
   result: GenerationResult | null;
-  check: AnswerCheck | null;        // 답변이 끝난 뒤 인용 검사
+  check: AnswerCheck | null;
   error: GenerationError | null;
 };
 
 export type StartOptions = {
-  dryRun?: boolean; // 조립만 보기: 모델을 부르지 않는다
+  dryRun?: boolean;
 };
 
 export type QaRunsDeps = {
@@ -61,9 +52,8 @@ export type QaRunsDeps = {
 };
 
 export type QaRuns = {
-  getRuns: () => readonly QaRun[];  // 바뀔 때마다 새 배열 (useSyncExternalStore용)
+  getRuns: () => readonly QaRun[];
   subscribe: (listener: () => void) => () => void;
-  // 실행이 끝나면(done·stopped·error, 또는 바로 끝나는 skipped·assembled) resolve한다. reject하지 않는다.
   start: (source: RunBundle, input: QaInput, options?: StartOptions) => Promise<void>;
   stop: () => void;
   reset: () => void;
@@ -96,7 +86,6 @@ export function createQaRuns({ generate, clock = Date.now, newId = defaultId }: 
     runs = next;
     for (const listener of listeners) listener();
   };
-  // 이미 지운(reset) 실행에 늦게 온 이벤트는 무시된다.
   const update = (id: string, patch: (run: QaRun) => QaRun) => {
     if (runs.some((run) => run.id === id)) set(runs.map((run) => (run.id === id ? patch(run) : run)));
   };

@@ -1,5 +1,3 @@
-// 디버깅 화면 (/debug): 질문 하나를 처리하는 단계를 모두 펼쳐 본다.
-// 왼쪽 열은 입력(질문·검색 설정·말투 설정·모델·effort), 오른쪽 열은 결과(요약 + 탭 네 개).
 import { useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Layout, LayoutContent, LayoutPanel } from '@astryxdesign/core/Layout';
@@ -18,7 +16,6 @@ const CONTROLS_WIDTH = 380;
 export function DebugPage() {
   const { current } = useBundles();
   const formApi = useDebugForm(current.retrieval);
-  // 번들마다 실행 목록이 따로 있다. 번들을 바꾸면 그 번들의 마지막 결과가 보인다(메모리에만 둔다).
   const { latest, isRunning, start, stop } = useQaRuns(useQaSessions().debug.get(current.id));
   const [tab, setTab] = useState<ResultTab>('record');
   const { keyReady, message } = useClaudeStatus();

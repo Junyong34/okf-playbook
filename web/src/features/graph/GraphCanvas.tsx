@@ -80,7 +80,6 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
     let instance: Sigma | undefined;
 
     async function startRenderer(target: HTMLDivElement) {
-      // Sigma accesses WebGL2 globals during import, so check support first.
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('webgl2');
       if (!context) {
@@ -118,8 +117,6 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
             path: { attribute: 'path' },
             parallelPath: { attribute: 'parallelPath' },
             parallelSpread: 0.32,
-            // 선택하거나 마우스를 올린 노드의 선만 진하게, 나머지는 흐리게 그린다.
-            // 큰 그래프의 보조 선(같은 유형끼리)은 그 노드에 닿을 때만 보인다.
             visibility: (attributes, state) =>
               state.isHidden || (attributes.muted && !state.isHighlighted) ? 'hidden' : 'visible',
             opacity: (_attributes, state, graphState) =>

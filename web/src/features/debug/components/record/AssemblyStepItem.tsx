@@ -1,4 +1,3 @@
-// 요청 조립 기록의 단계 하나: 번호 · 제목 · 요약(접혀도 보임) + 펼친 내용.
 import type { ReactNode } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Collapsible } from '@astryxdesign/core/Collapsible';

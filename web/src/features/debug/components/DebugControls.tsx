@@ -1,4 +1,3 @@
-// 디버깅 화면 왼쪽 열: 입력과 실행 버튼.
 import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Icon } from '@astryxdesign/core/Icon';

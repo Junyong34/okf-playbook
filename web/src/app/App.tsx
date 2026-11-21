@@ -1,4 +1,3 @@
-// 앱 루트: 테마(neutral, 시스템 다크 모드) → 링크 어댑터 → 상담·디버깅 store 모음 → 라우터
 import { RouterProvider } from 'react-router';
 import { Theme } from '@astryxdesign/core/theme';
 import { LinkProvider } from '@astryxdesign/core/Link';

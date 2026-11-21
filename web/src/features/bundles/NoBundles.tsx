@@ -1,4 +1,3 @@
-// bundles/ 아래에 번들이 하나도 없을 때의 안내.
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Icon } from '@astryxdesign/core/Icon';
 import { VStack } from '@astryxdesign/core/Layout';

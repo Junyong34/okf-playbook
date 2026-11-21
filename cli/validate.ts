@@ -1,5 +1,3 @@
-// 사용법: pnpm validate [번들 디렉터리] [--now 시각]   (기본값 bundles/knowledge, 지금 시각)
-// 공식 검증기와 같은 규칙을 TS로 검사한다. 대조할 때는 pnpm okf:validate [번들 디렉터리].
 import { parseArgs } from 'node:util';
 import { loadBundle } from '../src/okf/load.ts';
 import { isMarkdown } from '../src/okf/concept.ts';

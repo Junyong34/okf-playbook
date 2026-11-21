@@ -1,4 +1,3 @@
-// 프롬프트·답변 원문용 코드 블록: 긴 줄은 줄바꿈하고, 길면 세로로 스크롤한다.
 import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 
 type TextBlockProps = {

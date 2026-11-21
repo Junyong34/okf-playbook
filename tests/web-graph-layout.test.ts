@@ -1,4 +1,3 @@
-// 그래프 화면의 선 합치기와 연결 구조 배치 (web/src/features/graph/graphLayout.ts)
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Graph, GraphEdge, GraphNode } from '../src/okf/graph.ts';
@@ -16,7 +15,7 @@ describe('mergeEdges', () => {
       edge('topics/t.md', 'faqs/a.md', 'source'),
     ]);
     assert.equal(drawn.length, 1);
-    assert.deepEqual(drawn[0].kinds, ['source', 'link']); // 본문 링크는 색 우선순위가 가장 낮다
+    assert.deepEqual(drawn[0].kinds, ['source', 'link']);
     assert.equal(drawn[0].bidirectional, true);
     assert.equal(drawn[0].secondary, false);
   });
@@ -31,7 +30,6 @@ describe('mergeEdges', () => {
 });
 
 describe('conceptPositions: 연결 구조', () => {
-  // 주제 둘에 FAQ가 다섯 개씩 달리고, 무리 사이에 FAQ↔FAQ 보조 선이 하나 있다.
   const nodes: GraphNode[] = [node('topics/a.md', 'Topic'), node('topics/b.md', 'Topic')];
   const edges: GraphEdge[] = [edge('faqs/a/0.md', 'faqs/b/0.md')];
   for (const t of ['a', 'b']) {

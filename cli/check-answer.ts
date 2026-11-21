@@ -1,7 +1,3 @@
-// 사용법: pnpm check-answer "질문" answers/q5.txt [--prompt answers/q5.prompt.txt] [retrieve와 같은 옵션]
-// --prompt: 저장해 둔 프롬프트에서 "모델에 준 문서"를 읽는다. 없으면 같은 질문으로 검색을 다시 돌려 구한다
-//           (그 사이 번들이나 설정이 바뀌었으면 실제로 준 문서와 다를 수 있다).
-// 사실 확인(인용한 파일에 정말 그 내용이 있는가)은 사람이 파일을 열어 한다.
 import { readFile } from 'node:fs/promises';
 import { loadBundle } from '../src/okf/load.ts';
 import { searchArgsOrExit } from '../src/okf/args.ts';

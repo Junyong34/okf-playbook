@@ -1,4 +1,3 @@
-// Express app. 생성기는 밖에서 받는다: 실행할 때는 SDK adapter(index.ts), 테스트할 때는 가짜. 키가 없으면 null.
 import express, { type ErrorRequestHandler, type Express, type Response } from 'express';
 import { badRequestError, encodeEvent, isGenerateInput, MISSING_KEY_ERROR, NDJSON } from '../shared/claude/protocol.ts';
 import type { Generate, GenerationEvent } from '../shared/claude/types.ts';
@@ -38,7 +37,6 @@ export function createApp({ generate }: AppOptions): Express {
     const onClose = () => abort.abort();
     response.once('close', onClose);
     const { request: modelRequest, settings } = request.body;
-    // 허용한 메시지 필드만 생성기에 넘긴다.
     const { system, messages: [{ content }] } = modelRequest;
 
     try {

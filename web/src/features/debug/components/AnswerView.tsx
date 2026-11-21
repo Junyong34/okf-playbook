@@ -1,4 +1,3 @@
-// "답변" 탭: 스트리밍 답변(인용 칩)과 원문, 종료 이유.
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Card } from '@astryxdesign/core/Card';

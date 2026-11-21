@@ -1,5 +1,3 @@
-// 7회차 피드백 루프: `pnpm test`의 provenance 부분이 모두 통과하면 src/okf/provenance.ts 구현이 끝난 것이다.
-// 단계별로: node --test --test-name-pattern="P1단계" "tests/**/*.test.ts"
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';

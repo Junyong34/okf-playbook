@@ -1,4 +1,3 @@
-// 서버·브라우저 생성 이벤트 프로토콜 (shared/claude/protocol.ts)
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -24,7 +23,6 @@ async function* chunks(...parts: string[]): AsyncGenerator<string> {
   for (const part of parts) yield part;
 }
 
-// 인코딩한 문자열을 size 글자씩 잘라 청크로 만든다 (줄 경계가 청크 중간에 걸리게).
 function split(events: GenerationEvent[], size: number): string[] {
   const wire = events.map(encodeEvent).join('');
   const parts: string[] = [];
