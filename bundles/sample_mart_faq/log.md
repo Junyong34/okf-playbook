@@ -1,5 +1,9 @@
 # 번들 변경 이력
 
+## 2026-11-23
+
+* 카드 환불 기간이 FAQ마다 3~5일과 5~7일로 갈려 [claim/faq-128](faqs/claim/faq-128.md)·[claim/faq-143](faqs/claim/faq-143.md)의 5~7일로 통일했다(사용자 결정). 신용카드 전체취소·환불 기간을 고친 FAQ는 [claim/faq-030](faqs/claim/faq-030.md), [claim/faq-055](faqs/claim/faq-055.md), [claim/faq-075](faqs/claim/faq-075.md)이고 [환불](topics/refunds.md) 요약도 맞췄다. 부분취소 3~5일은 2026-11-20 결정대로 두었다. 고친 FAQ에는 원본 JSON 값과 바꾼 이유를 적고 `generated`를 갱신했다. 원본 JSON 사본은 바꾸지 않았다.
+
 ## 2026-11-20
 
 * 문의처를 직접 안내하는 FAQ 4개([etc/faq-070](faqs/etc/faq-070.md), [membership/faq-071](faqs/membership/faq-071.md), [purchase/faq-213](faqs/purchase/faq-213.md), [etc/faq-090](faqs/etc/faq-090.md))의 `tags`에 `고객센터`(와 `1:1문의`·`콜센터`)를 더했다. [item/faq-038](faqs/item/faq-038.md)에는 이미 있다. 고객센터는 여러 주제를 가로지르는 문의 채널이라 주제 문서 대신 tags로 묶는다. 답변 본문은 바꾸지 않아 `generated`는 그대로 두었다.

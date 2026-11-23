@@ -76,6 +76,7 @@ okf-playbook/
 │   ├── request.ts             # 웹 화면의 모델 요청 조립: system(지시문+말투 설정)·user(날짜+문서+질문)와 요청 조립 기록
 │   ├── compare.ts             # 검색 설정 비교, 판정과 표 (6회차 실습)
 │   ├── suite.ts               # 평가셋 YAML 읽기·검사 (형식 okf-eval-suite/1, evals/README.md)
+│   ├── evaluate.ts            # 평가셋 채점: 근거 모두 찾음·Recall·MRR·답 없음 0개 선택, 검색 설정 조합표
 │   ├── provenance.ts          # sources·각주 검사, 출처 따라가기 (7회차 실습)
 │   ├── trust.ts               # verified 신뢰 등급, status·stale_after 주의 (8회차 실습)
 │   └── graph.ts               # 링크·출처 그래프, 역링크, Mermaid (9회차 실습)
@@ -87,6 +88,7 @@ okf-playbook/
 │   ├── check-answer.ts            # 저장한 답변의 인용 검사 (pnpm check-answer "질문" answers/qN.txt [--prompt answers/qN.prompt.txt])
 │   ├── compare.ts                 # 질문 목록 × 세 설정 비교표 출력 (pnpm compare [--max --min])
 │   ├── check-suite.ts             # 평가셋 형식·경로 검사 (pnpm check-suite evals/<번들>.yaml)
+│   ├── eval.ts                    # 평가셋 × 검색 설정 6조합 채점표 (pnpm eval evals/<번들>.yaml [--max --min --split])
 │   ├── trace.ts                   # 개념의 출처를 원문까지 따라가기 (pnpm trace policies/returns.md)
 │   └── graph.ts                   # 번들 그래프 출력 (pnpm graph [--mermaid])
 ├── answers/                   # 질문별 모델 답변 (q1.txt ~ q6.txt 자리, 현재 q4.txt만 있음. 저장 방법은 answers/README.md)
@@ -99,9 +101,9 @@ okf-playbook/
 │   ├── vite.config.ts · tsconfig.json · index.html
 │   └── src/
 │       ├── app/               # 앱 틀: 테마·라우터·좌측 메뉴(AppShell + SideNav)
-│       ├── config/            # 번들 자동 탐색·번들별 설정(bundles.ts)·라우트·모델 표시 및 기본값(models.ts)
+│       ├── config/            # 번들 자동 탐색·번들별 설정(bundles.ts)·평가셋 읽기(evals.ts)·라우트·모델 표시 및 기본값(models.ts)
 │       ├── lib/               # 브라우저 번들 로딩과 Claude API 호출
-│       ├── features/          # 화면별 기능: bundles·qa(공용 처리, 실행 store는 qa/runs.ts, 번들별 store 모음은 qa/QaSessionsProvider.tsx)·chat(상담, 대화 기록 저장은 chat/history.ts·session.ts)·debug(디버깅)·graph(Sigma.js)
+│       ├── features/          # 화면별 기능: bundles·qa(공용 처리, 실행 store는 qa/runs.ts, 번들별 store 모음은 qa/QaSessionsProvider.tsx)·chat(상담, 대화 기록 저장은 chat/history.ts·session.ts)·debug(디버깅)·eval(평가셋으로 검색 설정별 결과 비교, 기록은 localStorage)·graph(Sigma.js)
 │       ├── shared/            # 화면 공용 UI·유틸
 │       └── styles/            # 전역 CSS (Astryx 레이어 순서)
 │

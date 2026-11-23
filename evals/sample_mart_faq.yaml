@@ -1,6 +1,6 @@
 format: okf-eval-suite/1
 bundle: bundles/sample_mart_faq
-description: 하이브리드 검색 실험용 평가셋. 지금은 형식 예시로 실측한 두 질문만 있다. 유형별로 30~50문항까지 채운다.
+description: 하이브리드 검색 실험용 평가셋 30문항. 정답은 검색기를 돌리지 않고 FAQ 본문을 읽고 정한 에이전트 초안이다. 묶음 단위로 tune 21문항, holdout 9문항으로 나눴다.
 questions:
   - id: delivery-time-change-1
     text: 배송 시간 바꾸고 싶어요
@@ -21,3 +21,267 @@ questions:
     claims:
       - claim: 매직배송 상품은 결제완료 단계에서 마이페이지 주문배송조회에서 배송시간을 바꿀 수 있다.
         paths: [faqs/purchase/faq-232.md, faqs/purchase/faq-249.md]
+
+  - id: points-same-day-1
+    text: 오늘 적립한 포인트 오늘 바로 쓸 수 있나요?
+    types: [exact]
+    group: points-same-day
+    split: holdout
+    review: draft
+    claims:
+      - claim: 오늘 적립된 포인트는 다음 날 가용포인트로 바뀌어야 쓸 수 있다.
+        paths: [faqs/benefit/faq-178.md]
+
+  - id: points-same-day-2
+    text: 포인트 쌓이자마자 바로 결제에 써도 돼요?
+    types: [paraphrase]
+    group: points-same-day
+    split: holdout
+    review: draft
+    claims:
+      - claim: 오늘 적립된 포인트는 다음 날 가용포인트로 바뀌어야 쓸 수 있다.
+        paths: [faqs/benefit/faq-178.md]
+
+  - id: address-change-1
+    text: 주문 후 배송지 변경할 수 있나요?
+    types: [exact]
+    group: address-change
+    split: tune
+    review: draft
+    claims:
+      - claim: 배송지는 모든 상품이 결제완료 상태일 때만 바꿀 수 있고, 상품준비중이나 배송중이면 바꿀 수 없다.
+        paths: [faqs/purchase/faq-174.md, faqs/purchase/faq-251.md]
+
+  - id: address-change-2
+    text: 받는 주소를 잘못 넣었는데 지금 고칠 수 있어요?
+    types: [paraphrase]
+    group: address-change
+    split: tune
+    review: draft
+    claims:
+      - claim: 배송지는 모든 상품이 결제완료 상태일 때만 바꿀 수 있고, 상품준비중이나 배송중이면 바꿀 수 없다.
+        paths: [faqs/purchase/faq-174.md, faqs/purchase/faq-251.md]
+
+  - id: sample-money-online
+    text: 샘플머니 온라인에서 쓸 수 있나요?
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: 샘플머니는 대형마트에서만 쓸 수 있고 온라인에서는 쓸 수 없다.
+        paths: [faqs/benefit/faq-037.md]
+
+  - id: liquor-pickup-minimum
+    text: 주류매직픽업 최소 주문금액 있어요?
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: 일반 매직픽업과 주류매직픽업 모두 최소 주문금액이 없다.
+        paths: [faqs/purchase/faq-035.md]
+
+  - id: partner-order-contact
+    text: 지마켓에서 주문한 건은 어디에 문의해요?
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: 제휴 주문의 상품·배송 문의는 샘플마트온라인 1:1 문의로, 결제·시스템 문의는 각 제휴사 고객센터로 한다.
+        paths: [faqs/purchase/faq-213.md]
+
+  - id: samplepay-minimum
+    text: 샘플페이 최소 결제금액이 얼마예요?
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: 샘플페이 최소 결제금액은 100원이다.
+        paths: [faqs/purchase/faq-023.md]
+
+  - id: relief-fund
+    text: 민생회복지원금 샘플마트에서 쓸 수 있어요?
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: 샘플마트 같은 대형마트는 민생회복지원금 사용처에서 제외됐다.
+        paths: [faqs/benefit/faq-022.md]
+
+  - id: vip-birthday-coupon
+    text: VIP+인데 생일 쿠폰이 안 보여요
+    types: [exact]
+    split: holdout
+    review: draft
+    claims:
+      - claim: VIP+ 생일 쿠폰은 생일이 있는 달에만 보인다.
+        paths: [faqs/membership/faq-117.md]
+
+  - id: card-refund-days
+    text: 카드로 산 거 취소했는데 돈은 며칠 뒤에 들어와요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 번들의 카드 환불 기간이 3~5일과 5~7일로 갈려 있던 것을 2026-11-23에 5~7일로 통일했다(bundles/sample_mart_faq/log.md).
+    claims:
+      - claim: 카드 취소 환불은 영업일 기준 5~7일 정도 걸리고, 당일 결제완료 상태의 전체취소와 체크카드는 바로 환불된다.
+        paths: [faqs/claim/faq-030.md, faqs/claim/faq-055.md, faqs/claim/faq-128.md, faqs/claim/faq-143.md]
+
+  - id: store-exchange
+    text: 인터넷으로 산 물건 마트 가서 바꿔도 되나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: faq-202는 매직배송 상품에 한해 같은 규칙(배송받은 매장 방문, 동일 상품 교환·반품)을 안내해 대체 근거로 넣었다.
+    claims:
+      - claim: 온라인몰 구매 상품은 배송받은 매장에서만 동일 상품으로 교환하거나 환불 접수할 수 있다.
+        paths: [faqs/claim/faq-060.md, faqs/claim/faq-202.md]
+
+  - id: delivery-tracking
+    text: 주문한 거 지금 어디쯤 오고 있는지 볼 수 있어요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    claims:
+      - claim: 마이페이지 주문배송조회에서 배송 상태를 보고, 매직배송은 실시간 배송현황까지 볼 수 있다.
+        paths: [faqs/purchase/faq-244.md, faqs/purchase/faq-248.md]
+
+  - id: points-to-cash
+    text: 모아둔 포인트 돈으로 돌려받을 수 있나요?
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    claims:
+      - claim: 포인트는 현금으로 환불받을 수 없다.
+        paths: [faqs/benefit/faq-188.md]
+
+  - id: driver-phone
+    text: 배달 기사님한테 직접 전화하고 싶어요
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    claims:
+      - claim: 배송기사 정보는 마이페이지 주문배송조회의 주문상세에서 확인한다.
+        paths: [faqs/purchase/faq-245.md]
+
+  - id: coupon-stack
+    text: 쿠폰 여러 장 한 번에 쓸 수 있나요?
+    types: [ending-trap]
+    split: tune
+    review: draft
+    claims:
+      - claim: 상품쿠폰은 상품당 1개, 장바구니쿠폰과 배송비쿠폰은 주문당 1개만 쓸 수 있고, 마일리지는 쿠폰과 함께 쓸 수 있다.
+        paths: [faqs/benefit/faq-115.md]
+
+  - id: guest-order
+    text: 회원가입 안 하고도 주문 가능한가요?
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    claims:
+      - claim: 비회원도 주문할 수 있지만 쿠폰·행사·이벤트 같은 회원 혜택은 제한된다.
+        paths: [faqs/purchase/faq-166.md]
+
+  - id: island-delivery
+    text: 섬 지역도 배송 가능한가요?
+    types: [ending-trap]
+    split: holdout
+    review: draft
+    claims:
+      - claim: 다리로 이어진 일부 섬을 빼면 섬 지역 배송은 중단됐다.
+        paths: [faqs/purchase/faq-237.md]
+
+  - id: student-signup
+    text: 중학생인데 가입 가능한가요?
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    claims:
+      - claim: 만 14세 이상만 회원으로 가입할 수 있다.
+        paths: [faqs/profile/faq-056.md]
+
+  - id: cancel-points-coupons
+    text: 포인트랑 쿠폰 쓰고 결제했는데 취소하면 둘 다 돌려받나요?
+    types: [multi]
+    split: tune
+    review: draft
+    claims:
+      - claim: 구매를 취소하면 사용한 포인트는 가용포인트로 돌아온다.
+        paths: [faqs/benefit/faq-190.md]
+      - claim: 결제완료 상태에서 취소하면 쿠폰이 복원되지만, 사용 기한이 지난 쿠폰은 다시 발행되지 않는다.
+        paths: [faqs/claim/faq-032.md]
+
+  - id: card-cancel-cash
+    text: 카드로 결제한 주문 취소하면 현금으로 받을 수 있나요? 언제 환불돼요?
+    types: [multi]
+    split: tune
+    review: draft
+    claims:
+      - claim: 취소 환불은 결제한 수단과 같은 수단으로만 받는다.
+        paths: [faqs/claim/faq-088.md]
+      - claim: 카드 취소 환불은 영업일 기준 5~7일 정도 걸린다.
+        paths: [faqs/claim/faq-030.md, faqs/claim/faq-055.md, faqs/claim/faq-128.md, faqs/claim/faq-143.md]
+
+  - id: magic-missing-and-return
+    text: 매직배송으로 받았는데 하나가 빠졌고 다른 하나는 반품하고 싶어요
+    types: [multi]
+    split: tune
+    review: draft
+    claims:
+      - claim: 매직배송 상품 누락은 고객센터 1:1 문의로 접수한다.
+        paths: [faqs/claim/faq-159.md]
+      - claim: 매직배송 상품 반품·교환은 1:1 문의나 배송받은 매장 방문으로 접수하고, 고객변심이면 반품배송료가 붙을 수 있다.
+        paths: [faqs/claim/faq-202.md]
+
+  - id: points-mileage-expiry
+    text: 포인트랑 마일리지 유효기간 각각 얼마예요?
+    types: [multi]
+    split: holdout
+    review: draft
+    claims:
+      - claim: 포인트 유효기간은 2년이고 2년이 지난 다음 달에 소멸한다.
+        paths: [faqs/benefit/faq-194.md]
+      - claim: 마일리지 유효기간은 이벤트마다 다르고 마이페이지에서 확인한다.
+        paths: [faqs/benefit/faq-124.md]
+
+  - id: rejoin-after-withdrawal
+    text: 탈퇴했다가 다시 가입할 수 있나요? 포인트는 남아 있나요?
+    types: [multi]
+    split: tune
+    review: draft
+    claims:
+      - claim: 탈퇴 처리 후 영업일 5일이 지나야 다시 가입할 수 있고, 기존 정보는 복원되지 않는다.
+        paths: [faqs/profile/faq-181.md, faqs/profile/faq-170.md, faqs/profile/faq-106.md]
+      - claim: 탈퇴하면 보유 포인트는 모두 소멸한다.
+        paths: [faqs/benefit/faq-199.md, faqs/profile/faq-170.md]
+      - claim: 모든 샘플마트 사이트에서 탈퇴했다면 같은 ID로는 다시 가입할 수 없다.
+        paths: [faqs/profile/faq-054.md]
+        grade: support
+
+  - id: no-answer-customs
+    text: 해외 직구 상품 관세는 누가 내나요?
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: 번들의 "해외"는 카드 연회비(해외겸용)와 샘플페이 등록 제한에만 나온다. 키워드는 겹치지만 답은 없다.
+    claims: []
+
+  - id: no-answer-pet
+    text: 반려동물 데리고 매장에 들어가도 되나요?
+    types: [no-answer]
+    split: holdout
+    review: draft
+    claims: []
+
+  - id: no-answer-parking
+    text: 마트 주차는 몇 시간 무료예요?
+    types: [no-answer]
+    split: holdout
+    review: draft
+    claims: []
+
+  - id: no-answer-used-goods
+    text: 안 쓰는 중고 가전 매입도 해주나요?
+    types: [no-answer]
+    split: tune
+    review: draft
+    claims: []

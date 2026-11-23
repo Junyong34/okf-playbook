@@ -46,7 +46,8 @@ flowchart TD
 
 - 웹: `web/src/config/bundles.ts`가 `import.meta.glob`으로 `bundles/*/**/*.md`를 빌드할 때 문자열로 가져온다. `loadBundles()`는 루트 `index.md`에 `okf_version`이 없는 번들을 빼고, 흔적으로는 `console.warn` 한 줄만 남긴다. 남은 번들마다 검색 설정(`{...DEFAULT_OPTIONS, ...BUNDLE_SETTINGS[id].retrieval}`)과 말투 설정(기본값 `docs/voc-answer-guide.md`)을 붙인다.
 - CLI: `src/okf/load.ts`의 `loadBundle()`이 디렉터리를 재귀로 읽는다. `okf_version` 검사는 하지 않는다.
-- 고도화 포인트: 번들을 "경로 → 문자열 Map"으로만 들고 있어서 질문마다 YAML을 다시 파싱한다. 여기서 `Concept[]`, 개념별 bigram 집합, IDF 표 같은 검색 인덱스를 미리 만들어 두면 성능과 IDF 가중치 도입이 함께 풀린다.
+- 검색 인덱스: `retrieve()`는 번들 객체마다 한 번 `Concept[]`, 경로 조회표, 개념별 bigram 집합(본문·본문+메타·제목+태그)을 만들어 `WeakMap`에 두고 재사용한다. 평가셋 30문항 × 설정 6조합이 7초에서 0.05초로 줄었다. 번들은 만든 뒤 바꾸지 않는다는 전제다(ADR 0004).
+- 고도화 포인트: 같은 인덱스에 토큰 빈도·문서 길이·IDF 표를 더하면 BM25를 넣을 수 있다.
 
 ### 2-2. 실행 시작 (`web/src/features/qa/runs.ts`의 `start()`·`prepare()`)
 
@@ -160,7 +161,7 @@ flowchart TD
 
 ## 5. 고칠 때 알아둘 점
 
-- 질문 하나에 같은 파일을 여러 번 파싱한다. `retrieve()`, `ask()`, `buildModelRequest()`에서 각각 한 번씩이다. 검색 인덱스를 만들 때 같이 정리하면 된다.
+- `retrieve()`는 번들별 검색 인덱스를 재사용하지만, `ask()`(신뢰 판정용 frontmatter)와 `buildModelRequest()`는 아직 질문마다 파일을 다시 파싱한다.
 - 기준은 가산을 포함한 총점에 적용된다. 겹친 bigram이 1개뿐이어도 주제 영역 +1을 받으면 기준 2를 넘는다.
 - boostMeta는 기본으로 꺼져 있다. title·tags를 사실상 두 번 세고, 켜면 knowledge 번들 q1·q6 결과가 바뀌기 때문이다(ADR 0001).
 - 인용 검사가 말투 설정에 묶여 있다. `NO_EVIDENCE`에 "확인하기 어렵"이 들어간 건 말투 가이드 문구를 근거 없음으로 인정하려는 것이다. 가이드 문구를 바꾸면 `answer.ts`의 이 정규식도 같이 바꿔야 한다.

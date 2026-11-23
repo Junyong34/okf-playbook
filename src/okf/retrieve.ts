@@ -54,10 +54,34 @@ export function metaMatches(question: string, c: Concept): string[] {
 
 const isTopic = (c: Concept) => c.type === TOPIC_TYPE;
 
-function topicArea(question: string, concepts: Concept[], byPath: Map<string, Concept>): Map<string, string> {
-  const hits = concepts
-    .filter(isTopic)
-    .map((t) => ({ t, n: metaMatches(question, t).length }))
+type IndexedConcept = { concept: Concept; text: Record<Options['fields'], Set<string>>; meta: Set<string> };
+
+type RetrievalIndex = { byPath: Map<string, Concept>; entries: IndexedConcept[] };
+
+const INDEXES = new WeakMap<Bundle, RetrievalIndex>();
+
+function retrievalIndex(bundle: Bundle): RetrievalIndex {
+  const cached = INDEXES.get(bundle);
+  if (cached) return cached;
+  const concepts = readConcepts(bundle);
+  const index: RetrievalIndex = {
+    byPath: new Map(concepts.map((c) => [c.path, c])),
+    entries: concepts.map((concept) => ({
+      concept,
+      text: { body: bigrams(searchText(concept, 'body')), 'body+meta': bigrams(searchText(concept, 'body+meta')) },
+      meta: bigrams([concept.title, concept.tags.join(' ')].join('\n')),
+    })),
+  };
+  INDEXES.set(bundle, index);
+  return index;
+}
+
+const overlap = (question: string[], doc: Set<string>) => question.filter((b) => doc.has(b)).sort();
+
+function topicArea(question: string[], index: RetrievalIndex): Map<string, string> {
+  const hits = index.entries
+    .filter((e) => isTopic(e.concept))
+    .map((e) => ({ t: e.concept, n: overlap(question, e.meta).length }))
     .filter((h) => h.n > 0)
     .sort((a, b) => b.n - a.n || a.t.path.localeCompare(b.t.path));
   const area = new Map<string, string>();
@@ -65,7 +89,7 @@ function topicArea(question: string, concepts: Concept[], byPath: Map<string, Co
     for (const raw of t.links) {
       const target = resolveLink(t.path, raw);
       if (target === null || area.has(target)) continue;
-      const c = byPath.get(target);
+      const c = index.byPath.get(target);
       if (c && !isTopic(c)) area.set(target, t.path);
     }
   }
@@ -74,19 +98,20 @@ function topicArea(question: string, concepts: Concept[], byPath: Map<string, Co
 
 export function retrieve(bundle: Bundle, question: string, options: Partial<Options> = {}): Result {
   const opt = { ...DEFAULT_OPTIONS, ...options };
-  const concepts = readConcepts(bundle);
-  const byPath = new Map(concepts.map((c) => [c.path, c]));
+  const index = retrievalIndex(bundle);
+  const byPath = index.byPath;
+  const questionBigrams = [...bigrams(question)];
   const picks: Pick[] = [];
   const warnings: string[] = [];
 
-  const area = topicArea(question, concepts, byPath);
-  const ranked = concepts
-    .filter((c) => !isTopic(c))
-    .map((c) => {
-      const base = score(question, c, opt.fields);
-      const meta = opt.boostMeta && opt.fields === 'body+meta' ? metaMatches(question, c) : [];
+  const area = topicArea(questionBigrams, index);
+  const ranked = index.entries
+    .filter((e) => !isTopic(e.concept))
+    .map(({ concept: c, text, meta: metaSet }) => {
+      const matched = overlap(questionBigrams, text[opt.fields]);
+      const meta = opt.boostMeta && opt.fields === 'body+meta' ? overlap(questionBigrams, metaSet) : [];
       const topic = area.get(c.path);
-      return { c, ...base, meta, topic, total: base.score + meta.length + (topic ? 1 : 0) };
+      return { c, score: matched.length, matched, meta, topic, total: matched.length + meta.length + (topic ? 1 : 0) };
     })
     .filter((r) => r.total >= opt.minScore)
     .sort((a, b) => b.total - a.total || a.c.path.localeCompare(b.c.path));

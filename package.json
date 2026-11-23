@@ -16,6 +16,7 @@
     "check-answer": "node cli/check-answer.ts",
     "compare": "node cli/compare.ts",
     "check-suite": "node cli/check-suite.ts",
+    "eval": "node cli/eval.ts",
     "trace": "node cli/trace.ts",
     "graph": "node cli/graph.ts",
     "okf:validate": "uv run -q --no-project --with pyyaml python -I .agents/skills/okf-generate/scripts/validate.py",

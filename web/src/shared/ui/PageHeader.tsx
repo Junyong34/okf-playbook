@@ -16,7 +16,7 @@ export function PageHeader({ title, description, badges, actions }: PageHeaderPr
       <HStack gap={4} vAlign="center">
         <StackItem size="fill">
           <VStack gap={0.5}>
-            <HStack gap={2} vAlign="center">
+            <HStack gap={2} vAlign="center" wrap="wrap">
               <Heading level={1}>
                 {title}
               </Heading>
