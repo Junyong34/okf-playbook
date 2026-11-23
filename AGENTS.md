@@ -75,6 +75,7 @@ okf-playbook/
 │   ├── answer.ts              # 프롬프트 만들기, 답변 인용 검사 (5회차 실습)
 │   ├── request.ts             # 웹 화면의 모델 요청 조립: system(지시문+말투 설정)·user(날짜+문서+질문)와 요청 조립 기록
 │   ├── compare.ts             # 검색 설정 비교, 판정과 표 (6회차 실습)
+│   ├── suite.ts               # 평가셋 YAML 읽기·검사 (형식 okf-eval-suite/1, evals/README.md)
 │   ├── provenance.ts          # sources·각주 검사, 출처 따라가기 (7회차 실습)
 │   ├── trust.ts               # verified 신뢰 등급, status·stale_after 주의 (8회차 실습)
 │   └── graph.ts               # 링크·출처 그래프, 역링크, Mermaid (9회차 실습)
@@ -85,9 +86,11 @@ okf-playbook/
 │   ├── prompt.ts                  # 모델에 붙여 넣을 프롬프트 출력 (pnpm prompt "질문")
 │   ├── check-answer.ts            # 저장한 답변의 인용 검사 (pnpm check-answer "질문" answers/qN.txt [--prompt answers/qN.prompt.txt])
 │   ├── compare.ts                 # 질문 목록 × 세 설정 비교표 출력 (pnpm compare [--max --min])
+│   ├── check-suite.ts             # 평가셋 형식·경로 검사 (pnpm check-suite evals/<번들>.yaml)
 │   ├── trace.ts                   # 개념의 출처를 원문까지 따라가기 (pnpm trace policies/returns.md)
 │   └── graph.ts                   # 번들 그래프 출력 (pnpm graph [--mermaid])
 ├── answers/                   # 질문별 모델 답변 (q1.txt ~ q6.txt 자리, 현재 q4.txt만 있음. 저장 방법은 answers/README.md)
+├── evals/                     # 번들별 평가셋 YAML (knowledge.yaml, sample_mart_faq.yaml). 형식은 evals/README.md
 ├── evaluation.md              # 질문별 검색·답변 평가표 (4~9회차에 채움)
 ├── package.json · tsconfig.json  # Node 22.18+ TS 직접 실행, yaml 패키지
 ├── .env.example               # 로컬 Express용 ANTHROPIC_API_KEY 예시 (.env로 복사)

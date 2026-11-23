@@ -1,0 +1,23 @@
+format: okf-eval-suite/1
+bundle: bundles/sample_mart_faq
+description: 하이브리드 검색 실험용 평가셋. 지금은 형식 예시로 실측한 두 질문만 있다. 유형별로 30~50문항까지 채운다.
+questions:
+  - id: delivery-time-change-1
+    text: 배송 시간 바꾸고 싶어요
+    types: [ending-trap]
+    group: delivery-time-change
+    split: tune
+    review: draft
+    claims:
+      - claim: 매직배송 상품은 결제완료 단계에서 마이페이지 주문배송조회에서 배송시간을 바꿀 수 있다.
+        paths: [faqs/purchase/faq-232.md, faqs/purchase/faq-249.md]
+
+  - id: delivery-time-change-2
+    text: 배달 시각 변경 가능한가요?
+    types: [paraphrase, ending-trap]
+    group: delivery-time-change
+    split: tune
+    review: draft
+    claims:
+      - claim: 매직배송 상품은 결제완료 단계에서 마이페이지 주문배송조회에서 배송시간을 바꿀 수 있다.
+        paths: [faqs/purchase/faq-232.md, faqs/purchase/faq-249.md]

@@ -1,0 +1,75 @@
+format: okf-eval-suite/1
+bundle: bundles/knowledge
+description: src/okf/compare.ts의 QUESTIONS 여덟 문항을 옮긴 회귀 확인용 평가셋. 기대 경로는 그대로이고, 주장 문장과 유형은 에이전트 초안이다.
+questions:
+  - id: q1
+    text: 물건을 받은 지 5일 됐어요. 반품 신청할 수 있나요?
+    types: [paraphrase]
+    review: draft
+    claims:
+      - claim: 수령 후 7일 이내에 반품을 신청할 수 있다.
+        paths: [policies/returns.md]
+
+  - id: q2
+    text: 8일이 지난 할인 상품도 반품할 수 있나요?
+    types: [exact]
+    review: draft
+    claims:
+      - claim: 할인 상품도 수령 후 7일 이내에만 반품을 신청할 수 있다.
+        paths: [policies/returns.md]
+
+  - id: q3
+    text: 할인 상품인데 주문할 때 최종 판매로 표시됐어요.
+    types: [multi]
+    review: draft
+    claims:
+      - claim: 할인 상품도 수령 후 7일 이내에 반품을 신청할 수 있다.
+        paths: [policies/returns.md]
+      - claim: 최종 판매로 표시된 상품은 반품할 수 없다.
+        paths: [policies/return-exceptions.md]
+
+  - id: q4
+    text: 반품이 승인됐는데 언제 환불되나요?
+    types: [exact]
+    review: draft
+    claims:
+      - claim: 환불은 반품 승인 후 영업일 기준 3~5일 걸린다.
+        paths: [processes/refunds.md]
+
+  - id: q5
+    text: 할인 상품을 반품할 수 있나요? 환불은 언제 들어오나요?
+    types: [multi]
+    review: draft
+    claims:
+      - claim: 할인 상품도 수령 후 7일 이내에 반품을 신청할 수 있다.
+        paths: [policies/returns.md]
+      - claim: 최종 판매로 표시된 상품은 반품할 수 없다.
+        paths: [policies/return-exceptions.md]
+        grade: support
+      - claim: 환불은 반품 승인 후 영업일 기준 3~5일 걸린다.
+        paths: [processes/refunds.md]
+
+  - id: q6
+    text: 해외 주문 반품 배송비는 누가 부담하나요?
+    types: [no-answer]
+    review: draft
+    claims: []
+
+  - id: q7
+    text: 환불 기간이 얼마나 되나요?
+    types: [exact]
+    review: draft
+    claims:
+      - claim: 환불은 반품 승인 후 영업일 기준 3~5일 걸린다.
+        paths: [processes/refunds.md]
+
+  - id: q8
+    text: 할인 상품 반품했는데 돈은 언제 돌려받나요?
+    types: [multi, paraphrase]
+    review: draft
+    claims:
+      - claim: 반품 승인 이후 일정은 환불 절차를 따른다.
+        paths: [policies/returns.md]
+        grade: support
+      - claim: 환불은 반품 승인 후 영업일 기준 3~5일 걸린다.
+        paths: [processes/refunds.md]
