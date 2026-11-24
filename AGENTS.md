@@ -68,6 +68,7 @@ okf-playbook/
 │   ├── types.ts               # Bundle = Map<경로, 내용>, Issue
 │   ├── load.ts                # 디렉터리 → Bundle
 │   ├── concept.ts             # 개념 읽기: 파일을 한 번 나누고 파싱 (frontmatter 상태, 링크, Concept). 다른 모듈은 이 결과를 읽는다
+│   ├── search-settings.ts     # 검색 설정: 기본값·범위·번들별 설정·덮어쓰기·검증·같은지·설명 (웹·CLI·평가 공용)
 │   ├── args.ts                # CLI 인자 → 검색 설정 검증 (retrieve·prompt·check-answer·compare 공용)
 │   ├── ask.ts                 # 질의응답: 검색 → 신뢰·주의 판정 → 프롬프트 (CLI·웹 UI 공용)
 │   ├── validate.ts            # Bundle → Issue[] (3회차 실습, 공식 검증기 규칙 이식. 검증 기준)
@@ -76,19 +77,19 @@ okf-playbook/
 │   ├── request.ts             # 웹 화면의 모델 요청 조립: system(지시문+말투 설정)·user(날짜+문서+질문)와 요청 조립 기록
 │   ├── compare.ts             # 검색 설정 비교, 판정과 표 (6회차 실습)
 │   ├── suite.ts               # 평가셋 YAML 읽기·검사 (형식 okf-eval-suite/1, evals/README.md)
-│   ├── evaluate.ts            # 평가셋 채점: 근거 모두 찾음·Recall·MRR·답 없음 0개 선택, 검색 설정 조합표
+│   ├── evaluate.ts            # 평가셋 채점: 근거 모두 찾음·Recall·MRR·답 없음 0개 선택, 검색 설정 조합표, 순위만 지표, 기준 곡선
 │   ├── provenance.ts          # sources·각주 검사, 출처 따라가기 (7회차 실습)
 │   ├── trust.ts               # verified 신뢰 등급, status·stale_after 주의 (8회차 실습)
 │   └── graph.ts               # 링크·출처 그래프, 역링크, Mermaid (9회차 실습)
 ├── tests/                     # node:test (pnpm test)
 ├── cli/                       # 루트 pnpm 명령이 실행하는 OKF CLI 진입점
 │   ├── validate.ts                # 번들 검증 CLI (pnpm validate [dir])
-│   ├── retrieve.ts                # 질문별 개념 검색 CLI, 고른 개념마다 신뢰·주의 표시 (pnpm retrieve "질문" [--fields --no-links --max --min --boost-meta --dir --now])
+│   ├── retrieve.ts                # 질문별 개념 검색 CLI, 고른 개념마다 신뢰·주의 표시 (pnpm retrieve "질문" [--fields --no-links --max --min --boost-meta --scoring bigram|bm25 --k1 --b --dir --now])
 │   ├── prompt.ts                  # 모델에 붙여 넣을 프롬프트 출력 (pnpm prompt "질문")
 │   ├── check-answer.ts            # 저장한 답변의 인용 검사 (pnpm check-answer "질문" answers/qN.txt [--prompt answers/qN.prompt.txt])
 │   ├── compare.ts                 # 질문 목록 × 세 설정 비교표 출력 (pnpm compare [--max --min])
 │   ├── check-suite.ts             # 평가셋 형식·경로 검사 (pnpm check-suite evals/<번들>.yaml)
-│   ├── eval.ts                    # 평가셋 × 검색 설정 6조합 채점표 (pnpm eval evals/<번들>.yaml [--max --min --split])
+│   ├── eval.ts                    # 평가셋 × 검색 설정 12조합(점수 방식 2 × 설정 6) 채점표 (pnpm eval evals/<번들>.yaml [--max --min --scoring --k1 --b --split], 순위만 --rank-only, 기준 곡선 --curve [--fields --no-links --boost-meta])
 │   ├── trace.ts                   # 개념의 출처를 원문까지 따라가기 (pnpm trace policies/returns.md)
 │   └── graph.ts                   # 번들 그래프 출력 (pnpm graph [--mermaid])
 ├── answers/                   # 질문별 모델 답변 (q1.txt ~ q6.txt 자리, 현재 q4.txt만 있음. 저장 방법은 answers/README.md)
@@ -112,7 +113,7 @@ okf-playbook/
 └── (다음) 배포용 서버
 ```
 
-디렉터리를 추가하거나 옮기면 이 구조도를 함께 갱신한다. 새 번들은 `bundles/<이름>/`에 두고 그 `index.md`에 `okf_version`을 넣는다. 웹 화면은 `bundles/` 아래를 자동으로 찾는다. 예시 질문이나 다른 말투 설정이 필요할 때만 `web/src/config/bundles.ts`의 `BUNDLE_SETTINGS`에 적는다.
+디렉터리를 추가하거나 옮기면 이 구조도를 함께 갱신한다. 새 번들은 `bundles/<이름>/`에 두고 그 `index.md`에 `okf_version`을 넣는다. 웹 화면은 `bundles/` 아래를 자동으로 찾는다. 예시 질문이나 다른 말투 설정이 필요할 때만 `web/src/config/bundles.ts`의 `BUNDLE_SETTINGS`에 적는다. 검색 설정이 기본값(BM25)과 달라야 할 때만 `src/okf/search-settings.ts`의 `BUNDLE_RETRIEVAL`에 적는다(웹·CLI 공용, 개념이 아주 적은 번들은 겹친 수).
 
 ## 주석 금지
 

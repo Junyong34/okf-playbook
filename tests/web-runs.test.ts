@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createQaRuns, isRunning, type QaInput, type RunBundle, type RunPhase } from '../web/src/features/qa/runs.ts';
-import { DEFAULT_OPTIONS } from '../src/okf/retrieve.ts';
+import { retrievalFor } from '../src/okf/search-settings.ts';
 import { GenerationFailure, MISSING_KEY_ERROR } from '../shared/claude/protocol.ts';
 import type { Generate, GenerateParams, GenerationResult } from '../shared/claude/types.ts';
 
@@ -16,7 +16,7 @@ const source: RunBundle = {
 const input = (question = '반품 조건이 궁금해요', patch: Partial<QaInput> = {}): QaInput => ({
   bundleId: 'knowledge',
   question,
-  retrieval: DEFAULT_OPTIONS,
+  retrieval: retrievalFor('knowledge'),
   voiceEnabled: true,
   generation: { model: 'claude-opus-5-5', effort: 'low' },
   ...patch,

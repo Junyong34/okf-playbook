@@ -11,7 +11,7 @@ import { SCOPE_LABEL } from '../format.ts';
 
 type EvalControlsProps = {
   retrieval: RetrievalOptions;
-  onRetrievalChange: (patch: Partial<RetrievalOptions>) => void;
+  onRetrievalChange: (next: RetrievalOptions) => void;
   isDefault: boolean;
   onReset: () => void;
   scope: EvalScope;

@@ -8,7 +8,7 @@ import { createChatSession } from '../web/src/features/chat/session.ts';
 import { dayLabel } from '../web/src/features/chat/dayLabel.ts';
 import { createRegistry } from '../web/src/features/qa/registry.ts';
 import { createQaRuns, type QaInput, type RunBundle } from '../web/src/features/qa/runs.ts';
-import { DEFAULT_OPTIONS } from '../src/okf/retrieve.ts';
+import { retrievalFor } from '../src/okf/search-settings.ts';
 import type { Generate, GenerationResult } from '../shared/claude/types.ts';
 
 const source: RunBundle = {
@@ -21,7 +21,7 @@ const source: RunBundle = {
 const input = (question = '반품 조건이 궁금해요'): QaInput => ({
   bundleId: 'knowledge',
   question,
-  retrieval: DEFAULT_OPTIONS,
+  retrieval: retrievalFor('knowledge'),
   voiceEnabled: false,
   generation: { model: 'claude-opus-5-5', effort: 'low' },
 });

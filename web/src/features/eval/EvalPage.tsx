@@ -7,13 +7,13 @@ import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { Layout, LayoutContent, LayoutPanel, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import {
-  describeOptions,
   evaluateSuite,
   outcomesOf,
   settingGrid,
   summarizeScores,
 } from '@okf/evaluate.ts';
 import type { Options as RetrievalOptions } from '@okf/retrieve.ts';
+import { describeOptions, gridThresholds, sameSettings } from '@okf/search-settings.ts';
 import type { Suite } from '@okf/suite.ts';
 import { suiteForBundle } from '@/config/evals.ts';
 import { useBundles } from '@/features/bundles/BundleContext.ts';
@@ -66,9 +66,6 @@ export function EvalPage() {
   );
 }
 
-const sameOptions = (a: RetrievalOptions, b: RetrievalOptions) =>
-  a.fields === b.fields && a.followLinks === b.followLinks && a.maxDocs === b.maxDocs && a.minScore === b.minScore && (a.boostMeta && a.fields === 'body+meta') === (b.boostMeta && b.fields === 'body+meta');
-
 function BundleEval({ bundle, suite }: { bundle: LoadedBundle; suite: Suite }) {
   const compact = useMediaQuery('(max-width: 1024px)');
   const [retrieval, setRetrieval] = useState<RetrievalOptions>(bundle.retrieval);
@@ -92,14 +89,18 @@ function BundleEval({ bundle, suite }: { bundle: LoadedBundle; suite: Suite }) {
   const scores = useMemo(() => evaluateSuite(bundle.bundle, scoped, { name: 'current', options: retrieval }), [bundle.bundle, scoped, retrieval]);
   const summary = useMemo(() => summarizeScores(describeOptions(retrieval), scores), [retrieval, scores]);
   const outcomes = useMemo(() => outcomesOf(scores), [scores]);
-  const { maxDocs, minScore } = retrieval;
+  const { maxDocs, minScore, scoring } = retrieval;
   const grid = useMemo(
-    () => settingGrid(maxDocs, minScore).map((s) => ({ setting: s, summary: summarizeScores(s.name, evaluateSuite(bundle.bundle, scoped, s)) })),
-    [bundle.bundle, scoped, maxDocs, minScore],
+    () =>
+      settingGrid(maxDocs, gridThresholds({ ...retrieval, minScore, scoring })).map((s) => ({
+        setting: s,
+        summary: summarizeScores(s.name, evaluateSuite(bundle.bundle, scoped, s)),
+      })),
+    [bundle.bundle, scoped, maxDocs, minScore, scoring],
   );
   const comparison: ComparisonRow[] = [
     { ...summary, key: 'current', isCurrent: true, matchesCurrent: false },
-    ...grid.map(({ setting, summary: s }) => ({ ...s, key: setting.name, isCurrent: false, matchesCurrent: sameOptions(setting.options, retrieval) })),
+    ...grid.map(({ setting, summary: s }) => ({ ...s, key: setting.name, isCurrent: false, matchesCurrent: sameSettings(setting.options, retrieval) })),
   ];
 
   const onSave = () => {
@@ -118,8 +119,8 @@ function BundleEval({ bundle, suite }: { bundle: LoadedBundle; suite: Suite }) {
   const controls = (
     <EvalControls
       retrieval={retrieval}
-      onRetrievalChange={(patch) => setRetrieval((r) => ({ ...r, ...patch }))}
-      isDefault={sameOptions(retrieval, bundle.retrieval)}
+      onRetrievalChange={setRetrieval}
+      isDefault={sameSettings(retrieval, bundle.retrieval)}
       onReset={() => setRetrieval(bundle.retrieval)}
       scope={scope}
       onScopeChange={setScope}

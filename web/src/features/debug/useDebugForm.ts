@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_OPTIONS, type Options as RetrievalOptions } from '@okf/retrieve.ts';
+import type { Options as RetrievalOptions } from '@okf/retrieve.ts';
+import { DEFAULT_OPTIONS, sameSettings as sameRetrieval } from '@okf/search-settings.ts';
 import type { GenerationSettings } from '@claude/models.ts';
 import { DEBUG_DEFAULT_GENERATION } from '@/config/models.ts';
 
@@ -20,7 +21,7 @@ export const DEFAULT_DEBUG_FORM: DebugForm = {
 export type DebugFormApi = {
   form: DebugForm;
   setQuestion: (question: string) => void;
-  setRetrieval: (patch: Partial<RetrievalOptions>) => void;
+  setRetrieval: (retrieval: RetrievalOptions) => void;
   setVoiceEnabled: (enabled: boolean) => void;
   setGeneration: (patch: Partial<GenerationSettings>) => void;
   resetSettings: () => void;
@@ -28,7 +29,7 @@ export type DebugFormApi = {
 };
 
 const sameSettings = (a: DebugForm, b: DebugForm) =>
-  JSON.stringify([a.retrieval, a.voiceEnabled, a.generation]) === JSON.stringify([b.retrieval, b.voiceEnabled, b.generation]);
+  sameRetrieval(a.retrieval, b.retrieval) && JSON.stringify([a.voiceEnabled, a.generation]) === JSON.stringify([b.voiceEnabled, b.generation]);
 
 export function useDebugForm(retrieval: RetrievalOptions = DEFAULT_OPTIONS): DebugFormApi {
   const defaults: DebugForm = { ...DEFAULT_DEBUG_FORM, retrieval };
@@ -36,10 +37,7 @@ export function useDebugForm(retrieval: RetrievalOptions = DEFAULT_OPTIONS): Deb
   useEffect(() => setForm((f) => ({ ...f, retrieval })), [retrieval]);
 
   const setQuestion = useCallback((question: string) => setForm((f) => ({ ...f, question })), []);
-  const setRetrieval = useCallback(
-    (patch: Partial<RetrievalOptions>) => setForm((f) => ({ ...f, retrieval: { ...f.retrieval, ...patch } })),
-    [],
-  );
+  const setRetrieval = useCallback((next: RetrievalOptions) => setForm((f) => ({ ...f, retrieval: next })), []);
   const setVoiceEnabled = useCallback((voiceEnabled: boolean) => setForm((f) => ({ ...f, voiceEnabled })), []);
   const setGeneration = useCallback(
     (patch: Partial<GenerationSettings>) => setForm((f) => ({ ...f, generation: { ...f.generation, ...patch } })),

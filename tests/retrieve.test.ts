@@ -1,13 +1,15 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
-import { bigrams, readConcepts, retrieve, score } from '../src/okf/retrieve.ts';
+import { DEFAULT_MIN_SCORE, DEFAULT_OPTIONS } from '../src/okf/search-settings.ts';
+import { bigramCounts, bigrams, type Options, idf, rankMatches, readConcepts, retrieve, score } from '../src/okf/retrieve.ts';
 import type { Bundle } from '../src/okf/types.ts';
 
 const bundle = (files: Record<string, string>): Bundle => new Map(Object.entries(files));
 const withoutReferences = (b: Bundle): Bundle => new Map([...b].filter(([path]) => !path.startsWith('references/')));
 const doc = (type: string, body: string, extra = '') => `---\ntype: ${type}\n${extra}---\n\n${body}\n`;
-const picks = (b: Bundle, q: string, o = {}) => retrieve(b, q, o).picks.map((p) => `${p.via[0]}:${p.path}`);
+const rb = (b: Bundle, q: string, o: Partial<Options> = {}) => retrieve(b, q, { scoring: 'bigram', ...o });
+const picks = (b: Bundle, q: string, o: Partial<Options> = {}) => rb(b, q, o).picks.map((p) => `${p.via[0]}:${p.path}`);
 
 describe('R1단계 제공 함수 확인 (이미 통과)', () => {
   test('bigrams: 조사가 붙어도 두 글자 묶음이 남는다', () => {
@@ -50,7 +52,7 @@ describe('R3단계 retrieve: 키워드로 고르기', () => {
     assert.deepEqual(picks(b, '반품 신청 기한', { followLinks: false, maxDocs: 1 }), ['k:a.md']);
   });
   test('고른 이유(score, matched)를 함께 돌려준다', () => {
-    const [p] = retrieve(b, '반품 기한', { followLinks: false }).picks;
+    const [p] = rb(b, '반품 기한', { followLinks: false }).picks;
     assert.deepEqual(p, { path: 'a.md', via: 'keyword', score: 2, matched: ['기한', '반품'] });
   });
 });
@@ -66,11 +68,11 @@ describe('R4단계 retrieve: 링크 한 단계 (0003 resolveLink 필요)', () =>
     assert.deepEqual(picks(b, '반품 기한'), ['k:policies/a.md', 'l:policies/b.md', 'l:processes/r.md']);
   });
   test('링크로 추가한 개념에는 출발 개념을 기록한다', () => {
-    const p = retrieve(b, '반품 기한').picks[1];
+    const p = rb(b, '반품 기한').picks[1];
     assert.deepEqual(p, { path: 'policies/b.md', via: 'link', score: 0, matched: [], from: 'policies/a.md' });
   });
   test('없는 대상과 번들 밖 링크는 경고로 남기고 계속한다', () => {
-    const { warnings } = retrieve(b, '반품 기한');
+    const { warnings } = rb(b, '반품 기한');
     assert.equal(warnings.length, 2);
     assert.ok(warnings.some((w) => w.includes('missing.md')));
     assert.ok(warnings.some((w) => w.includes('../../x.md')));
@@ -79,13 +81,13 @@ describe('R4단계 retrieve: 링크 한 단계 (0003 resolveLink 필요)', () =>
     assert.deepEqual(picks(b, '반품 기한 예외 규칙'), ['k:policies/a.md', 'k:policies/b.md', 'l:processes/r.md']);
   });
   test('maxDocs에 걸리면 추가하지 않고 경고를 남긴다', () => {
-    const r = retrieve(b, '반품 기한', { maxDocs: 2 });
+    const r = rb(b, '반품 기한', { maxDocs: 2 });
     assert.deepEqual(r.picks.map((p) => p.path), ['policies/a.md', 'policies/b.md']);
     assert.ok(r.warnings.some((w) => w.includes('processes/r.md')));
   });
   test('링크가 개념이 아닌 파일(type 없음)을 가리키면 따라가지 않고 경고한다 (§3.2, §6.1)', () => {
     const b2 = bundle({ 'a.md': doc('Policy', '반품 기한. [안내](README.md)'), 'README.md': '# 반품 기한 안내' });
-    const r = retrieve(b2, '반품 기한');
+    const r = rb(b2, '반품 기한');
     assert.deepEqual(r.picks.map((p) => p.path), ['a.md']);
     assert.ok(r.warnings.some((w) => w.includes('README.md') && w.includes('개념이 아니어서')));
   });
@@ -121,27 +123,175 @@ describe('R6단계 주제 허브(Topic)와 title·tags 가산 (docs/adr/0001-top
     assert.ok(!picks(b, '배송 문의 고객센터 안내', { followLinks: false }).some((p) => p.includes('topics/')));
   });
   test('질문 키워드가 title·tags에 있는 Topic이 링크하는 개념은 +1, 그 Topic을 기록한다', () => {
-    const p = retrieve(b, '배송 지연', { followLinks: false }).picks.find((x) => x.path === 'faqs/late.md')!;
+    const p = rb(b, '배송 지연', { followLinks: false }).picks.find((x) => x.path === 'faqs/late.md')!;
     assert.equal(p.topic, 'topics/delivery.md');
     assert.equal(p.score, p.matched.length + 1);
   });
   test('Topic으로 가는 링크는 따라가지 않고 경고도 남기지 않는다. 옆 개념 링크는 따라간다', () => {
-    const r = retrieve(b, '늦으면 고객센터', { maxDocs: 5 });
+    const r = rb(b, '늦으면 고객센터', { maxDocs: 5 });
     assert.deepEqual(r.picks.map((p) => `${p.via[0]}:${p.path}`).filter((x) => x.startsWith('l:')), ['l:faqs/change.md']);
     assert.ok(!r.warnings.some((w) => w.includes('topics/')));
   });
   test('boostMeta: title·tags에서 겹친 키워드를 한 번 더 센다 (기본은 꺼짐)', () => {
     assert.deepEqual(picks(b, '고객센터 문의', { followLinks: false }), ['k:faqs/late.md', 'k:faqs/contact.md']);
-    const r = retrieve(b, '고객센터 문의', { followLinks: false, boostMeta: true });
+    const r = rb(b, '고객센터 문의', { followLinks: false, boostMeta: true });
     assert.deepEqual(r.picks.map((p) => [p.path, p.score]), [['faqs/contact.md', 6], ['faqs/late.md', 4]]);
     assert.deepEqual(r.picks[0].metaMatched, ['객센', '고객', '센터']);
   });
   test("boostMeta는 fields='body'에서는 적용하지 않는다", () => {
-    const p = retrieve(b, '고객센터 문의', { fields: 'body', followLinks: false, boostMeta: true }).picks;
+    const p = rb(b, '고객센터 문의', { fields: 'body', followLinks: false, boostMeta: true }).picks;
     assert.ok(p.every((x) => x.metaMatched === undefined));
   });
   test('실제 번들 기록: sample_mart_faq에서 "고객센터 문의 어떻게 해요 ?"는 가산을 켜면 문의처 FAQ가 1위다', async () => {
     const mart = await loadBundle('bundles/sample_mart_faq');
-    assert.equal(retrieve(mart, '고객센터 문의 어떻게 해요 ?', { boostMeta: true }).picks[0].path, 'faqs/item/faq-038.md');
+    assert.equal(rb(mart, '고객센터 문의 어떻게 해요 ?', { boostMeta: true }).picks[0].path, 'faqs/item/faq-038.md');
+  });
+});
+
+describe('R7단계 BM25 점수 방식 (docs/adr/0004-retrieval-prompt-citation-check.md)', () => {
+  const bm25 = { scoring: 'bm25', followLinks: false, minScore: 0, maxDocs: 10 } as const;
+  const scores = (b: Bundle, q: string, o = {}) => Object.fromEntries(retrieve(b, q, { ...bm25, ...o }).picks.map((p) => [p.path, p.score]));
+
+  test('bigramCounts는 bigram별 출현 수를 센다 (bigrams는 Set 그대로)', () => {
+    assert.deepEqual([...bigramCounts('반품 반품 신청')], [['반품', 2], ['신청', 1]]);
+    assert.ok(bigrams('반품 반품') instanceof Set);
+  });
+
+  test('scoring을 지정하지 않으면 기본값 BM25로 고르고, 겹친 수는 지정해야 쓴다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '반품 반품 신청'), 'b.md': doc('FAQ', '배송') });
+    assert.equal(DEFAULT_OPTIONS.scoring, 'bm25');
+    assert.ok(retrieve(b, '반품 신청', { followLinks: false }).picks[0].ratio !== undefined);
+    assert.equal(rb(b, '반품 신청', { followLinks: false }).picks[0].score, 2);
+  });
+
+  test('모든 개념에 있는 bigram은 드문 bigram보다 훨씬 작은 점수를 준다', () => {
+    const b = bundle({
+      'a.md': doc('FAQ', '가능 문의'),
+      'b.md': doc('FAQ', '가능 주차'),
+      'c.md': doc('FAQ', '가능 배송'),
+      'd.md': doc('FAQ', '가능 포장'),
+    });
+    const common = scores(b, '가능')['a.md'];
+    const rare = scores(b, '주차')['b.md'];
+    assert.ok(common < 0.2, `흔한 bigram 점수 ${common}`);
+    assert.ok(rare > common * 10, `드문 ${rare} / 흔한 ${common}`);
+    assert.equal(common, idf(4, 4) * 1);
+  });
+
+  test('같은 일치에서 긴 개념이 짧은 개념보다 낮다', () => {
+    const b = bundle({
+      'short.md': doc('FAQ', '주차 안내'),
+      'long.md': doc('FAQ', '주차 안내 그리고 매장 영업 시간 휴무 일정 고객 센터 연락처'),
+      'other.md': doc('FAQ', '배송 일정'),
+    });
+    const s = scores(b, '주차');
+    assert.ok(s['short.md'] > s['long.md']);
+  });
+
+  test('TF가 늘어도 점수는 IDF × (k1 + 1)을 넘지 못하고 포화한다', () => {
+    const b = bundle({
+      'once.md': doc('FAQ', '주차 x'),
+      'twice.md': doc('FAQ', '주차 주차'),
+      'many.md': doc('FAQ', Array(40).fill('주차').join(' ')),
+      'other.md': doc('FAQ', '배송 일정'),
+    });
+    const s = scores(b, '주차', { b: 0 });
+    const ceiling = idf(4, 3) * 2.2;
+    assert.ok(s['once.md'] < s['twice.md'] && s['twice.md'] < s['many.md']);
+    assert.ok(s['many.md'] < ceiling && s['many.md'] > ceiling * 0.9);
+  });
+
+  test('주제 허브는 N·df·평균 길이에 들어가지 않는다 (허브 본문에 같은 bigram이 있어도)', () => {
+    const files = {
+      'a.md': doc('FAQ', '주차 안내'),
+      'b.md': doc('FAQ', '배송 안내'),
+    };
+    const hubs = Object.fromEntries(
+      Array.from({ length: 5 }, (_, i) => [`topics/t${i}.md`, doc('Topic', `허브 ${i} 주차 요약 문서 아주 길게 이어지는 본문 내용 목록 정리`, `title: 허브${i}\n`)]),
+    );
+    const plain = scores(bundle(files), '주차');
+    const withHubs = scores(bundle({ ...files, ...hubs }), '주차');
+    assert.equal(withHubs['a.md'], plain['a.md']);
+  });
+
+  test('독립 계산과 일치한다: TF·길이·질문 중복 제거 (fields=body)', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '주차 주차 안내'), 'b.md': doc('FAQ', '배송') });
+    const [p] = retrieve(b, '주차 주차', { ...bm25, fields: 'body' }).picks;
+    assert.ok(Math.abs(p.score - (Math.log(2) * 4.4) / 3.65) < 1e-12);
+  });
+
+  test('일치율 = BM25 점수 ÷ 질문 bigram의 IDF 합. 평균 길이 개념에서 한 번씩 모두 찾으면 1이다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '주차 안내'), 'b.md': doc('FAQ', '배송 안내') });
+    const [p] = retrieve(b, '주차', { ...bm25, fields: 'body' }).picks;
+    assert.ok(Math.abs(p.ratio! - 1) < 1e-12);
+  });
+
+  test('번들에 없는 질문 bigram도 분모에 들어가 일치율을 낮춘다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '주차 안내'), 'b.md': doc('FAQ', '배송 안내') });
+    const [p] = retrieve(b, '주차 통관', { ...bm25, fields: 'body' }).picks;
+    assert.ok(Math.abs(p.ratio! - idf(2, 1) / (idf(2, 1) + idf(2, 0))) < 1e-12);
+  });
+
+  test('BM25 기준은 총점이 아니라 일치율과 비교하고, 생략하면 DEFAULT_MIN_SCORE.bm25를 쓴다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '주차 안내'), 'b.md': doc('FAQ', '배송 안내') });
+    const o = { scoring: 'bm25', fields: 'body', followLinks: false } as const;
+    assert.deepEqual(picks(b, '주차', o), ['k:a.md']);
+    assert.deepEqual(picks(b, '주차 통관', o), []);
+    assert.deepEqual(picks(b, '주차 통관', { ...o, minScore: 0.2 }), ['k:a.md']);
+    assert.equal(DEFAULT_MIN_SCORE.bm25 > idf(2, 1) / (idf(2, 1) + idf(2, 0)), true);
+  });
+
+  test('matched는 BM25에서도 겹친 bigram 목록이다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '반품 신청'), 'b.md': doc('FAQ', '배송') });
+    assert.deepEqual(retrieve(b, '반품 신청', bm25).picks[0].matched, ['반품', '신청']);
+  });
+});
+
+describe('rankMatches: 순위만 보기', () => {
+  const b = bundle({
+    'a.md': doc('Policy', '반품 신청 기한은 7일이다.', 'title: 반품 기한\n'),
+    'b.md': doc('Policy', '반품 신청은 고객센터에서 한다. [기한](a.md)'),
+    'c.md': doc('Process', '환불 일정.'),
+    'topics/t.md': doc('Topic', '[a](../a.md)', 'title: 반품\n'),
+  });
+
+  test('일치 0개 개념과 주제 허브는 순위에 없다', () => {
+    assert.deepEqual(rankMatches(b, '반품 신청 기한', { fields: 'body', scoring: 'bigram' }).map((p) => p.path), ['a.md', 'b.md']);
+    assert.deepEqual(rankMatches(b, '배송 조회', { fields: 'body', scoring: 'bigram' }), []);
+  });
+
+  for (const scoring of ['bigram', 'bm25'] as const)
+    test(`retrieve는 기준 0이어도 일치 0개 개념을 고르지 않는다 (${scoring})`, () => {
+      const options = { fields: 'body', minScore: 0, followLinks: false, scoring } as const;
+      assert.deepEqual(retrieve(b, '반품 신청 기한', options).picks.map((p) => p.path), ['a.md', 'b.md']);
+      assert.deepEqual(retrieve(b, '배송 조회', options).picks, []);
+    });
+
+  test('주제 허브 가산과 제목 가산만으로는 고르지 않고, 링크 확장은 그대로다', () => {
+    const hub = bundle({
+      'a.md': doc('Policy', '신청 기한은 7일이다. [환불](c.md)', 'title: 반품 안내\n'),
+      'c.md': doc('Process', '환불 일정.', 'title: 반품 환불\n'),
+      'topics/t.md': doc('Topic', '[c](../c.md)', 'title: 반품\n'),
+    });
+    const options = { fields: 'body', minScore: 0, boostMeta: true, followLinks: true, scoring: 'bigram' } as const;
+    assert.deepEqual(picks(hub, '반품 신청', options), ['k:a.md', 'l:c.md']);
+  });
+
+  test('본문 점수만 쓰고 가산·링크·주제 허브 가산은 더하지 않는다', () => {
+    const ranked = rankMatches(b, '반품 기한', { fields: 'body+meta', scoring: 'bigram' });
+    assert.deepEqual(
+      ranked.map((p) => [p.path, p.score, p.via]),
+      [
+        ['a.md', 2, 'keyword'],
+        ['b.md', 2, 'keyword'],
+      ],
+    );
+  });
+
+  test('bm25는 본문 BM25 점수 내림차순이고 일치율을 함께 준다', () => {
+    const ranked = rankMatches(b, '반품 신청 기한', { fields: 'body', scoring: 'bm25' });
+    assert.deepEqual(ranked.map((p) => p.path), ['a.md', 'b.md']);
+    assert.ok(ranked[0].score > ranked[1].score);
+    assert.ok(ranked.every((p) => p.ratio !== undefined && p.ratio > 0));
   });
 });

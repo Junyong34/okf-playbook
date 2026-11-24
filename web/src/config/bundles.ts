@@ -1,5 +1,4 @@
 import type { VoiceGuide } from '@okf/request.ts';
-import type { Options as RetrievalOptions } from '@okf/retrieve.ts';
 import vocAnswerGuide from '../../../docs/voc-answer-guide.md?raw';
 
 export const BUNDLES_DIR = 'bundles';
@@ -16,7 +15,6 @@ export const BUNDLE_ASSET_KEYS: string[] = Object.keys(
 export type BundleSettings = {
   sampleQuestions?: string[];
   voice?: VoiceGuide | null;
-  retrieval?: Partial<RetrievalOptions>;
 };
 
 export const DEFAULT_VOICE: VoiceGuide = { path: 'docs/voc-answer-guide.md', text: vocAnswerGuide };
@@ -30,7 +28,6 @@ export const BUNDLE_SETTINGS: Record<string, BundleSettings> = {
     ],
   },
   sample_mart_faq: {
-    retrieval: { boostMeta: true },
     sampleQuestions: [
       '교환이나 반품이 안 되는 경우가 있나요?',
       '오늘 적립한 포인트를 오늘 바로 쓸 수 있나요?',

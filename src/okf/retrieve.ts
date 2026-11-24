@@ -1,5 +1,6 @@
 import type { Bundle } from './types.ts';
 import { readConcepts, resolveLink, type Concept } from './concept.ts';
+import { BM25_DEFAULTS, DEFAULT_MIN_SCORE, DEFAULT_OPTIONS } from './search-settings.ts';
 
 export { readConcepts, type Concept } from './concept.ts';
 
@@ -12,15 +13,29 @@ export function bigrams(text: string): Set<string> {
   return out;
 }
 
-export type Options = {
+export function bigramCounts(text: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+    const chars = [...word];
+    for (let i = 0; i + 1 < chars.length; i++) {
+      const b = chars[i] + chars[i + 1];
+      out.set(b, (out.get(b) ?? 0) + 1);
+    }
+  }
+  return out;
+}
+
+export type Scoring = 'bigram' | 'bm25';
+
+export type ScoringOptions = { scoring: Scoring; k1?: number; b?: number };
+
+export type Options = ScoringOptions & {
   fields: 'body' | 'body+meta';
   followLinks: boolean;
   maxDocs: number;
   minScore: number;
   boostMeta: boolean;
 };
-
-export const DEFAULT_OPTIONS: Options = { fields: 'body+meta', followLinks: true, maxDocs: 3, minScore: 2, boostMeta: false };
 
 export const TOPIC_TYPE = 'Topic';
 
@@ -32,9 +47,12 @@ export type Pick = {
   from?: string;
   metaMatched?: string[];
   topic?: string;
+  ratio?: number;
 };
 
 export type Result = { picks: Pick[]; warnings: string[] };
+
+export const formatScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 export function searchText(c: Concept, fields: Options['fields']): string {
   if (fields === 'body') return c.body;
@@ -54,9 +72,46 @@ export function metaMatches(question: string, c: Concept): string[] {
 
 const isTopic = (c: Concept) => c.type === TOPIC_TYPE;
 
-type IndexedConcept = { concept: Concept; text: Record<Options['fields'], Set<string>>; meta: Set<string> };
+type Fields = Options['fields'];
 
-type RetrievalIndex = { byPath: Map<string, Concept>; entries: IndexedConcept[] };
+type TermCounts = { tf: Map<string, number>; length: number };
+
+type IndexedConcept = { concept: Concept; text: Record<Fields, TermCounts>; meta: Set<string> };
+
+type CorpusStats = { n: number; avgdl: number; df: Map<string, number> };
+
+type RetrievalIndex = { byPath: Map<string, Concept>; entries: IndexedConcept[]; stats: Record<Fields, CorpusStats> };
+
+function termCounts(text: string): TermCounts {
+  const tf = bigramCounts(text);
+  let length = 0;
+  for (const n of tf.values()) length += n;
+  return { tf, length };
+}
+
+function corpusStats(entries: IndexedConcept[], fields: Fields): CorpusStats {
+  const docs = entries.filter((e) => !isTopic(e.concept)).map((e) => e.text[fields]);
+  const df = new Map<string, number>();
+  for (const d of docs) for (const t of d.tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
+  const total = docs.reduce((sum, d) => sum + d.length, 0);
+  return { n: docs.length, avgdl: docs.length === 0 ? 0 : total / docs.length, df };
+}
+
+export const idf = (n: number, df: number) => Math.log(1 + (n - df + 0.5) / (df + 0.5));
+
+function questionWeight(question: string[], stats: CorpusStats): number {
+  return question.reduce((sum, t) => sum + idf(stats.n, stats.df.get(t) ?? 0), 0);
+}
+
+function bm25(matched: string[], doc: TermCounts, stats: CorpusStats, k1: number, b: number): number {
+  const norm = stats.avgdl === 0 ? 1 : 1 - b + (b * doc.length) / stats.avgdl;
+  let sum = 0;
+  for (const t of matched) {
+    const f = doc.tf.get(t)!;
+    sum += idf(stats.n, stats.df.get(t) ?? 0) * ((f * (k1 + 1)) / (f + k1 * norm));
+  }
+  return sum;
+}
 
 const INDEXES = new WeakMap<Bundle, RetrievalIndex>();
 
@@ -64,19 +119,21 @@ function retrievalIndex(bundle: Bundle): RetrievalIndex {
   const cached = INDEXES.get(bundle);
   if (cached) return cached;
   const concepts = readConcepts(bundle);
+  const entries = concepts.map((concept) => ({
+    concept,
+    text: { body: termCounts(searchText(concept, 'body')), 'body+meta': termCounts(searchText(concept, 'body+meta')) },
+    meta: bigrams([concept.title, concept.tags.join(' ')].join('\n')),
+  }));
   const index: RetrievalIndex = {
     byPath: new Map(concepts.map((c) => [c.path, c])),
-    entries: concepts.map((concept) => ({
-      concept,
-      text: { body: bigrams(searchText(concept, 'body')), 'body+meta': bigrams(searchText(concept, 'body+meta')) },
-      meta: bigrams([concept.title, concept.tags.join(' ')].join('\n')),
-    })),
+    entries,
+    stats: { body: corpusStats(entries, 'body'), 'body+meta': corpusStats(entries, 'body+meta') },
   };
   INDEXES.set(bundle, index);
   return index;
 }
 
-const overlap = (question: string[], doc: Set<string>) => question.filter((b) => doc.has(b)).sort();
+const overlap = (question: string[], doc: { has(b: string): boolean }) => question.filter((b) => doc.has(b)).sort();
 
 function topicArea(question: string[], index: RetrievalIndex): Map<string, string> {
   const hits = index.entries
@@ -96,8 +153,43 @@ function topicArea(question: string[], index: RetrievalIndex): Map<string, strin
   return area;
 }
 
+type ScoredEntry = { entry: IndexedConcept; matched: string[]; base: number; ratio?: number };
+
+function scoreEntries(index: RetrievalIndex, questionBigrams: string[], fields: Fields, scoring: ScoringOptions): ScoredEntry[] {
+  const stats = index.stats[fields];
+  const k1 = scoring.k1 ?? BM25_DEFAULTS.k1;
+  const b = scoring.b ?? BM25_DEFAULTS.b;
+  const isBm25 = scoring.scoring === 'bm25';
+  const weight = isBm25 ? questionWeight(questionBigrams, stats) : 0;
+  return index.entries
+    .filter((e) => !isTopic(e.concept))
+    .map((entry) => {
+      const doc = entry.text[fields];
+      const matched = overlap(questionBigrams, doc.tf);
+      const base = isBm25 ? bm25(matched, doc, stats, k1, b) : matched.length;
+      return isBm25 ? { entry, matched, base, ratio: weight === 0 ? 0 : base / weight } : { entry, matched, base };
+    });
+}
+
+export type RankOptions = ScoringOptions & { fields: Fields };
+
+export function rankMatches(bundle: Bundle, question: string, options: RankOptions): Pick[] {
+  const index = retrievalIndex(bundle);
+  return scoreEntries(index, [...bigrams(question)], options.fields, options)
+    .filter((s) => s.matched.length > 0)
+    .sort((x, y) => y.base - x.base || x.entry.concept.path.localeCompare(y.entry.concept.path))
+    .map((s) => ({
+      path: s.entry.concept.path,
+      via: 'keyword',
+      score: s.base,
+      matched: s.matched,
+      ...(s.ratio === undefined ? {} : { ratio: s.ratio }),
+    }));
+}
+
 export function retrieve(bundle: Bundle, question: string, options: Partial<Options> = {}): Result {
-  const opt = { ...DEFAULT_OPTIONS, ...options };
+  const scoring = options.scoring ?? DEFAULT_OPTIONS.scoring;
+  const opt: Options = { ...DEFAULT_OPTIONS, ...options, scoring, minScore: options.minScore ?? DEFAULT_MIN_SCORE[scoring] };
   const index = retrievalIndex(bundle);
   const byPath = index.byPath;
   const questionBigrams = [...bigrams(question)];
@@ -105,15 +197,14 @@ export function retrieve(bundle: Bundle, question: string, options: Partial<Opti
   const warnings: string[] = [];
 
   const area = topicArea(questionBigrams, index);
-  const ranked = index.entries
-    .filter((e) => !isTopic(e.concept))
-    .map(({ concept: c, text, meta: metaSet }) => {
-      const matched = overlap(questionBigrams, text[opt.fields]);
+  const ranked = scoreEntries(index, questionBigrams, opt.fields, { ...opt, scoring })
+    .map(({ entry: { concept: c, meta: metaSet }, matched, base, ratio }) => {
       const meta = opt.boostMeta && opt.fields === 'body+meta' ? overlap(questionBigrams, metaSet) : [];
       const topic = area.get(c.path);
-      return { c, score: matched.length, matched, meta, topic, total: matched.length + meta.length + (topic ? 1 : 0) };
+      const total = base + meta.length + (topic ? 1 : 0);
+      return { c, matched, meta, topic, ratio, total, passes: matched.length > 0 && (ratio ?? total) >= opt.minScore };
     })
-    .filter((r) => r.total >= opt.minScore)
+    .filter((r) => r.passes)
     .sort((a, b) => b.total - a.total || a.c.path.localeCompare(b.c.path));
   for (const r of ranked.slice(0, opt.maxDocs)) {
     picks.push({
@@ -123,6 +214,7 @@ export function retrieve(bundle: Bundle, question: string, options: Partial<Opti
       matched: r.matched,
       ...(r.meta.length > 0 ? { metaMatched: r.meta } : {}),
       ...(r.topic ? { topic: r.topic } : {}),
+      ...(r.ratio === undefined ? {} : { ratio: r.ratio }),
     });
   }
 

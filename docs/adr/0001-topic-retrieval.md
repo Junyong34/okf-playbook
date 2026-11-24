@@ -18,7 +18,7 @@
 - 주제 허브(`type: Topic`)는 키워드 검색 후보에서 뺀다.
 - 질문 bigram이 허브의 title·tags에 하나라도 있으면, 그 허브가 링크하는 개념에 +1점을 준다(`Pick.topic`). description은 보지 않는다. "어떻게" 같은 말이 많기 때문이다.
 - 링크 확장은 주제 허브로 가는 링크를 따라가지 않는다. 옆 개념(FAQ→FAQ) 링크는 전처럼 따라간다.
-- title·tags에서 겹친 bigram을 한 번 더 세는 가산(`boostMeta`)을 둔다. 기본은 꺼져 있다. `sample_mart_faq`는 웹 설정(`BUNDLE_SETTINGS.retrieval`)에서 켜고, CLI는 `--boost-meta`로 켠다.
+- title·tags에서 겹친 bigram을 한 번 더 세는 가산(`boostMeta`)을 둔다. 기본은 꺼져 있다. CLI는 `--boost-meta`로 켠다. `sample_mart_faq`는 웹에서 켜 두었지만, 2026-11-24 기본 점수 방식을 BM25로 바꾸면서 껐다([0004](0004-retrieval-prompt-citation-check.md) BM25 절).
 - 여러 주제를 가로지르는 고객센터 같은 채널은 주제 허브를 따로 만들지 않고 FAQ의 `tags`(`고객센터`, `1:1문의`)로 묶는다.
 
 ## 결과

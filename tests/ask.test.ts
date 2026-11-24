@@ -2,7 +2,9 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ask } from '../src/okf/ask.ts';
 import { buildPrompt, providedPaths } from '../src/okf/answer.ts';
-import { DEFAULT_OPTIONS } from '../src/okf/retrieve.ts';
+import { DEFAULT_MIN_SCORE, DEFAULT_OPTIONS } from '../src/okf/search-settings.ts';
+
+const BIGRAM = { ...DEFAULT_OPTIONS, scoring: 'bigram', minScore: DEFAULT_MIN_SCORE.bigram } as const;
 import { assess, formatAssessment } from '../src/okf/trust.ts';
 import type { Bundle } from '../src/okf/types.ts';
 
@@ -15,7 +17,7 @@ const b = bundle({
 });
 
 describe('ask', () => {
-  const r = ask(b, '할인 상품 반품', DEFAULT_OPTIONS, NOW);
+  const r = ask(b, '할인 상품 반품', BIGRAM, NOW);
   test('고른 개념마다 판정을 붙이고, 주의가 있어도 빼지 않는다', () => {
     assert.deepEqual(r.picks.map((p) => [p.path, p.assessment.cautions]), [
       ['new.md', ['stale']],
@@ -39,7 +41,7 @@ describe('ask: superseded_by (§5.4)', () => {
     'policies/new.md': '---\ntype: Policy\n---\n할인 상품 반품 기한은 7일이다.',
     'policies/gone.md': '---\ntype: Policy\nstatus: deprecated\nsuperseded_by: /policies/none.md\n---\n할인 상품 반품은 없다.',
   });
-  const r = ask(b2, '할인 상품 반품', { ...DEFAULT_OPTIONS, maxDocs: 5 }, NOW);
+  const r = ask(b2, '할인 상품 반품', { ...BIGRAM, maxDocs: 5 }, NOW);
   const of = (path: string) => r.picks.find((p) => p.path === path)!;
   test('deprecated 개념의 대체 경로를 번들 경로로 풀어 함께 준다', () => {
     assert.deepEqual(of('policies/old.md').replacement, { raw: 'new.md', target: 'policies/new.md', concept: true });

@@ -1,5 +1,5 @@
 import type { Bundle } from './types.ts';
-import { retrieve, type Options, type Pick } from './retrieve.ts';
+import { formatScore, retrieve, type Options, type Pick, type ScoringOptions } from './retrieve.ts';
 
 export type Question = { id: string; text: string; expected: string[] };
 
@@ -24,11 +24,12 @@ export const QUESTIONS: Question[] = [
 
 export type Setting = { name: string; options: Options };
 
-export function settings(maxDocs = 3, minScore = 2, boostMeta = false): Setting[] {
+export function settings(maxDocs = 3, minScore = 2, boostMeta = false, scoring: ScoringOptions = { scoring: 'bigram' }): Setting[] {
+  const shared = { maxDocs, minScore, boostMeta, ...scoring };
   return [
-    { name: '본문', options: { fields: 'body', followLinks: false, maxDocs, minScore, boostMeta } },
-    { name: '본문+분류', options: { fields: 'body+meta', followLinks: false, maxDocs, minScore, boostMeta } },
-    { name: '본문+분류+링크', options: { fields: 'body+meta', followLinks: true, maxDocs, minScore, boostMeta } },
+    { name: '본문', options: { fields: 'body', followLinks: false, ...shared } },
+    { name: '본문+분류', options: { fields: 'body+meta', followLinks: false, ...shared } },
+    { name: '본문+분류+링크', options: { fields: 'body+meta', followLinks: true, ...shared } },
   ];
 }
 
@@ -61,7 +62,7 @@ export function compare(bundle: Bundle, questions: Question[], settingList: Sett
 
 const name = (path: string) => path.split('/').pop()!;
 const list = (paths: string[], empty: string) => (paths.length ? paths.map(name).join(', ') : empty);
-const pickLabel = (p: Pick) => `${name(p.path)}(${p.via === 'keyword' ? p.score : '링크'})`;
+const pickLabel = (p: Pick) => `${name(p.path)}(${p.via === 'keyword' ? formatScore(p.score) : '링크'})`;
 
 export function toMarkdown(rows: Row[]): string {
   const lines = [

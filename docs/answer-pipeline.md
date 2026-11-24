@@ -44,10 +44,9 @@ flowchart TD
 
 ### 2-1. 번들 적재 (질문 전에 한 번)
 
-- 웹: `web/src/config/bundles.ts`가 `import.meta.glob`으로 `bundles/*/**/*.md`를 빌드할 때 문자열로 가져온다. `loadBundles()`는 루트 `index.md`에 `okf_version`이 없는 번들을 빼고, 흔적으로는 `console.warn` 한 줄만 남긴다. 남은 번들마다 검색 설정(`{...DEFAULT_OPTIONS, ...BUNDLE_SETTINGS[id].retrieval}`)과 말투 설정(기본값 `docs/voc-answer-guide.md`)을 붙인다.
+- 웹: `web/src/config/bundles.ts`가 `import.meta.glob`으로 `bundles/*/**/*.md`를 빌드할 때 문자열로 가져온다. `loadBundles()`는 루트 `index.md`에 `okf_version`이 없는 번들을 빼고, 흔적으로는 `console.warn` 한 줄만 남긴다. 남은 번들마다 검색 설정(`retrievalFor(id)` = `{...DEFAULT_OPTIONS, ...BUNDLE_RETRIEVAL[id]}`, `src/okf/search-settings.ts`)과 말투 설정(기본값 `docs/voc-answer-guide.md`)을 붙인다.
 - CLI: `src/okf/load.ts`의 `loadBundle()`이 디렉터리를 재귀로 읽는다. `okf_version` 검사는 하지 않는다.
-- 검색 인덱스: `retrieve()`는 번들 객체마다 한 번 `Concept[]`, 경로 조회표, 개념별 bigram 집합(본문·본문+메타·제목+태그)을 만들어 `WeakMap`에 두고 재사용한다. 평가셋 30문항 × 설정 6조합이 7초에서 0.05초로 줄었다. 번들은 만든 뒤 바꾸지 않는다는 전제다(ADR 0004).
-- 고도화 포인트: 같은 인덱스에 토큰 빈도·문서 길이·IDF 표를 더하면 BM25를 넣을 수 있다.
+- 검색 인덱스: `retrieve()`는 번들 객체마다 한 번 `Concept[]`, 경로 조회표, 개념별 bigram 빈도와 길이(본문·본문+메타), 제목+태그 bigram 집합, 주제 허브를 뺀 BM25 통계(`fields`마다 개념 수·df·평균 길이)를 만들어 `WeakMap`에 두고 재사용한다. 평가셋 30문항 × 설정 6조합이 7초에서 0.05초로 줄었다. 번들은 만든 뒤 바꾸지 않는다는 전제다(ADR 0004).
 
 ### 2-2. 실행 시작 (`web/src/features/qa/runs.ts`의 `start()`·`prepare()`)
 
@@ -59,15 +58,17 @@ flowchart TD
 
 질문 분석, 검색, 개념 선택이 모두 이 함수 안에 있다.
 
-- 질문 분석은 `bigrams()`다. 소문자로 바꾸고 단어마다 연속한 두 글자를 집합에 넣는다. "상품을"은 {상품, 품을}이 된다. 조사를 떼는 장치는 따로 없고, bigram이 겹쳐서 "상품"이 살아남는다. 불용어·IDF·형태소 분석·동의어 처리가 없어서 "어떻게", "있나요" 같은 흔한 말도 어느 개념에서나 점수를 얻는다. ADR 0001이 이 한계를 다음 과제로 적어 두었다.
+- 질문 분석은 `bigrams()`다. 소문자로 바꾸고 단어마다 연속한 두 글자를 집합에 넣는다. "상품을"은 {상품, 품을}이 된다. 조사를 떼는 장치는 따로 없고, bigram이 겹쳐서 "상품"이 살아남는다. 불용어·형태소 분석·동의어 처리는 없다. 겹친 수 방식(`bigram`)에서는 "어떻게", "있나요" 같은 흔한 말도 어느 개념에서나 1점을 얻는다(ADR 0001). 기본값인 BM25는 이런 말의 점수를 IDF로 낮춘다.
+- 점수 방식(`scoring`)은 `bm25`(기본, 2026-11-24부터)와 `bigram` 두 가지다. 개념 5개인 knowledge는 번들별 검색 설정으로 `bigram`을 쓴다. 같은 bigram을 쓰고 본문 점수 식만 다르다. `bm25`는 개념마다 bigram 출현 수(`bigramCounts()`)와 개념 길이를 인덱스에 두고, 겹친 bigram마다 `IDF × f(k1+1) / (f + k1(1 − b + b·|d|/avgdl))`를 더한다. IDF는 Lucene 방식 `ln(1 + (N − df + 0.5)/(df + 0.5))`이고 `N`·`df`·`avgdl`은 주제 허브를 뺀 개념으로 `fields`마다 센다. 기본값은 `k1 = 1.2`, `b = 0.75`다. 흔한 bigram은 점수를 거의 받지 못하고, 같은 bigram이 여러 번 나와도 점수가 포화하며, 긴 개념은 조금 깎인다. `matched`는 두 방식 모두 겹친 bigram 목록이다([ADR 0004](adr/0004-retrieval-prompt-citation-check.md)).
 - 주제 허브 매칭(`topicArea()`)은 `type: Topic` 개념(sample_mart_faq에 28개)의 title·tags를 질문과 비교한다. description은 일부러 보지 않는다. 하나라도 겹친 허브가 링크하는 개념은 +1을 받는다. Topic 자체는 고른 개념이 되지 않는다.
-- 점수는 `total = 겹친 bigram 수 + (boostMeta면 title·tags 일치 수) + (주제 영역이면 1)`이다. 기준(`minScore`, 기본 2) 이상만 남기고 점수 내림차순으로 정렬해 상한(`maxDocs`, 기본 3)까지 자른다.
+- 점수는 `total = 본문 점수(겹친 bigram 수 또는 BM25) + (boostMeta면 title·tags 일치 수) + (주제 영역이면 1)`이다. 겹친 수 방식은 총점이 기준(`minScore`, 기본 2) 이상인 개념만 남긴다. BM25 방식은 일치율(BM25 점수 ÷ 질문 bigram의 IDF 합, 번들에 없는 bigram 포함)이 기준(기본 0.3) 이상인 개념만 남긴다. 일치율은 번들 크기가 달라도 같은 기준을 쓰려고 둔 값이고, 가산은 순위에만 쓴다. 본문 검색 텍스트에서 겹친 bigram이 0개인 개념은 기준이 0이어도, 가산만으로 기준을 넘어도 고르지 않는다. 남은 개념을 총점 내림차순으로 정렬해 상한(`maxDocs`, 기본 3)까지 자른다.
 - 링크 확장은 키워드로 고른 개념의 본문 링크만 한 단계 따라가 `via: 'link'`로 더한다. 깨진 링크, 번들 밖 링크, 개념이 아닌 대상, 상한 초과는 경고로 남긴다.
 - 고도화 포인트:
-  - 불용어·IDF는 `score()`에서 겹친 bigram 수 대신 가중합을 쓰는 식으로 넣는 게 가장 덜 침습적이다.
-  - 길이 정규화(BM25)가 없어서 긴 개념이 유리하다.
+  - 일치율 기준 0.3은 sample_mart_faq에서 정했다. 개념 5개인 knowledge처럼 아주 작은 번들에서는 IDF 통계가 작아 거의 고르지 않아서 겹친 수를 쓴다(ADR 0004).
+  - BM25에서는 제목·태그 가산을 끈다. 제목·태그 글자가 이미 본문+메타로 점수에 들어가서 같은 bigram을 두 번 센다. 제목·태그를 더 무겁게 보려면 BM25F로 간다.
+  - 불용어 제거·BM25F는 아직 없다.
   - 상한에는 링크 확장으로 더한 개념도 들어간다. 키워드 개념이 3자리를 채우면 링크 확장은 사실상 꺼진다.
-  - 검색 품질 회귀는 `pnpm compare`(q1~q8)로 본다. knowledge 번들 기준이라 sample_mart_faq용 평가 질문은 아직 없다.
+  - 검색 품질 회귀는 `pnpm compare`(knowledge q1~q8)와 `pnpm eval evals/<번들>.yaml`(점수 방식 2 × 설정 6 = 12조합)로 본다.
 
 ### 2-4. 신뢰 판정 (`src/okf/ask.ts` 후반, `src/okf/trust.ts`의 `assess()`)
 
@@ -137,7 +138,7 @@ flowchart TD
 | 2 | 실행 시작 | `runs.ts` `start()`·`prepare()` | 이전 실행 중단, 동기로 검색·조립 | 비동기 단계를 넣을 구조 없음 |
 | 3-1 | 질문 분석 | `retrieve.ts` `bigrams()` | 소문자화 + 단어 안 bigram | 불용어, IDF, 동의어, 형태소 분석, 질문 재작성 |
 | 3-2 | 주제 허브 | `topicArea()` | title·tags가 맞는 허브의 영역이면 +1 | 일치 강도와 상관없이 +1 고정 |
-| 3-3 | 점수·선택 | `score()`, `retrieve()` | bigram 수 + 가산, 기준·상한 | BM25, 의미 검색, sample_mart_faq용 평가 질문 |
+| 3-3 | 점수·선택 | `score()`, `retrieve()` | bigram 수 또는 BM25 + 가산, 기준(BM25는 일치율)·상한 | BM25F, 의미 검색 |
 | 3-4 | 링크 확장 | `retrieve()` 링크 루프 | 링크 한 단계 | 상한을 함께 써서 자리가 없음, 관련성 검사 없음 |
 | 4 | 신뢰 판정 | `trust.ts` `assess()` | 등급·주의·대체 경로 계산 | 모델에 전달 안 됨, 순위에 반영 안 됨 |
 | 5 | 모델 요청 조립·말투 | `request.ts` `buildModelRequest()` | 본문 블록, 지시문 + voice_guide, today | 메타 필드·신뢰 정보 미전달, 지시문 고정, 상황별 말투 없음 |

@@ -4,6 +4,7 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import type { AssessedPick } from '@okf/ask.ts';
+import { formatScore } from '@okf/retrieve.ts';
 import { CAUTION_LABEL, TIER_LABEL, VIA_LABEL } from '@/features/qa/labels.ts';
 
 const MAX_MATCHED_SHOWN = 16;
@@ -30,7 +31,8 @@ export function PickCard({ order, pick, title, bodyChars }: PickCardProps) {
           </Text>
           <StackItem size="fill" />
           <Badge variant={pick.via === 'keyword' ? 'blue' : 'purple'} label={VIA_LABEL[pick.via]} />
-          {pick.via === 'keyword' && <Badge variant="neutral" label={`점수 ${pick.score}`} />}
+          {pick.via === 'keyword' && <Badge variant="neutral" label={`점수 ${formatScore(pick.score)}`} />}
+          {pick.ratio !== undefined && <Badge variant="neutral" label={`일치율 ${pick.ratio.toFixed(2)}`} />}
           <Badge variant={tier.variant} label={tier.label} />
           {pick.assessment.cautions.map((c) => (
             <Badge key={c} variant="warning" label={CAUTION_LABEL[c]} />

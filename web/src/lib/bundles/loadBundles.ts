@@ -1,6 +1,7 @@
 import type { Bundle } from '@okf/types.ts';
 import type { VoiceGuide } from '@okf/request.ts';
-import { DEFAULT_OPTIONS, type Options as RetrievalOptions } from '@okf/retrieve.ts';
+import type { Options as RetrievalOptions } from '@okf/retrieve.ts';
+import { retrievalFor } from '@okf/search-settings.ts';
 import { readConcepts } from '@okf/concept.ts';
 import { BUNDLE_ASSET_KEYS, BUNDLE_DOCUMENTS, BUNDLE_SETTINGS, BUNDLES_DIR, DEFAULT_VOICE } from '@/config/bundles.ts';
 import { readBundleMeta } from './bundleMeta.ts';
@@ -41,7 +42,7 @@ function discover(): LoadedBundle[] {
       bundle,
       voice: settings.voice === undefined ? DEFAULT_VOICE : settings.voice,
       sampleQuestions: settings.sampleQuestions ?? [],
-      retrieval: { ...DEFAULT_OPTIONS, ...settings.retrieval },
+      retrieval: retrievalFor(files.id),
       concepts: readConcepts(bundle).map((c) => ({ path: c.path, title: c.title || c.path, type: c.type })),
     });
   }

@@ -23,6 +23,11 @@ describe('C0단계 제공 값 확인 (이미 통과)', () => {
       ['body+meta', true],
     ]);
   });
+  test('점수 방식과 k1·b를 세 설정에 똑같이 넘긴다', () => {
+    const s = settings(3, 0.3, false, { scoring: 'bm25', k1: 0, b: 0.5 });
+    assert.ok(s.every((x) => x.options.scoring === 'bm25' && x.options.k1 === 0 && x.options.b === 0.5));
+    assert.ok(settings().every((x) => x.options.scoring === 'bigram'));
+  });
 });
 
 describe('C1단계 judge', () => {

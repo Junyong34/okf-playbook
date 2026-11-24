@@ -4,7 +4,8 @@ import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Table, pixel, proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { Tooltip } from '@astryxdesign/core/Tooltip';
-import { describeOptions, diffOutcomes, type OutcomeMap } from '@okf/evaluate.ts';
+import { diffOutcomes, type OutcomeMap } from '@okf/evaluate.ts';
+import { describeOptions } from '@okf/search-settings.ts';
 import { decimal, formatSavedAt, ratio, SCOPE_LABEL } from '../format.ts';
 import type { EvalSnapshot } from '../snapshots.ts';
 

@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Layout';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import type { AssemblyStep } from '@okf/request.ts';
+import { describeSentence } from '@okf/search-settings.ts';
 import { VIA_LABEL } from '@/features/qa/labels.ts';
 import type { QaRun } from '@/features/qa/runs.ts';
 import { formatChars } from '@/shared/utils/format.ts';
@@ -52,8 +53,7 @@ export function AssemblyRecordView({ run }: { run: QaRun }) {
 
         <AssemblyStepItem index={++step} title="검색 단계" summary={`${asked.picks.length}개 고름 · ${pickSummary}`}>
           <Text type="supporting">
-            검색 대상 {opts.fields === 'body' ? '본문만' : '본문 + 메타 필드'} · 링크 확장 {opts.followLinks ? '켬' : '끔'} · 상한{' '}
-            {opts.maxDocs} · 기준 {opts.minScore} · 제목·태그 가산 {opts.boostMeta ? '켬' : '끔'}
+            {describeSentence(opts)}
           </Text>
           {asked.warnings.length > 0 && (
             <Banner status="info" title={`경고 ${asked.warnings.length}건`} description={asked.warnings.join(' / ')} />

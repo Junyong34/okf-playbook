@@ -5,6 +5,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { outcomeOf, type QuestionScore } from '@okf/evaluate.ts';
+import { formatScore } from '@okf/retrieve.ts';
 import { useBundles } from '@/features/bundles/BundleContext.ts';
 import { OUTCOME_BADGE, SCOPE_LABEL } from '../format.ts';
 import { typeLabel } from './TypeBreakdown.tsx';
@@ -36,7 +37,7 @@ function Picks({ score }: { score: QuestionScore }) {
           key={p.path}
           path={p.path}
           mark={expected.has(p.path) ? 'hit' : 'none'}
-          detail={`#${i + 1} · ${p.via === 'link' ? '링크' : `${p.score}점`}`}
+          detail={`#${i + 1} · ${p.via === 'link' ? '링크' : `${formatScore(p.score)}점${p.ratio === undefined ? '' : ` · 일치율 ${p.ratio.toFixed(2)}`}`}`}
         />
       ))}
     </VStack>
@@ -80,6 +81,7 @@ export function QuestionResults({ scores }: { scores: QuestionScore[] }) {
                   <StackItem size="fill">
                     <Text type="label" weight="semibold" wordBreak="break-word">{question.text}</Text>
                   </StackItem>
+                  {!score.answerable && <Badge variant="neutral" label={typeLabel('no-answer')} />}
                   <Badge variant={badge.variant} label={badge.label} />
                 </HStack>
               }
@@ -87,7 +89,7 @@ export function QuestionResults({ scores }: { scores: QuestionScore[] }) {
               <VStack gap={3}>
                 <HStack gap={1} vAlign="center" wrap="wrap">
                   <Text type="code" size="xsm" color="secondary">{question.id}</Text>
-                  {question.types.map((type) => (
+                  {question.types.filter((type) => type !== 'no-answer').map((type) => (
                     <Badge key={type} variant="neutral" label={typeLabel(type)} />
                   ))}
                   {question.split && <Badge variant="blue" label={SCOPE_LABEL[question.split]} />}
