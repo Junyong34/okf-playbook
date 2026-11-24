@@ -1,15 +1,13 @@
-export type CitationSource = { title: string };
+import { citationGroupPaths, citationPattern } from '../../../../src/okf/answer.ts';
 
-const CITATION_GROUP = /\[([^\]]+?\.md(?:\s*,\s*[^\]]+?\.md)*)\](?!\()/g;
+export type CitationSource = { title: string };
 
 export type NormalizeOptions = { keepOnly?: readonly string[] };
 
 export function normalizeCitations(answer: string, options: NormalizeOptions = {}): string {
   const keep = options.keepOnly ? new Set(options.keepOnly) : null;
-  const out = answer.replace(CITATION_GROUP, (_whole, group: string) =>
-    group
-      .split(',')
-      .map((path) => path.trim().replace(/^\/+/, ''))
+  const out = answer.replace(citationPattern(), (_whole, group: string) =>
+    citationGroupPaths(group)
       .filter((path) => keep === null || keep.has(path))
       .map((path) => `[${path}]`)
       .join(''),

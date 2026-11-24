@@ -23,12 +23,12 @@ export function providedPaths(prompt: string): string[] {
   return [...prompt.matchAll(/^<document path="([^"]+)"/gm)].map((m) => m[1]);
 }
 
+export const citationPattern = () => /\[([^\]]+?\.md(?:\s*,\s*[^\]]+?\.md)*)\](?!\()/g;
+
+export const citationGroupPaths = (group: string) => group.split(',').map((p) => p.trim().replace(/^\/+/, ''));
+
 export function extractCitations(sentence: string): string[] {
-  const out: string[] = [];
-  for (const m of sentence.matchAll(/\[([^\]]+?\.md(?:\s*,\s*[^\]]+?\.md)*)\]/g)) {
-    for (const p of m[1].split(',')) out.push(p.trim().replace(/^\/+/, ''));
-  }
-  return out;
+  return [...sentence.matchAll(citationPattern())].flatMap((m) => citationGroupPaths(m[1]));
 }
 
 export function splitSentences(answer: string): string[] {

@@ -20,6 +20,10 @@ describe('A0단계 제공 함수 확인 (이미 통과)', () => {
   test('extractCitations: [a.md] 와 [a.md, b.md] 를 모두 읽는다', () => {
     assert.deepEqual(extractCitations('x [a/b.md] y [c.md, /d.md]'), ['a/b.md', 'c.md', 'd.md']);
   });
+  test('Markdown 링크 [글자](주소)는 인용이 아니다 (웹 칩 표시와 같은 정의)', () => {
+    assert.deepEqual(extractCitations('자세한 내용은 [returns.md](policies/returns.md)를 보세요. [policies/returns.md]'), ['policies/returns.md']);
+    assert.deepEqual(checkAnswer('[x.md](https://example.com) 참고. [a.md]', ['a.md']).unknownCitations, []);
+  });
 });
 
 describe('A1단계 buildPrompt', () => {

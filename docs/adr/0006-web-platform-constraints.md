@@ -18,7 +18,7 @@
 - **Sigma와 WebGL2.** Sigma는 import할 때 WebGL2 전역을 읽는다. 그래서 동적 import 전에 WebGL2를 지원하는지 먼저 확인하고, 확인용 컨텍스트는 바로 버린다.
 - **Astryx Citation 툴팁.** `Citation`은 기본 `title`을 붙인다. 우리 `Tooltip`과 브라우저 툴팁이 겹치지 않게 `title`을 지운다.
 - **ChatLayout 높이.** `ChatLayout`은 `flex: 1`로 남은 높이를 채운다. 부모가 높이를 가진 세로 flex여야 입력창이 바닥에 붙는다.
-- **루트 node 테스트가 읽는 웹 파일.** `tests/`가 `node --test`로 직접 불러오는 웹 파일(`qa/runs.ts`·`qa/registry.ts`·`chat/history.ts`·`chat/session.ts`·`graph/graphLayout.ts`·`qa/citations.ts`·`lib/bundles/groupByBundle.ts`)은 Node가 `@okf`·`@` 별칭을 못 읽어서 상대 경로로만 import한다. 이 제약은 지금 사람이 지킨다. 이슈: `.scratch/comment-cleanup/issues/03-web-alias-for-node-tests.md`.
+- **루트 node 테스트가 읽는 웹 파일.** `tests/`가 `node --test`로 직접 불러오는 웹 파일(`qa/runs.ts`·`qa/registry.ts`·`chat/history.ts`·`chat/session.ts`·`graph/graphLayout.ts`·`qa/citations.ts`·`qa/labels.ts`·`lib/bundles/groupByBundle.ts`)은 Node가 `@okf`·`@` 별칭을 못 읽어서 상대 경로로만 import한다. 이 제약은 지금 사람이 지킨다. 이슈: `.scratch/comment-cleanup/issues/03-web-alias-for-node-tests.md`.
 - **CommonJS 레이아웃 패키지.** `graphology-layout-forceatlas2`·`graphology-layout-noverlap`은 CommonJS라 루트(nodenext)와 웹(bundler)에서 default import 타입이 달라진다. 실행할 때는 양쪽 모두 함수가 들어오므로 쓰는 부분만 타입을 붙여 캐스트했다. 이슈: `.scratch/comment-cleanup/issues/04-graph-layout-cjs-cast.md`.
 
 ## 결과

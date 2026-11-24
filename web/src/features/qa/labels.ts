@@ -1,6 +1,6 @@
-import type { Caution, Tier } from '@okf/trust.ts';
-import type { Pick } from '@okf/retrieve.ts';
-import type { StopReason } from '@claude/types.ts';
+import type { Caution, Tier } from '../../../../src/okf/trust.ts';
+import type { Pick } from '../../../../src/okf/retrieve.ts';
+import type { StopReason } from '../../../../shared/claude/types.ts';
 import type { RunPhase } from './runs.ts';
 
 type BadgeVariant = 'neutral' | 'info' | 'success' | 'warning' | 'error';
