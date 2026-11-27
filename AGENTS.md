@@ -46,7 +46,7 @@ okf-playbook/
 │   └── build-recipe-bundle.ts # bundles/recipe_db/references/ 원본 JSON → bundles/recipe_db/ 변환 (pnpm recipe:build, 원본 JSON과 log.md는 건드리지 않음. 다시 돌려도 같은 파일)
 ├── .scratch/                  # 로컬 Markdown 이슈·스펙 (필요할 때 생성)
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
-│   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙
+│   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙과 이슈(issues/01: 큰 번들 그래프 배치가 느림)
 │   ├── retrieval-generalization/ # 번들이 바뀌어도 검색이 잘 되는지 재는 체계(0단계) 스펙과 이슈
 │   └── comment-cleanup/       # 주석 정리 기록과 우회 구현 이슈
 ├── source/                    # OKF로 변환하기 전 데이터·출처 기록 (원본 파일은 번들 references/에만 한 벌 둔다)

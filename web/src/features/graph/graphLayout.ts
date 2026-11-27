@@ -33,6 +33,181 @@ export const EDGE_STYLES: Record<EdgeKind, { label: string; color: string }> = {
 };
 
 export const LARGE_GRAPH = 80;
+export const MEDIUM_GRAPH = 400;
+
+export type NodePoint = {
+  path: string;
+  x: number;
+  y: number;
+};
+
+export type PositionedNode = GraphNode & {
+  x: number;
+  y: number;
+};
+
+export type GraphStructure = Pick<Graph, 'nodes' | 'edges'>;
+
+export type ForceLayoutParams = {
+  iterations: number;
+  noverlapIterations: number;
+  barnesHutOptimize: boolean;
+};
+
+export type ForceLayoutRequest = {
+  id: number;
+  graph: GraphStructure;
+};
+
+export type ForceLayoutResponse = {
+  id: number;
+  points: NodePoint[];
+};
+
+export type ForceLayoutWorkerLike = {
+  postMessage(message: ForceLayoutRequest): void;
+  addEventListener(type: 'message', listener: (event: { data: ForceLayoutResponse }) => void): void;
+  addEventListener(type: 'error', listener: (event: unknown) => void): void;
+  terminate(): void;
+};
+
+export type ForceLayoutCache = {
+  get(bundleId: string, graph: GraphStructure): readonly NodePoint[] | undefined;
+  set(bundleId: string, graph: GraphStructure, points: readonly NodePoint[]): void;
+  clear(): void;
+};
+
+export type ForceLayoutTask = {
+  promise: Promise<readonly NodePoint[]>;
+  cancel: () => void;
+};
+
+export type ForceLayoutRunResult =
+  | { cached: readonly NodePoint[] }
+  | { cached: null; task: ForceLayoutTask };
+
+export function defaultLayoutFor(graph: Pick<Graph, 'edges'>): NodeLayout {
+  return graph.edges.length === 0 ? 'grid' : 'force';
+}
+
+export function forceLayoutParams(nodeCount: number): ForceLayoutParams {
+  if (nodeCount <= LARGE_GRAPH) {
+    return { iterations: 400, noverlapIterations: 150, barnesHutOptimize: false };
+  }
+  if (nodeCount <= MEDIUM_GRAPH) {
+    return { iterations: 200, noverlapIterations: 80, barnesHutOptimize: false };
+  }
+  return { iterations: 120, noverlapIterations: 50, barnesHutOptimize: true };
+}
+
+export function graphCacheKey(bundleId: string, graph: GraphStructure): string {
+  let hash = 2166136261;
+  const mix = (value: string) => {
+    for (let i = 0; i < value.length; i++) {
+      hash ^= value.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    hash ^= 0;
+    hash = Math.imul(hash, 16777619);
+  };
+  for (const node of graph.nodes) {
+    mix(node.path);
+    mix(node.type);
+  }
+  for (const edge of graph.edges) {
+    mix(edge.from);
+    mix(edge.to);
+    mix(edge.kind);
+  }
+  return `${bundleId}:${graph.nodes.length}:${graph.edges.length}:${(hash >>> 0).toString(16)}`;
+}
+
+export function createForceLayoutCache(): ForceLayoutCache {
+  const entries = new Map<string, readonly NodePoint[]>();
+  return {
+    get(bundleId, graph) {
+      return entries.get(graphCacheKey(bundleId, graph));
+    },
+    set(bundleId, graph, points) {
+      entries.set(graphCacheKey(bundleId, graph), points);
+    },
+    clear() {
+      entries.clear();
+    },
+  };
+}
+
+export function createForceLayoutRunner(
+  createWorker: (() => ForceLayoutWorkerLike) | null,
+  cache: ForceLayoutCache,
+) {
+  let nextId = 0;
+
+  return function run(bundleId: string, graph: GraphStructure): ForceLayoutRunResult {
+    const hit = cache.get(bundleId, graph);
+    if (hit) return { cached: hit };
+
+    if (!createWorker) {
+      const points = computeForcePoints(graph);
+      cache.set(bundleId, graph, points);
+      return { cached: points };
+    }
+
+    let worker: ForceLayoutWorkerLike | null = null;
+    try {
+      worker = createWorker();
+    } catch {
+      const points = computeForcePoints(graph);
+      cache.set(bundleId, graph, points);
+      return { cached: points };
+    }
+
+    const id = ++nextId;
+    let settled = false;
+    let resolvePromise!: (points: readonly NodePoint[]) => void;
+    let rejectPromise!: (reason: unknown) => void;
+    const promise = new Promise<readonly NodePoint[]>((resolve, reject) => {
+      resolvePromise = resolve;
+      rejectPromise = reject;
+    });
+
+    const cleanup = () => {
+      if (worker) {
+        worker.terminate();
+        worker = null;
+      }
+    };
+
+    worker.addEventListener('message', (event) => {
+      if (settled || event.data.id !== id) return;
+      settled = true;
+      cleanup();
+      cache.set(bundleId, graph, event.data.points);
+      resolvePromise(event.data.points);
+    });
+
+    worker.addEventListener('error', (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      rejectPromise(error);
+    });
+
+    worker.postMessage({ id, graph: { nodes: graph.nodes, edges: graph.edges } });
+
+    return {
+      cached: null,
+      task: {
+        promise,
+        cancel() {
+          if (settled) return;
+          settled = true;
+          cleanup();
+        },
+      },
+    };
+  };
+}
 
 export type DrawnEdge = {
   key: string;
@@ -93,7 +268,9 @@ function degrees(drawn: readonly DrawnEdge[]): Map<string, number> {
   return degree;
 }
 
-function forcePositions(graph: Graph): Map<string, { x: number; y: number }> {
+function forcePositions(graph: GraphStructure): Map<string, { x: number; y: number }> {
+  if (graph.nodes.length === 0) return new Map();
+
   const drawn = mergeEdges(graph.nodes, graph.edges);
   const clusters = clusterOf(graph.nodes, drawn);
   const members = new Map<string, string[]>();
@@ -125,25 +302,43 @@ function forcePositions(graph: Graph): Map<string, { x: number; y: number }> {
   });
   for (const { from, to, secondary } of drawn) network.addEdge(from, to, { weight: secondary ? 0.05 : 1 });
 
+  const { iterations, noverlapIterations, barnesHutOptimize } = forceLayoutParams(graph.nodes.length);
+
   forceAtlas2.assign(network, {
-    iterations: 400,
+    iterations,
     getEdgeWeight: 'weight',
     settings: {
       ...forceAtlas2.inferSettings(network),
       linLogMode: true,
       outboundAttractionDistribution: true,
       adjustSizes: false,
-      barnesHutOptimize: false,
+      barnesHutOptimize,
       gravity: 0.05,
       scalingRatio: 60,
       slowDown: 2,
     },
   });
-  noverlap.assign(network, { maxIterations: 150, settings: { margin: 2, ratio: 1.2 } });
+  noverlap.assign(network, { maxIterations: noverlapIterations, settings: { margin: 2, ratio: 1.2 } });
 
   const positions = new Map<string, { x: number; y: number }>();
   network.forEachNode((path, { x, y }) => positions.set(path, { x, y }));
   return positions;
+}
+
+export function computeForcePoints(graph: GraphStructure): NodePoint[] {
+  const positions = forcePositions(graph);
+  return graph.nodes.map((node) => {
+    const point = positions.get(node.path) ?? { x: 0, y: 0 };
+    return { path: node.path, x: point.x, y: point.y };
+  });
+}
+
+export function applyPoints(nodes: readonly GraphNode[], points: readonly NodePoint[]): PositionedNode[] {
+  const byPath = new Map(points.map((point) => [point.path, point]));
+  return nodes.map((node) => {
+    const point = byPath.get(node.path) ?? { x: 0, y: 0 };
+    return { ...node, x: point.x, y: point.y };
+  });
 }
 
 const NODE_COLORS = new Map([
@@ -178,7 +373,7 @@ export function faqCategoryStyles(nodes: readonly GraphNode[], bundle: Bundle): 
   }));
 }
 
-export function conceptPositions(graph: Graph, layout: NodeLayout) {
+export function conceptPositions(graph: GraphStructure, layout: NodeLayout): PositionedNode[] {
   const { nodes } = graph;
   if (layout === 'force') {
     const positions = forcePositions(graph);

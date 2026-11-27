@@ -7,7 +7,8 @@ import type { LoadedBundle } from '@/lib/bundles/loadBundles.ts';
 import { PageHeader } from '@/shared/ui/PageHeader.tsx';
 import { ConceptInspector } from './ConceptInspector.tsx';
 import { GraphCanvas } from './GraphCanvas.tsx';
-import { EDGE_STYLES, LAYOUTS, faqCategoryStyles, mergeEdges, type EdgeShape, type NodeLayout } from './graphLayout.ts';
+import { EDGE_STYLES, LAYOUTS, defaultLayoutFor, faqCategoryStyles, mergeEdges, type EdgeShape, type NodeLayout } from './graphLayout.ts';
+import { useGraphLayout } from './useGraphLayout.ts';
 import './graph.css';
 
 export function GraphPage() {
@@ -33,7 +34,8 @@ function BundleGraph({ loaded }: { loaded: LoadedBundle }) {
   const titles = useMemo(() => new Map(graph.nodes.map(({ path, title }) => [path, title])), [graph]);
   const drawnEdges = useMemo(() => mergeEdges(graph.nodes, graph.edges), [graph]);
   const edgeKinds = useMemo(() => [...new Set(graph.edges.map(({ kind }) => kind))], [graph]);
-  const [layout, setLayout] = useState<NodeLayout>('force');
+  const [layout, setLayout] = useState<NodeLayout>(() => defaultLayoutFor(graph));
+  const { nodes: positionedNodes, calculating } = useGraphLayout(loaded.id, graph, layout);
   const [edgeKind, setEdgeKind] = useState<'all' | EdgeKind>('all');
   const [edgeShape, setEdgeShape] = useState<EdgeShape>('auto');
   const selectedPath = new URLSearchParams(location.hash.slice(1)).get('concept');
@@ -88,11 +90,11 @@ function BundleGraph({ loaded }: { loaded: LoadedBundle }) {
           </label>
         </div>
         <GraphCanvas
-          key={layout}
           graph={graph}
+          nodes={positionedNodes}
           edges={drawnEdges}
           categoryStyles={categoryStyles}
-          layout={layout}
+          calculating={calculating}
           edgeKind={edgeKind}
           edgeShape={edgeShape}
           selection={selection}

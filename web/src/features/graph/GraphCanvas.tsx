@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MultiDirectedGraph } from 'graphology';
 import type Sigma from 'sigma';
 import type { EdgeKind, Graph } from '@okf/graph.ts';
 import {
-  conceptPositions,
   EDGE_STYLES,
   LARGE_GRAPH,
   nodeColor,
@@ -11,16 +10,17 @@ import {
   type DrawnEdge,
   type EdgeShape,
   type FaqCategoryStyles,
-  type NodeLayout,
+  type PositionedNode,
 } from './graphLayout.ts';
 
 export type NodeSelection = { path: string; center: boolean };
 
 type GraphCanvasProps = {
   graph: Graph;
+  nodes: readonly PositionedNode[];
   edges: readonly DrawnEdge[];
   categoryStyles: FaqCategoryStyles;
-  layout: NodeLayout;
+  calculating: boolean;
   edgeKind: 'all' | EdgeKind;
   edgeShape: EdgeShape;
   selection: NodeSelection | null;
@@ -31,50 +31,27 @@ function fitGraph(renderer: Sigma) {
   renderer.setSetting('autoRescale', true);
   renderer.refresh();
   renderer.setSetting('autoRescale', 'once');
+  renderer.refresh();
   renderer.getCamera().setState({ x: 0.5, y: 0.5, angle: 0, ratio: 1 });
 }
 
-export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, edgeShape, selection, onSelect }: GraphCanvasProps) {
+export function GraphCanvas({ graph, nodes, edges, categoryStyles, calculating, edgeKind, edgeShape, selection, onSelect }: GraphCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<Sigma | null>(null);
   const highlightedPath = useRef<string | null>(null);
   const hoveredPath = useRef<string | null>(null);
   const focusedEdges = useRef<string[]>([]);
+  const latestNodesRef = useRef<readonly PositionedNode[]>(nodes);
+  latestNodesRef.current = nodes;
+  const appliedNodesRef = useRef<readonly PositionedNode[] | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
   const [unavailable, setUnavailable] = useState(false);
-  const positioned = useMemo(() => conceptPositions(graph, layout), [graph, layout]);
   const large = graph.nodes.length > LARGE_GRAPH;
 
   useEffect(function mountGraphRenderer() {
     const container = containerRef.current;
     if (!container || graph.nodes.length === 0) return;
-
-    const network = new MultiDirectedGraph();
-    const degree = new Map<string, number>();
-    for (const { from, to } of edges) {
-      degree.set(from, (degree.get(from) ?? 0) + 1);
-      degree.set(to, (degree.get(to) ?? 0) + 1);
-    }
-    for (const node of positioned) {
-      network.addNode(node.path, {
-        x: node.x,
-        y: node.y,
-        label: node.title || node.path,
-        color: nodeColor(node, categoryStyles),
-        size: nodeSize(degree.get(node.path) ?? 0, graph.nodes.length),
-      });
-    }
-    for (const edge of edges) {
-      network.addDirectedEdgeWithKey(edge.key, edge.from, edge.to, {
-        color: EDGE_STYLES[edge.kinds[0]].color,
-        size: large ? 1 : 1.5,
-        kinds: edge.kinds,
-        secondary: edge.secondary,
-        muted: false,
-        head: edge.bidirectional || large ? 'none' : 'arrow',
-        path: 'line',
-        parallelPath: 'curved',
-      });
-    }
 
     let disposed = false;
     let instance: Sigma | undefined;
@@ -93,6 +70,35 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
         import('sigma/rendering'),
       ]);
       if (disposed) return;
+
+      const initialNodes = latestNodesRef.current;
+      const network = new MultiDirectedGraph();
+      const degree = new Map<string, number>();
+      for (const { from, to } of edges) {
+        degree.set(from, (degree.get(from) ?? 0) + 1);
+        degree.set(to, (degree.get(to) ?? 0) + 1);
+      }
+      for (const node of initialNodes) {
+        network.addNode(node.path, {
+          x: node.x,
+          y: node.y,
+          label: node.title || node.path,
+          color: nodeColor(node, categoryStyles),
+          size: nodeSize(degree.get(node.path) ?? 0, graph.nodes.length),
+        });
+      }
+      for (const edge of edges) {
+        network.addDirectedEdgeWithKey(edge.key, edge.from, edge.to, {
+          color: EDGE_STYLES[edge.kinds[0]].color,
+          size: large ? 1 : 1.5,
+          kinds: edge.kinds,
+          secondary: edge.secondary,
+          muted: false,
+          head: edge.bidirectional || large ? 'none' : 'arrow',
+          path: 'line',
+          parallelPath: 'curved',
+        });
+      }
 
       const color = getComputedStyle(target).getPropertyValue('--color-text-primary').trim();
       instance = new Renderer(network, target, {
@@ -125,7 +131,7 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
           },
         },
       });
-      instance.on('clickNode', ({ node }) => onSelect(node));
+      instance.on('clickNode', ({ node }) => onSelectRef.current(node));
       instance.on('enterNode', ({ node }) => {
         hoveredPath.current = node;
         focusEdges(instance!, node);
@@ -135,8 +141,9 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
         focusEdges(instance!, highlightedPath.current);
       });
       instance.on('clickStage', () => {
-        if (highlightedPath.current) onSelect(null);
+        if (highlightedPath.current) onSelectRef.current(null);
       });
+      appliedNodesRef.current = initialNodes;
       setRenderer(instance);
     }
 
@@ -150,11 +157,27 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
     return () => {
       disposed = true;
       instance?.kill();
+      setRenderer(null);
       highlightedPath.current = null;
       hoveredPath.current = null;
       focusedEdges.current = [];
+      appliedNodesRef.current = null;
     };
-  }, [graph, edges, positioned, large, categoryStyles, onSelect]);
+  }, [graph, edges, large, categoryStyles]);
+
+  useEffect(function updatePositions() {
+    if (!renderer || appliedNodesRef.current === nodes) return;
+    appliedNodesRef.current = nodes;
+
+    const byPath = new Map(nodes.map((node) => [node.path, node]));
+    const network = renderer.getGraph();
+    network.updateEachNodeAttributes((key, attributes) => {
+      const next = byPath.get(key);
+      if (!next) return attributes;
+      return { ...attributes, x: next.x, y: next.y };
+    }, { attributes: ['x', 'y'] });
+    fitGraph(renderer);
+  }, [nodes, renderer]);
 
   function focusEdges(target: Sigma, path: string | null) {
     target.setEdgesState(focusedEdges.current, { isHighlighted: false });
@@ -214,6 +237,11 @@ export function GraphCanvas({ graph, edges, categoryStyles, layout, edgeKind, ed
       <div ref={containerRef} className="okf-graph-canvas" aria-label="OKF 개념 그래프" />
       {graph.nodes.length === 0 && <p className="okf-graph-stage-message">이 번들에 표시할 개념이 없습니다.</p>}
       {unavailable && <p className="okf-graph-stage-message">그래프를 그릴 수 없습니다. 개념 목록에서 문서를 열 수 있습니다.</p>}
+      {calculating && (
+        <p className="okf-graph-layout-status" role="status" aria-live="polite">
+          배치 계산 중
+        </p>
+      )}
       {renderer && categoryStyles.size > 0 && (
         <aside className="okf-graph-category-legend" aria-label="FAQ 카테고리 색상">
           <p>FAQ 카테고리</p>
