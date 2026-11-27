@@ -24,6 +24,7 @@ export const LIMITS: { maxDocs: Range; minScore: Record<Scoring, Range>; k1: Ran
 
 export const BUNDLE_RETRIEVAL: Record<string, Partial<Options>> = {
   knowledge: { scoring: 'bigram', minScore: DEFAULT_MIN_SCORE.bigram },
+  recipe_db: { boostMeta: true },
 };
 
 export function bundleIdOf(dir: string): string {

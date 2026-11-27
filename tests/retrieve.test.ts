@@ -15,6 +15,10 @@ describe('R1단계 제공 함수 확인 (이미 통과)', () => {
   test('bigrams: 조사가 붙어도 두 글자 묶음이 남는다', () => {
     assert.deepEqual([...bigrams('할인 상품을')], ['할인', '상품', '품을']);
   });
+  test('bigrams: 단독 1글자 한글 단어(밥·국·무·파 등)는 남기고 불용어와 영문 1글자는 뺀다', () => {
+    assert.deepEqual([...bigrams('새우 밥 무 국 수 지 x')], ['새우', '밥', '무', '국']);
+    assert.deepEqual([...bigramCounts('무 무 국')], [['무', 2], ['국', 1]]);
+  });
   test('readConcepts: index.md는 빼고, frontmatter를 읽을 수 없거나 type이 없는 파일은 건너뛴다', () => {
     const cs = readConcepts(bundle({ 'index.md': '# 목차', 'a.md': doc('Policy', '본문'), 'b.md': '---\ntags:[x]\n---\n', 'c.md': '# 제목만' }));
     assert.deepEqual(cs.map((c) => c.path), ['a.md']);
@@ -244,6 +248,22 @@ describe('R7단계 BM25 점수 방식 (docs/adr/0004-retrieval-prompt-citation-c
   test('matched는 BM25에서도 겹친 bigram 목록이다', () => {
     const b = bundle({ 'a.md': doc('FAQ', '반품 신청'), 'b.md': doc('FAQ', '배송') });
     assert.deepEqual(retrieve(b, '반품 신청', bm25).picks[0].matched, ['반품', '신청']);
+  });
+
+  test('BM25 boostMeta는 카테고리·재료 태그 일치(1글자+조사 포함)와 복수 재료 일치를 우대한다', () => {
+    const recipes = bundle({
+      'side-shrimp.md': doc('Recipe', '새우와 두부를 찐다. 반찬으로 먹는다. 긴 설명이 조금 더 붙어 있다.', 'title: 새우 두부 찜\ntags: [반찬, 새우, 두부]\n'),
+      'soup-shrimp.md': doc('Recipe', '새우로 국을 끓인다.', 'title: 새우 탕\ntags: [국, 찌개, 새우]\n'),
+      'soup-radish.md': doc('Recipe', '무와 멸치로 끓인다.', 'title: 무국\ntags: [국, 무]\n'),
+      'avocado-egg.md': doc('Recipe', '아보카도와 달걀을 올린다.', 'title: 아보카도 달걀 샌드위치\ntags: [일품, 아보카도, 달걀, 계란]\n'),
+      'avocado-only.md': doc('Recipe', '아보카도 샐러드.', 'title: 아보카도 샐러드\ntags: [반찬, 아보카도]\n'),
+      'egg-only.md': doc('Recipe', '계란을 찐다.', 'title: 계란찜\ntags: [반찬, 달걀, 계란]\n'),
+    });
+    const opts = { scoring: 'bm25' as const, fields: 'body+meta' as const, boostMeta: true, followLinks: false, minScore: 0 };
+    assert.equal(retrieve(recipes, '새우 반찬', opts).picks[0].path, 'side-shrimp.md');
+    assert.equal(retrieve(recipes, '무로 만든 국', opts).picks[0].path, 'soup-radish.md');
+    assert.equal(retrieve(recipes, '아보카도 달걀', opts).picks[0].path, 'avocado-egg.md');
+    assert.equal(retrieve(recipes, '아보카도 계란', opts).picks[0].path, 'avocado-egg.md');
   });
 });
 

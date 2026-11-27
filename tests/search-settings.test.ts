@@ -25,10 +25,12 @@ describe('번들별 검색 설정', () => {
     assert.equal(bundleIdOf('bundles/sample_mart_faq/'), 'sample_mart_faq');
     assert.equal(bundleIdOf('knowledge'), 'knowledge');
   });
-  test('설정이 없는 번들은 DEFAULT_OPTIONS, knowledge는 겹친 수', () => {
+  test('설정이 없는 번들은 DEFAULT_OPTIONS, knowledge는 겹친 수, recipe_db는 제목·태그 가산 켬', () => {
     assert.deepEqual(retrievalFor('sample_mart_faq'), DEFAULT_OPTIONS);
     assert.equal(retrievalFor('knowledge').scoring, 'bigram');
     assert.equal(retrievalFor('knowledge').minScore, DEFAULT_MIN_SCORE.bigram);
+    assert.equal(retrievalFor('recipe_db').scoring, 'bm25');
+    assert.equal(retrievalFor('recipe_db').boostMeta, true);
   });
 });
 

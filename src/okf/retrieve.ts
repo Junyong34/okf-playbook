@@ -4,10 +4,26 @@ import { BM25_DEFAULTS, DEFAULT_MIN_SCORE, DEFAULT_OPTIONS } from './search-sett
 
 export { readConcepts, type Concept } from './concept.ts';
 
+const SINGLE_HANGUL_RE = /^[가-힣]$/;
+const SINGLE_CHAR_STOPWORDS = new Set([
+  '수', '것', '지', '때', '중', '후', '전', '내', '외', '더', '안', '못', '잘', '다', '또', '및', '등',
+  '약', '각', '별', '총', '개', '분', '원', '일', '월', '년', '시', '초', '번', '회', '명', '장', '쪽',
+  '모', '통', '팩', '캔', '봉', '병', '알', '단', '줄', '컵', '줌', '위', '속', '앞', '뒤', '옆',
+]);
+const SINGLE_TAG_PARTICLES = new Set(['이', '가', '은', '는', '을', '를', '에', '로', '으로', '와', '과', '도', '만', '의']);
+
+function wordsOf(text: string): string[] {
+  return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
 export function bigrams(text: string): Set<string> {
   const out = new Set<string>();
-  for (const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+  for (const word of wordsOf(text)) {
     const chars = [...word];
+    if (chars.length === 1) {
+      if (SINGLE_HANGUL_RE.test(word) && !SINGLE_CHAR_STOPWORDS.has(word)) out.add(word);
+      continue;
+    }
     for (let i = 0; i + 1 < chars.length; i++) out.add(chars[i] + chars[i + 1]);
   }
   return out;
@@ -15,8 +31,12 @@ export function bigrams(text: string): Set<string> {
 
 export function bigramCounts(text: string): Map<string, number> {
   const out = new Map<string, number>();
-  for (const word of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+  for (const word of wordsOf(text)) {
     const chars = [...word];
+    if (chars.length === 1) {
+      if (SINGLE_HANGUL_RE.test(word) && !SINGLE_CHAR_STOPWORDS.has(word)) out.set(word, (out.get(word) ?? 0) + 1);
+      continue;
+    }
     for (let i = 0; i + 1 < chars.length; i++) {
       const b = chars[i] + chars[i + 1];
       out.set(b, (out.get(b) ?? 0) + 1);
@@ -79,7 +99,7 @@ type Fields = Options['fields'];
 
 type TermCounts = { tf: Map<string, number>; length: number };
 
-type IndexedConcept = { concept: Concept; text: Record<Fields, TermCounts>; meta: Set<string> };
+type IndexedConcept = { concept: Concept; text: Record<Fields, TermCounts>; meta: Set<string>; tagTerms: string[] };
 
 type CorpusStats = { n: number; avgdl: number; df: Map<string, number> };
 
@@ -126,6 +146,7 @@ function retrievalIndex(bundle: Bundle): RetrievalIndex {
     concept,
     text: { body: termCounts(searchText(concept, 'body')), 'body+meta': termCounts(searchText(concept, 'body+meta')) },
     meta: bigrams([concept.title, concept.tags.join(' ')].join('\n')),
+    tagTerms: [...new Set(concept.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))],
   }));
   const index: RetrievalIndex = {
     byPath: new Map(concepts.map((c) => [c.path, c])),
@@ -190,24 +211,49 @@ export function rankMatches(bundle: Bundle, question: string, options: RankOptio
     }));
 }
 
+function matchesTag(questionWords: readonly string[], tag: string): boolean {
+  const chars = [...tag];
+  if (chars.length === 1) {
+    if (!SINGLE_HANGUL_RE.test(tag) || SINGLE_CHAR_STOPWORDS.has(tag)) return false;
+    return questionWords.some((w) => w === tag || (w.startsWith(tag) && SINGLE_TAG_PARTICLES.has(w.slice(1))));
+  }
+  return questionWords.some((w) => w === tag || w.startsWith(tag));
+}
+
+function bm25MetaBonus(meta: readonly string[], tagHits: readonly string[], stats: CorpusStats): number {
+  const idfSum = meta.reduce((sum, t) => sum + idf(stats.n, stats.df.get(t) ?? 0), 0);
+  const tagBonus = tagHits.reduce((sum, tag) => {
+    const tokens = [...bigrams(tag)];
+    const avgIdf = tokens.length === 0 ? 0 : tokens.reduce((s, t) => s + idf(stats.n, stats.df.get(t) ?? 0), 0) / tokens.length;
+    return sum + Math.max(2.5, avgIdf);
+  }, 0);
+  return idfSum * 0.35 + tagBonus;
+}
+
 export function retrieve(bundle: Bundle, question: string, options: Partial<Options> = {}): Result {
   const scoring = options.scoring ?? DEFAULT_OPTIONS.scoring;
   const opt: Options = { ...DEFAULT_OPTIONS, ...options, scoring, minScore: options.minScore ?? DEFAULT_MIN_SCORE[scoring] };
   const index = retrievalIndex(bundle);
   const byPath = index.byPath;
+  const questionWords = wordsOf(question);
   const questionBigrams = [...bigrams(question)];
+  const stats = index.stats[opt.fields];
   const picks: Pick[] = [];
   const warnings: string[] = [];
 
   const area = topicArea(questionBigrams, index);
   const ranked = scoreEntries(index, questionBigrams, opt.fields, { ...opt, scoring })
-    .map(({ entry: { concept: c, meta: metaSet }, matched, base, ratio }) => {
-      const meta = opt.boostMeta && opt.fields === 'body+meta' ? overlap(questionBigrams, metaSet) : [];
+    .map(({ entry: { concept: c, meta: metaSet, tagTerms }, matched, base, ratio }) => {
+      const useMeta = opt.boostMeta && opt.fields === 'body+meta';
+      const meta = useMeta ? overlap(questionBigrams, metaSet) : [];
+      const tagHits = useMeta && scoring === 'bm25' ? tagTerms.filter((tag) => matchesTag(questionWords, tag)) : [];
+      const metaMatched = [...new Set([...meta, ...tagHits])].sort();
       const topic = area.get(c.path);
-      const total = base + meta.length + (topic ? 1 : 0);
-      return { c, matched, meta, topic, ratio, total, passes: (ratio ?? total) >= opt.minScore };
+      const metaScore = scoring === 'bm25' ? bm25MetaBonus(meta, tagHits, stats) : meta.length;
+      const total = base + metaScore + (topic ? 1 : 0);
+      return { c, matched, meta: metaMatched, tagHits, topic, ratio, total, passes: (ratio ?? total) >= opt.minScore };
     })
-    .filter((r) => r.matched.length > 0)
+    .filter((r) => r.matched.length > 0 || r.tagHits.length > 0)
     .sort((a, b) => b.total - a.total || a.c.path.localeCompare(b.c.path));
   const answerable = ranked.some((r) => r.passes);
   const chosen = opt.threshold === 'question' ? (answerable ? ranked : []) : ranked.filter((r) => r.passes);
