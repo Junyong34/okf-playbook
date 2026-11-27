@@ -51,6 +51,10 @@ describe('3단계 extractLinks', () => {
   test('외부 URL, mailto, 문서 안 앵커, 이미지는 제외한다', () => {
     assert.deepEqual(extractLinks('[웹](https://example.com) [메일](mailto:a@b.c) [위](#top) ![그림](a.png)'), []);
   });
+  test('인라인 코드와 코드 블록 안의 링크 모양 글자는 제외한다', () => {
+    const text = '예시 `[없음](missing.md)` ``[없음2](missing2.md)``\n\n```\n[펜스](missing3.md)\n```\n\n[진짜](real.md)';
+    assert.deepEqual(extractLinks(text), ['real.md']);
+  });
 });
 
 describe('4단계 명세 오류 (§4, §11.1) — level: error', () => {
@@ -142,6 +146,10 @@ describe('5단계 거부하면 안 되는 것 (§11.2) — 오류 없음 또는 
   });
   test('외부 링크는 검사하지 않는다', () => {
     assert.deepEqual(summary(bundle({ 'a.md': POLICY + '[명세](https://github.com/x/SPEC.md)' })), []);
+  });
+  test('코드 안의 링크 모양 글자는 broken-link 경고를 내지 않는다', () => {
+    const body = '코드 안 `[없는 문서](missing.md)`\n\n```\n[펜스 안](missing2.md)\n```\n';
+    assert.deepEqual(summary(bundle({ 'a.md': POLICY + body })), []);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { Bundle, Issue, Level, Rule } from './types.ts';
 import {
-  asList, frontmatterData, isBlank, isMarkdown, parseTimestamp, readBundle, resolveLink, resolvePathField,
+  asList, frontmatterData, isBlank, isMarkdown, parseTimestamp, proseLines, readBundle, resolveLink, resolvePathField,
   type BundleFile,
 } from './concept.ts';
 
@@ -209,25 +209,6 @@ function checkFootnotes(body: string, ids: Set<string>, report: Report): void {
       report('warning', 'unknown-footnote', `각주 [^${label}]에 맞는 sources id가 없습니다 (§5.1).`);
     }
   }
-}
-
-function proseLines(body: string): string[] {
-  const out: string[] = [];
-  let fence: string | null = null;
-  for (const line of body.split('\n')) {
-    const stripped = line.trimStart();
-    if (fence === null && (stripped.startsWith('```') || stripped.startsWith('~~~'))) {
-      fence = stripped.slice(0, 3);
-      continue;
-    }
-    if (fence !== null) {
-      if (stripped.startsWith(fence)) fence = null;
-      continue;
-    }
-    if (line.startsWith('    ') || line.startsWith('\t')) continue;
-    out.push(line.replace(/`[^`]*`/g, ''));
-  }
-  return out;
 }
 
 function checkIndex(bundle: Bundle, f: BundleFile, report: Report): void {

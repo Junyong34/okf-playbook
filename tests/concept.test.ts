@@ -35,6 +35,26 @@ describe('readFile', () => {
   test('본문 링크를 한 번에 뽑아 둔다', () => {
     assert.deepEqual(readFile('a.md', '---\ntype: X\n---\n[b](b.md) [w](https://x.y)').links, ['b.md']);
   });
+  test('인라인 코드·펜스·들여쓰기 코드 안의 링크 모양 글자는 빼고 뽑는다', () => {
+    const body = [
+      '인라인 `[missing1](missing1.md)`와 ``[missing2](missing2.md)`` 그리고 [real](real.md)',
+      '```md',
+      '[fenced1](fenced1.md)',
+      '```',
+      '~~~',
+      '[fenced2](fenced2.md)',
+      '~~~',
+      '````md',
+      '```',
+      '[fenced3](fenced3.md)',
+      '```',
+      '````',
+      '    [indented](indented.md)',
+      '\t[tabbed](tabbed.md)',
+      '[after](after.md)',
+    ].join('\n');
+    assert.deepEqual(readFile('a.md', `---\ntype: X\n---\n${body}`).links, ['real.md', 'after.md']);
+  });
 });
 
 describe('readBundle · readConcepts', () => {

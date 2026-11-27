@@ -28,13 +28,72 @@ export function resolveLink(from: string, target: string): string | null {
   return out.join('/');
 }
 
+function stripInlineCode(line: string): string {
+  let out = '';
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] !== '`') {
+      out += line[i++];
+      continue;
+    }
+    let end = i;
+    while (end < line.length && line[end] === '`') end++;
+    const ticks = end - i;
+    let close = end;
+    let matched = -1;
+    while (close < line.length) {
+      if (line[close] !== '`') {
+        close++;
+        continue;
+      }
+      let closeEnd = close;
+      while (closeEnd < line.length && line[closeEnd] === '`') closeEnd++;
+      if (closeEnd - close === ticks) {
+        matched = closeEnd;
+        break;
+      }
+      close = closeEnd;
+    }
+    if (matched !== -1) {
+      i = matched;
+    } else {
+      out += line.slice(i, end);
+      i = end;
+    }
+  }
+  return out;
+}
+
+export function proseLines(body: string): string[] {
+  const out: string[] = [];
+  let fence: { char: string; length: number } | null = null;
+  for (const line of body.split(/\r?\n/)) {
+    const stripped = line.trimStart();
+    if (fence === null) {
+      const open = stripped.match(/^(`{3,}|~{3,})/);
+      if (open) {
+        fence = { char: open[1][0], length: open[1].length };
+        continue;
+      }
+    } else {
+      if (new RegExp(`^${fence.char}{${fence.length},}\\s*$`).test(stripped)) fence = null;
+      continue;
+    }
+    if (line.startsWith('    ') || line.startsWith('\t')) continue;
+    out.push(stripInlineCode(line));
+  }
+  return out;
+}
+
 export function extractLinks(body: string): string[] {
   const links: string[] = [];
-  for (const m of body.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)) {
-    const target = m[1];
-    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
-    const path = target.split('#')[0];
-    try { links.push(decodeURI(path)); } catch { links.push(path); }
+  for (const line of proseLines(body)) {
+    for (const m of line.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)) {
+      const target = m[1];
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
+      const path = target.split('#')[0];
+      try { links.push(decodeURI(path)); } catch { links.push(path); }
+    }
   }
   return links;
 }
