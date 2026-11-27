@@ -2,8 +2,8 @@
 
 ## 2026-11-27
 
-* 공공데이터포털의 `한국주택금융공사_FAQ 내역_20260702`(`source/hf_faq/hf-faq.csv`, CP949, 280행)을 OKF v0.3 번들로 변환했다.
-* [원본 CSV 사본](references/hf-faq.csv)은 수정 없이 두고 [원본 자료 목차](references/index.md)에 출처 URL, 받은 날짜, 이용 조건(제한 없음), 인코딩, SHA-256을 적었다.
+* 공공데이터포털의 `한국주택금융공사_FAQ 내역_20260702`(`hf-faq.csv`, CP949, 280행)을 OKF v0.3 번들로 변환했다.
+* [원본 CSV](references/hf-faq.csv)은 중복 보관을 피하기 위해 `references/`에만 한 벌 두고(`source/hf_faq/`에는 `README.md`만 남겼다), [원본 자료 목차](references/index.md)에 출처 URL, 받은 날짜, 이용 조건(제한 없음), 인코딩, SHA-256을 적었다.
 * 카테고리 9개를 영문 소문자 폴더(`bogeumjari`, `pension`, `pension-trust`, `guarantee`, `guarantee-refusal`, `jeonse-guard`, `credit-recovery`, `fraud-victim-loan`, `homepage`)로 나누어 [FAQ 카테고리](faqs/index.md) 아래에 FAQ 280개(`type: FAQ`)를 만들었다.
 * 카테고리를 가로지르는 질문 의도별 주제 허브 24개(`type: Topic`)를 [주제](topics/index.md)에 두고 FAQ 280개 모두가 정확히 하나의 주제 허브에 속하게 연결했다. 각 FAQ 끝에는 `## 관련 문서`를 붙여 소속 주제 허브와 형제 FAQ를 상대 경로로 이었다.
 
