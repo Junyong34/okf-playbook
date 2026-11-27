@@ -29,12 +29,15 @@ export type Scoring = 'bigram' | 'bm25';
 
 export type ScoringOptions = { scoring: Scoring; k1?: number; b?: number };
 
+export type ThresholdScope = 'concept' | 'question';
+
 export type Options = ScoringOptions & {
   fields: 'body' | 'body+meta';
   followLinks: boolean;
   maxDocs: number;
   minScore: number;
   boostMeta: boolean;
+  threshold?: ThresholdScope;
 };
 
 export const TOPIC_TYPE = 'Topic';
@@ -202,11 +205,13 @@ export function retrieve(bundle: Bundle, question: string, options: Partial<Opti
       const meta = opt.boostMeta && opt.fields === 'body+meta' ? overlap(questionBigrams, metaSet) : [];
       const topic = area.get(c.path);
       const total = base + meta.length + (topic ? 1 : 0);
-      return { c, matched, meta, topic, ratio, total, passes: matched.length > 0 && (ratio ?? total) >= opt.minScore };
+      return { c, matched, meta, topic, ratio, total, passes: (ratio ?? total) >= opt.minScore };
     })
-    .filter((r) => r.passes)
+    .filter((r) => r.matched.length > 0)
     .sort((a, b) => b.total - a.total || a.c.path.localeCompare(b.c.path));
-  for (const r of ranked.slice(0, opt.maxDocs)) {
+  const answerable = ranked.some((r) => r.passes);
+  const chosen = opt.threshold === 'question' ? (answerable ? ranked : []) : ranked.filter((r) => r.passes);
+  for (const r of chosen.slice(0, opt.maxDocs)) {
     picks.push({
       path: r.c.path,
       via: 'keyword',

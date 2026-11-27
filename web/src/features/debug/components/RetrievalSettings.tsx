@@ -28,7 +28,7 @@ const RETRIEVAL_OPTION_HELP = {
     `본문 점수를 매기는 식입니다. 겹친 수는 겹친 두 글자 묶음마다 1점입니다. BM25는 여러 개념에 흔한 묶음("가능", "싶어" 등)일수록 낮게, 드문 묶음일수록 높게 치고, 한 개념에 여러 번 나와도 점수가 포화하며, 긴 개념은 조금 깎습니다. 기본값은 ${DEFAULT_OPTIONS.scoring === 'bm25' ? 'BM25' : '겹친 수'}이고, 개념이 아주 적은 번들(knowledge)은 IDF 통계가 작아 겹친 수를 씁니다.`,
   k1: `BM25에서 같은 묶음이 여러 번 나올 때 점수가 얼마나 빨리 포화하는지 정합니다. 0이면 횟수를 보지 않습니다. ${LIMITS.k1.min}~${LIMITS.k1.max}, 기본값은 ${BM25_DEFAULTS.k1}입니다. 점수 방식을 바꾸면 기본값으로 돌아갑니다.`,
   b: `BM25에서 개념 길이를 얼마나 깎을지 정합니다. 0이면 길이를 보지 않고 1이면 평균 길이 대비 비율만큼 깎습니다. ${LIMITS.b.min}~${LIMITS.b.max}, 기본값은 ${BM25_DEFAULTS.b}입니다.`,
-} satisfies Record<keyof RetrievalOptions, string>;
+} satisfies Record<Exclude<keyof RetrievalOptions, 'threshold'>, string>;
 
 export function RetrievalSettings({ value, onChange }: RetrievalSettingsProps) {
   const { scoring } = value;

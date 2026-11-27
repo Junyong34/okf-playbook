@@ -6,7 +6,7 @@ import { parseSuite, type SplitName } from '../src/okf/suite.ts';
 import { CURVE_THRESHOLDS, curveTable, evaluateSuite, questionMatrix, rankRows, rankTable, settingGrid, summarizeScores, summaryTable, thresholdCurve } from '../src/okf/evaluate.ts';
 
 const usage =
-  'pnpm eval evals/<번들>.yaml [--max N] [--min N] [--scoring bigram|bm25] [--k1 N] [--b N] [--split tune|holdout] [--rank-only] [--curve [--fields body|body+meta] [--no-links] [--boost-meta]]';
+  'pnpm eval evals/<번들>.yaml [--max N] [--min N] [--scoring bigram|bm25] [--threshold concept|question] [--k1 N] [--b N] [--split tune|holdout] [--rank-only] [--curve [--fields body|body+meta] [--no-links] [--boost-meta]]';
 const flags = orExit(
   parseSearchFlags(process.argv.slice(2), {
     noDir: true,
@@ -62,10 +62,10 @@ if (values['rank-only'] || values.curve) {
 }
 
 const thresholds = gridThresholds(options);
-const settings = settingGrid(maxDocs, thresholds);
+const settings = settingGrid(maxDocs, thresholds, options.threshold);
 const results = settings.map((s) => evaluateSuite(bundle, scoped, s));
 
-console.log(`${file} → ${suite.bundle}, 질문 ${questions.length}개${split ? ` (split ${split})` : ''}, 상한 ${maxDocs}, 기준 ${thresholds.bigram} (BM25 일치율 ${thresholds.bm25})\n`);
+console.log(`${file} → ${suite.bundle}, 질문 ${questions.length}개${split ? ` (split ${split})` : ''}, 상한 ${maxDocs}, 기준 ${thresholds.bigram} (BM25 일치율 ${thresholds.bm25})${options.threshold === 'question' ? ', 기준은 질문 판정에만' : ''}\n`);
 console.log(summaryTable(settings.map((s, i) => summarizeScores(s.name, results[i]))));
 console.log('\nO 필요한 근거를 모두 찾음 · △n/m 주장 m개 중 n개 · X 못 찾음 · X(n) 답 없는 질문인데 n개를 고름\n');
 console.log(questionMatrix(settings.map((s) => s.name), results));

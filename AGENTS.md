@@ -45,9 +45,11 @@ okf-playbook/
 ├── .scratch/                  # 로컬 Markdown 이슈·스펙 (필요할 때 생성)
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
 │   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙
+│   ├── retrieval-generalization/ # 번들이 바뀌어도 검색이 잘 되는지 재는 체계(0단계) 스펙과 이슈
 │   └── comment-cleanup/       # 주석 정리 기록과 우회 구현 이슈
 ├── source/                    # OKF로 변환하기 전 데이터
-│   └── sample-faq.json       # FAQ 테스트 샘플
+│   ├── sample-faq.json       # FAQ 테스트 샘플
+│   └── hf_faq/               # 한국주택금융공사 FAQ 원본 CSV(받은 그대로)와 출처·이용 조건 README
 ├── bundles/                   # OKF 번들 모음. 번들 하나 = 하위 디렉터리 하나 (CLI 기본값은 bundles/knowledge)
 │   ├── knowledge/             # 반품·환불 실습 번들 (번들 루트)
 │   │   ├── index.md           # 번들 메타데이터(okf_version: "0.3", title, description), 목차
@@ -84,12 +86,12 @@ okf-playbook/
 ├── tests/                     # node:test (pnpm test)
 ├── cli/                       # 루트 pnpm 명령이 실행하는 OKF CLI 진입점
 │   ├── validate.ts                # 번들 검증 CLI (pnpm validate [dir])
-│   ├── retrieve.ts                # 질문별 개념 검색 CLI, 고른 개념마다 신뢰·주의 표시 (pnpm retrieve "질문" [--fields --no-links --max --min --boost-meta --scoring bigram|bm25 --k1 --b --dir --now])
+│   ├── retrieve.ts                # 질문별 개념 검색 CLI, 고른 개념마다 신뢰·주의 표시 (pnpm retrieve "질문" [--fields --no-links --max --min --boost-meta --scoring bigram|bm25 --threshold concept|question --k1 --b --dir --now])
 │   ├── prompt.ts                  # 모델에 붙여 넣을 프롬프트 출력 (pnpm prompt "질문")
 │   ├── check-answer.ts            # 저장한 답변의 인용 검사 (pnpm check-answer "질문" answers/qN.txt [--prompt answers/qN.prompt.txt])
 │   ├── compare.ts                 # 질문 목록 × 세 설정 비교표 출력 (pnpm compare [--max --min])
 │   ├── check-suite.ts             # 평가셋 형식·경로 검사 (pnpm check-suite evals/<번들>.yaml)
-│   ├── eval.ts                    # 평가셋 × 검색 설정 12조합(점수 방식 2 × 설정 6) 채점표 (pnpm eval evals/<번들>.yaml [--max --min --scoring --k1 --b --split], 순위만 --rank-only, 기준 곡선 --curve [--fields --no-links --boost-meta])
+│   ├── eval.ts                    # 평가셋 × 검색 설정 12조합(점수 방식 2 × 설정 6) 채점표 (pnpm eval evals/<번들>.yaml [--max --min --scoring --threshold --k1 --b --split], 순위만 --rank-only, 기준 곡선 --curve [--fields --no-links --boost-meta])
 │   ├── trace.ts                   # 개념의 출처를 원문까지 따라가기 (pnpm trace policies/returns.md)
 │   └── graph.ts                   # 번들 그래프 출력 (pnpm graph [--mermaid])
 ├── answers/                   # 질문별 모델 답변 (q1.txt ~ q6.txt 자리, 현재 q4.txt만 있음. 저장 방법은 answers/README.md)

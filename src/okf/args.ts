@@ -43,6 +43,7 @@ export function parseSearchFlags(argv: string[], config: ParseConfig = {}): Pars
   if (!config.fixedSetting) {
     base.fields = { type: 'string' };
     base['no-links'] = { type: 'boolean', default: false };
+    base.threshold = { type: 'string' };
   }
   let values: Record<string, string | boolean | (string | boolean)[] | undefined>;
   let positionals: string[];
@@ -69,6 +70,11 @@ export function parseSearchFlags(argv: string[], config: ParseConfig = {}): Pars
   if (scoring !== undefined) {
     if (scoring !== 'bigram' && scoring !== 'bm25') return { ok: false, error: `--scoring은 bigram 또는 bm25: ${scoring}` };
     overrides.scoring = scoring;
+  }
+  const threshold = s('threshold');
+  if (threshold !== undefined) {
+    if (threshold !== 'concept' && threshold !== 'question') return { ok: false, error: `--threshold는 concept 또는 question: ${threshold}` };
+    overrides.threshold = threshold;
   }
   const numbers: [string, SettingsField, RegExp][] = [
     ['max', 'maxDocs', INTEGER],

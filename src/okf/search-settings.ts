@@ -36,8 +36,8 @@ export function retrievalFor(bundleId: string): Options {
 
 export function withScoring(options: Options, scoring: Scoring): Options {
   if (options.scoring === scoring) return options;
-  const { fields, followLinks, maxDocs, boostMeta } = options;
-  return { fields, followLinks, maxDocs, boostMeta, scoring, minScore: DEFAULT_MIN_SCORE[scoring] };
+  const { fields, followLinks, maxDocs, boostMeta, threshold } = options;
+  return { fields, followLinks, maxDocs, boostMeta, scoring, minScore: DEFAULT_MIN_SCORE[scoring], ...(threshold === undefined ? {} : { threshold }) };
 }
 
 export function resolveSettings(bundleId: string, overrides: Partial<Options>): Options {
@@ -75,7 +75,7 @@ export function checkSettings(options: Options): SettingsIssue[] {
 export function effectiveSettings(options: Options): Options {
   const { fields, followLinks, maxDocs, minScore, scoring } = options;
   const boostMeta = options.boostMeta && fields === 'body+meta';
-  const base = { fields, followLinks, maxDocs, minScore, boostMeta, scoring };
+  const base = { fields, followLinks, maxDocs, minScore, boostMeta, scoring, ...(options.threshold === 'question' ? { threshold: 'question' as const } : {}) };
   return scoring === 'bm25' ? { ...base, k1: options.k1 ?? BM25_DEFAULTS.k1, b: options.b ?? BM25_DEFAULTS.b } : base;
 }
 
@@ -101,7 +101,13 @@ function bm25Label(options: Options): string {
 
 export function describeSetting(options: Options): string {
   const e = effectiveSettings(options);
-  return [e.fields === 'body' ? '본문' : '본문+메타', e.boostMeta ? '가산' : '', e.followLinks ? '링크' : '', e.scoring === 'bm25' ? bm25Label(e) : '']
+  return [
+    e.fields === 'body' ? '본문' : '본문+메타',
+    e.boostMeta ? '가산' : '',
+    e.followLinks ? '링크' : '',
+    e.scoring === 'bm25' ? bm25Label(e) : '',
+    e.threshold === 'question' ? '질문 판정' : '',
+  ]
     .filter(Boolean)
     .join('·');
 }
@@ -123,5 +129,8 @@ export function describeSentence(options: Options): string {
     describeThreshold(e),
     `제목·태그 가산 ${e.boostMeta ? '켬' : '끔'}`,
     `점수 방식 ${e.scoring === 'bm25' ? `BM25(k1 ${e.k1}, b ${e.b})` : '겹친 수'}`,
-  ].join(' · ');
+    e.threshold === 'question' ? '기준은 질문 판정에만' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

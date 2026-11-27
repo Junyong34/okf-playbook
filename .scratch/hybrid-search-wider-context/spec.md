@@ -1,6 +1,6 @@
 # 모델에 넘기는 개념 수 넓히기
 
-Status: ready-for-agent (1단계. 2단계는 사용자가 모델 호출을 정한 뒤 시작)
+Status: needs-info (1단계 중 질문 판정 방식 구현과 측정 끝. 링크 확장 여부·기본값 변경·남은 1단계 항목·2단계는 사용자가 정한다)
 
 ## 목적
 
@@ -165,3 +165,51 @@ API를 더 부르지 않고 회수율을 올린다. 답변 모델에 넘기는 �
 2. 질문 판정 방식에서 링크 확장을 함께 할 것인가? 키워드가 상한을 다 채우면 링크가 들어올 자리가 없다.
 3. 2단계 모델 호출의 범위는 어떻게 할 것인가? 모델, 반복 횟수, 질문 수, 예산 상한을 정해야 한다.
 4. 지시문에 "관련 없는 문서는 무시" 문구를 넣는 실험을 2단계에 포함할 것인가?
+
+## Comments
+
+### 2026-11-25 질문 판정 방식 구현 (에이전트)
+
+- `Options.threshold?: 'concept' | 'question'`(`src/okf/retrieve.ts`, `ThresholdScope`). 없거나 `concept`이면 지금 코드 경로 그대로다. `question`이면 기준을 넘는 키워드 개념이 하나라도 있을 때 일치 1개 이상인 개념을 `retrieve()` 총점순(가산·주제 허브 포함)으로 상한까지 고르고, 없으면 0개. 링크 확장은 그 뒤에 붙고 상한이 링크 몫까지 정한다.
+- 설정: `withScoring`이 값을 유지하고, `effectiveSettings`는 `question`일 때만 넣는다(그래서 `concept`과 미지정은 같은 설정). `describeSetting`·`describeSentence`는 `question`일 때만 "질문 판정"을 붙인다. 기본값·`BUNDLE_RETRIEVAL`·`LIMITS`·웹 `BUNDLE_SETTINGS`는 그대로. 웹 화면에는 내놓지 않았다(`RetrievalSettings.tsx`의 도움말 타입만 `threshold`를 뺐다).
+- CLI: `--threshold concept|question`(`retrieve`·`prompt`·`check-answer`·`eval`, `compare`는 받지 않음). `pnpm eval`은 12조합 모두에 적용한다(`settingGrid` 세 번째 인자).
+- 테스트: `tests/retrieve.test.ts`(0개 판정, 기준 미만도 상한까지, 일치 0개 제외, 상한이 링크 몫을 정함, 미지정 = `concept`), `tests/search-settings.test.ts`, `tests/args.test.ts`, `tests/evaluate.test.ts`.
+- 회귀: 작업 전후 `pnpm -s eval evals/sample_mart_faq.yaml`(`--rank-only` 포함), `pnpm -s eval evals/knowledge.yaml`, `pnpm -s compare` 출력 diff 없음. `pnpm test`(366)·`typecheck`·`lint`·`build:web` 통과.
+- 결정과 이유는 ADR 0004 "기준을 질문 판정에만 쓰는 선택 항목" 절.
+
+#### 결과: sample_mart_faq (본문+메타·BM25, 일치율 기준 0.3)
+
+명령: `pnpm -s eval evals/sample_mart_faq.yaml --max K --threshold concept|question --split tune|holdout`. 칸은 근거 모두 찾음 tune / holdout · 평균 Recall tune / holdout · 불필요한 개념(tune+holdout). 답 없음 0개 선택은 모든 칸 tune 2/2, holdout 2/2, 답 있는데 0개는 모두 0.
+
+| 방식 | 링크 | K=3 | K=5 | K=8 |
+| --- | --- | --- | --- | --- |
+| 지금(concept) | 끔 | 15/19 · 5/7 · 0.82/0.71 · 40 | 16/19 · 5/7 · 0.84/0.71 · 68 | 16/19 · 5/7 · 0.84/0.71 · 109 |
+| 지금(concept) | 켬 | 15/19 · 6/7 · 0.82/0.86 · 47 | 16/19 · 6/7 · 0.84/0.86 · 79 | 16/19 · 6/7 · 0.84/0.86 · 131 |
+| 질문 판정 | 끔 | 16/19 · 6/7 · 0.87/0.86 · 49 | 17/19 · 7/7 · 0.89/1.00 · 96 | 18/19 · 7/7 · 0.95/1.00 · 172 |
+| 질문 판정 | 켬 | 끔과 같음 | 끔과 같음 | 끔과 같음 |
+
+- 질문 판정에서는 키워드 후보가 상한을 다 채워 링크 개념이 한 번도 들어오지 않았다. 그래서 링크 켬·끔이 같다.
+- 질문별(지금 방식·링크 켬·K=3 대비): `store-exchange`·`driver-phone` K=3부터 O, `points-same-day-2`·`cancel-points-coupons` K=5부터 O, `address-change-2` K=8부터 O. `delivery-time-change-2`는 K=8에서도 X(범위 밖). 나빠진 질문 없음.
+- 명세의 메모리 실험(`rankMatches` 순서)과 비교: K=3·K=8은 같고, K=5는 `cancel-points-coupons`가 이번 구현(총점 순서, 주제 허브 +1 포함)에서 O라 24/26(메모리 실험 23/26).
+
+#### 결과: knowledge (겹친 수, 기준 2, 본문+메타)
+
+| 방식 | 링크 | K=3 | K=5 | K=8 |
+| --- | --- | --- | --- | --- |
+| 지금(concept) | 끔 | 5/7 · q6 2개 · 불필요 13 | 6/7(q8 △) · q6 2개 · 13 | K=5와 같음 |
+| 지금(concept) | 켬 | 5/7 · q6 3개 · 14 | 7/7 · q6 3개 · 18 | K=5와 같음 |
+| 질문 판정 | 끔 | 5/7 · q6 3개 · 15 | 7/7 · q6 4개 · 19 | K=5와 같음 |
+| 질문 판정 | 켬 | 5/7 · q6 3개 · 15 | 7/7 · q6 4개 · 21 | K=5와 같음 |
+
+- q5·q8은 K=3에서 두 방식 모두 △(상한 때문), K=5부터 O. q6(답 없음)은 겹친 수 기준으로 이미 실패하던 질문이라 질문 판정에서 상한만큼 더 고른다(번들 전체 4개).
+
+#### 남은 일 (사용자 결정)
+
+1. 질문 판정 방식에서 링크 확장을 쓸지. sample_mart_faq에서는 결과가 같아 이번 측정으로는 가를 수 없다.
+2. sample_mart_faq에 `threshold: 'question'`과 상한(5 또는 8)을 `BUNDLE_RETRIEVAL`로 적을지, 기본값을 바꿀지.
+3. 남은 1단계 항목(MRR@3·불필요한 개념 비율·답 없음 고른 개념 수 지표, `--max-sweep`, 지시문 문구)은 이번에 하지 않았다.
+4. 2단계(모델 호출)는 하지 않았다.
+
+### 2026-11-25 sample_mart_faq 전용 결정 보류 (사용자 방향 변경)
+
+목표가 "sample_mart_faq 100%"에서 "처음 보는 번들에서도 설정을 고치지 않고 높은 점수"로 바뀌었다. 그래서 `threshold: 'question'`과 상한을 `BUNDLE_RETRIEVAL`에 적는 일과 기본값 변경은 [`.scratch/retrieval-generalization/`](../retrieval-generalization/spec.md) 0단계 기준선을 본 뒤에 정한다.

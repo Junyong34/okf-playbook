@@ -5,7 +5,7 @@ import { formatAssessment } from '../src/okf/trust.ts';
 import { formatScore } from '../src/okf/retrieve.ts';
 import { scoringLabel } from '../src/okf/search-settings.ts';
 
-const { options, dir, now, positionals } = searchArgsOrExit(process.argv.slice(2), 'pnpm retrieve "할인 상품을 반품할 수 있나요?" [--fields body|body+meta] [--no-links] [--max N] [--min N] [--boost-meta] [--scoring bigram|bm25] [--k1 N] [--b N] [--dir 번들] [--now ISO시각]');
+const { options, dir, now, positionals } = searchArgsOrExit(process.argv.slice(2), 'pnpm retrieve "할인 상품을 반품할 수 있나요?" [--fields body|body+meta] [--no-links] [--max N] [--min N] [--boost-meta] [--scoring bigram|bm25] [--threshold concept|question] [--k1 N] [--b N] [--dir 번들] [--now ISO시각]');
 const question = positionals.join(' ');
 if (!question) {
   console.error('질문을 입력하세요: pnpm retrieve "할인 상품을 반품할 수 있나요?"');
@@ -14,7 +14,7 @@ if (!question) {
 const r = ask(await loadBundle(dir), question, options, now);
 
 console.log(`질문: ${question}`);
-console.log(`설정: fields=${options.fields} links=${options.followLinks ? 'on' : 'off'} max=${options.maxDocs} min=${options.minScore} boost-meta=${options.boostMeta ? 'on' : 'off'} scoring=${scoringLabel(options)} now=${now.toISOString()}\n`);
+console.log(`설정: fields=${options.fields} links=${options.followLinks ? 'on' : 'off'} max=${options.maxDocs} min=${options.minScore} boost-meta=${options.boostMeta ? 'on' : 'off'} scoring=${scoringLabel(options)}${options.threshold === 'question' ? ' threshold=question' : ''} now=${now.toISOString()}\n`);
 if (r.picks.length === 0) console.log('고른 개념 없음: 번들에서 근거를 찾지 못했다.');
 for (const p of r.picks) {
   if (p.via === 'keyword') {

@@ -58,6 +58,11 @@ describe('summarizeScores와 settingGrid', () => {
     assert.ok(grid.every((g) => g.options.fields === 'body+meta' || !g.options.boostMeta));
   });
 
+  test('threshold를 주면 12가지 모두에 넣고, 주지 않으면 필드 자체가 없다', () => {
+    assert.ok(settingGrid(3, { bigram: 2, bm25: 0.3 }, 'question').every((g) => g.options.threshold === 'question'));
+    assert.ok(settingGrid(3, { bigram: 2, bm25: 0.3 }).every((g) => !('threshold' in g.options)));
+  });
+
   test('겹친 수 조합은 scoring: bigram을 명시하고, BM25 조합은 BM25용 기준을 쓴다', () => {
     const grid = settingGrid(3, { bigram: 2, bm25: 0.3 });
     const [bigram, bm25] = [grid.slice(0, 6), grid.slice(6)];

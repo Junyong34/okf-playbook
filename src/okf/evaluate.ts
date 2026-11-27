@@ -1,5 +1,5 @@
 import type { Bundle } from './types.ts';
-import { rankMatches, retrieve, type Options, type Pick, type RankOptions, type Scoring } from './retrieve.ts';
+import { rankMatches, retrieve, type Options, type Pick, type RankOptions, type Scoring, type ThresholdScope } from './retrieve.ts';
 import type { SplitName, Suite, SuiteQuestion } from './suite.ts';
 
 export type EvalSetting = { name: string; options: Options };
@@ -70,7 +70,7 @@ export function summarizeScores(setting: string, scores: QuestionScore[]): Setti
   };
 }
 
-export function settingGrid(maxDocs: number, minScore: Record<Scoring, number>): EvalSetting[] {
+export function settingGrid(maxDocs: number, minScore: Record<Scoring, number>, threshold?: ThresholdScope): EvalSetting[] {
   const out: EvalSetting[] = [];
   for (const scoring of ['bigram', 'bm25'] as const)
     for (const fields of ['body', 'body+meta'] as const)
@@ -79,7 +79,8 @@ export function settingGrid(maxDocs: number, minScore: Record<Scoring, number>):
           const name = [fields === 'body' ? '본문' : '본문+메타', boostMeta ? '가산' : '', followLinks ? '링크' : '', scoring === 'bm25' ? 'BM25' : '']
             .filter(Boolean)
             .join('·');
-          out.push({ name, options: { fields, followLinks, maxDocs, minScore: minScore[scoring], boostMeta, scoring } });
+          const scope = threshold === undefined ? {} : { threshold };
+          out.push({ name, options: { fields, followLinks, maxDocs, minScore: minScore[scoring], boostMeta, scoring, ...scope } });
         }
   return out;
 }

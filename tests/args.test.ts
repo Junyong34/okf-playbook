@@ -79,6 +79,12 @@ describe('parseSearchArgs', () => {
     assert.ok(err(['--fields', 'body'], { fixedSetting: true }));
     assert.deepEqual(ok(['--max', '4'], { fixedSetting: true }).options.maxDocs, 4);
   });
+  test('--threshold는 concept 또는 question이고, fixedSetting CLI는 받지 않는다', () => {
+    assert.equal(ok(['--threshold', 'question']).options.threshold, 'question');
+    assert.equal(ok([]).options.threshold, undefined);
+    assert.match(err(['--threshold', 'doc']), /--threshold/);
+    assert.ok(err(['--threshold', 'question'], { fixedSetting: true }));
+  });
   test('extra 옵션 값을 돌려준다', () => {
     assert.equal(ok(['--prompt', 'p.txt'], { extra: { prompt: { type: 'string' } } }).extra.prompt, 'p.txt');
   });

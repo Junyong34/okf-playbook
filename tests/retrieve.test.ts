@@ -295,3 +295,39 @@ describe('rankMatches: 순위만 보기', () => {
     assert.ok(ranked.every((p) => p.ratio !== undefined && p.ratio > 0));
   });
 });
+
+describe('threshold: question, 기준을 질문 판정에만 쓰기 (docs/adr/0004-retrieval-prompt-citation-check.md)', () => {
+  const b = bundle({
+    'a.md': doc('Policy', '반품 신청 기한은 7일이다. [환불](c.md)'),
+    'b.md': doc('Policy', '반품은 고객센터에서 받는다.'),
+    'c.md': doc('Process', '환불 일정.'),
+    'd.md': doc('Process', '배송 안내.'),
+  });
+  const question = (q: string, o: Partial<Options> = {}) => picks(b, q, { threshold: 'question', followLinks: false, ...o });
+
+  test('기준을 넘는 개념이 0개면 상한과 상관없이 0개를 고른다', () => {
+    assert.deepEqual(question('환불', { maxDocs: 10 }), []);
+    assert.deepEqual(question('환불', { maxDocs: 10, followLinks: true }), []);
+  });
+  test('기준을 넘는 개념이 있으면 기준 미만 개념도 순위대로 상한까지 고른다', () => {
+    assert.deepEqual(picks(b, '반품 기한', { followLinks: false }), ['k:a.md']);
+    assert.deepEqual(question('반품 기한'), ['k:a.md', 'k:b.md']);
+    assert.deepEqual(question('반품 기한', { maxDocs: 1 }), ['k:a.md']);
+  });
+  test('일치 0개 개념은 질문 판정 방식에서도 고르지 않는다', () => {
+    const got = question('반품 기한', { maxDocs: 10 });
+    assert.ok(!got.includes('k:c.md') && !got.includes('k:d.md'));
+  });
+  test('상한은 링크 몫까지 정한다: 키워드가 상한을 채우면 링크는 경고만 남긴다', () => {
+    assert.deepEqual(question('반품 기한', { followLinks: true, maxDocs: 3 }), ['k:a.md', 'k:b.md', 'l:c.md']);
+    const full = rb(b, '반품 기한', { threshold: 'question', maxDocs: 2 });
+    assert.deepEqual(full.picks.map((p) => p.path), ['a.md', 'b.md']);
+    assert.ok(full.warnings.some((w) => w.includes('상한 2개') && w.includes('c.md')));
+  });
+  test("threshold를 지정하지 않으면 'concept'과 같다 (실제 번들, BM25·링크)", async () => {
+    const mart = await loadBundle('bundles/sample_mart_faq');
+    for (const q of ['포인트 쌓이자마자 바로 결제에 써도 돼요?', '인터넷으로 산 물건 마트 가서 바꿔도 되나요?', '반려동물 데리고 매장에 들어가도 돼요?']) {
+      assert.deepEqual(retrieve(mart, q, { maxDocs: 8 }), retrieve(mart, q, { maxDocs: 8, threshold: 'concept' }), q);
+    }
+  });
+});

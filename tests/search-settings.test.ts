@@ -98,6 +98,24 @@ describe('설명', () => {
   });
 });
 
+describe('threshold: question', () => {
+  test("'concept'은 지정하지 않은 것과 같은 설정이고 'question'은 다르다", () => {
+    assert.ok(sameSettings(bm25, { ...bm25, threshold: 'concept' }));
+    assert.ok(!sameSettings(bm25, { ...bm25, threshold: 'question' }));
+  });
+  test('점수 방식을 바꿔도 유지하고, 덮어쓰기로 켠다', () => {
+    assert.equal(withScoring({ ...bm25, threshold: 'question' }, 'bigram').threshold, 'question');
+    assert.equal(resolveSettings('sample_mart_faq', { threshold: 'question' }).threshold, 'question');
+    assert.equal(retrievalFor('sample_mart_faq').threshold, undefined);
+  });
+  test('설명은 질문 판정일 때만 덧붙인다', () => {
+    assert.equal(describeOptions({ ...bm25, threshold: 'question' }), '본문+메타·링크·BM25·질문 판정·상한 3·일치율 기준 0.3');
+    assert.equal(describeOptions({ ...bm25, threshold: 'concept' }), describeOptions(bm25));
+    assert.match(describeSentence({ ...bm25, threshold: 'question' }), /기준은 질문 판정에만/);
+    assert.doesNotMatch(describeSentence(bm25), /질문 판정/);
+  });
+});
+
 describe('gridThresholds', () => {
   test('현재 점수 방식의 기준만 바꾸고 다른 방식은 기본값이다', () => {
     assert.deepEqual(gridThresholds({ ...bm25, minScore: 0.25 }), { bigram: 2, bm25: 0.25 });
