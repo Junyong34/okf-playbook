@@ -41,15 +41,18 @@ okf-playbook/
 ├── scripts/
 │   ├── sync-okf-skills.sh     # 공식 스킬을 고정 커밋에서 받아 위 두 위치에 복사 (pnpm okf:sync-skills [커밋])
 │   ├── lint-comments.ts       # 주석 금지 lint (pnpm lint:comments [--list 파일 · --strip 파일 · --update])
-│   └── comment-baseline.json  # 파일별 허용 주석 수. 줄이기만 한다 (래칫)
+│   ├── comment-baseline.json  # 파일별 허용 주석 수. 줄이기만 한다 (래칫)
+│   ├── fetch-recipe-db.ts     # 식품안전나라 COOKRCP01 원본을 받은 바이트 그대로 bundles/recipe_db/references/에 저장 (pnpm recipe:fetch, 키는 .env의 FOODSAFETY_API_KEY. 이미 받았으면 받지 않음)
+│   └── build-recipe-bundle.ts # bundles/recipe_db/references/ 원본 JSON → bundles/recipe_db/ 변환 (pnpm recipe:build, 원본 JSON과 log.md는 건드리지 않음. 다시 돌려도 같은 파일)
 ├── .scratch/                  # 로컬 Markdown 이슈·스펙 (필요할 때 생성)
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
 │   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙
 │   ├── retrieval-generalization/ # 번들이 바뀌어도 검색이 잘 되는지 재는 체계(0단계) 스펙과 이슈
 │   └── comment-cleanup/       # 주석 정리 기록과 우회 구현 이슈
-├── source/                    # OKF로 변환하기 전 데이터
+├── source/                    # OKF로 변환하기 전 데이터·출처 기록 (원본 파일은 번들 references/에만 한 벌 둔다)
 │   ├── sample-faq.json       # FAQ 테스트 샘플
-│   └── hf_faq/               # 한국주택금융공사 FAQ 원본 CSV(받은 그대로)와 출처·이용 조건 README
+│   ├── hf_faq/               # 한국주택금융공사 FAQ 출처·이용 조건·SHA-256 README (원본 CSV는 bundles/hf_faq/references/)
+│   └── recipe_db/            # 식약처 조리식품 레시피 DB 출처·건수·SHA-256 README (원본 JSON은 bundles/recipe_db/references/)
 ├── bundles/                   # OKF 번들 모음. 번들 하나 = 하위 디렉터리 하나 (CLI 기본값은 bundles/knowledge)
 │   ├── knowledge/             # 반품·환불 실습 번들 (번들 루트)
 │   │   ├── index.md           # 번들 메타데이터(okf_version: "0.3", title, description), 목차
@@ -60,16 +63,20 @@ okf-playbook/
 │   │   │   └── return-exceptions.md
 │   │   └── processes/
 │   │       └── refunds.md
-│   └── sample_mart_faq/       # 테스트용 마트 FAQ의 OKF v0.3 번들
-│       ├── index.md · log.md  # 번들 목차와 변경 기록
-│       ├── faqs/              # 카테고리별 목차와 질문별 Markdown
-│       ├── topics/            # 카테고리를 가로지르는 주제 허브 29개 (type: Topic, FAQ마다 하나에 속함)
-│       └── references/        # 원본 JSON 사본과 자료 목차
-│   └── hf_faq/                # 한국주택금융공사 FAQ의 OKF v0.3 번들 (조정 번들, 메타 보강판)
-│       ├── index.md · log.md  # 번들 목차와 변경 기록(변환 규칙·원문 모순 포함)
-│       ├── faqs/              # 카테고리 9개별 목차와 FAQ 280개 (type: FAQ)
-│       ├── topics/            # 카테고리를 가로지르는 주제 허브 24개 (type: Topic, FAQ마다 하나에 속함)
-│       └── references/        # 원본 CSV 사본(CP949)과 출처·이용 조건 목차
+│   ├── sample_mart_faq/       # 테스트용 마트 FAQ의 OKF v0.3 번들
+│   │   ├── index.md · log.md  # 번들 목차와 변경 기록
+│   │   ├── faqs/              # 카테고리별 목차와 질문별 Markdown
+│   │   ├── topics/            # 카테고리를 가로지르는 주제 허브 29개 (type: Topic, FAQ마다 하나에 속함)
+│   │   └── references/        # 원본 JSON 사본과 자료 목차
+│   ├── hf_faq/                # 한국주택금융공사 FAQ의 OKF v0.3 번들 (조정 번들, 메타 보강판)
+│   │   ├── index.md · log.md  # 번들 목차와 변경 기록(변환 규칙·원문 모순 포함)
+│   │   ├── faqs/              # 카테고리 9개별 목차와 FAQ 280개 (type: FAQ)
+│   │   ├── topics/            # 카테고리를 가로지르는 주제 허브 24개 (type: Topic, FAQ마다 하나에 속함)
+│   │   └── references/        # 원본 CSV 사본(CP949)과 출처·이용 조건 목차
+│   └── recipe_db/             # 식약처 조리식품 레시피 DB의 OKF v0.3 번들 (확인 번들, 최소 메타판. pnpm recipe:build가 만든다. 결정을 마치기 전에는 이 번들로 검색하지 않는다)
+│       ├── index.md · log.md  # 번들 목차(스크립트)와 변경 기록(사람이 씀: 변환 규칙·건수·빈 값·중복·이상 글자)
+│       ├── recipes/           # 요리종류 6개 폴더별 목차와 레시피 1,156개 (type: Recipe, rcp-<RCP_SEQ>.md)
+│       └── references/        # 원본 JSON 사본 2개와 출처·이용 조건·SHA-256 목차
 ├── shared/claude/             # 웹·서버 공용 모델 옵션, 요청 변환, 타입, 생성 이벤트 프로토콜(protocol.ts: NDJSON 인코딩·디코딩·요청 검증·오류 문구)
 ├── src/okf/                   # 검증·검색 로직 (파일 시스템과 분리, 웹 UI에서 재사용)
 │   ├── types.ts               # Bundle = Map<경로, 내용>, Issue
@@ -103,7 +110,7 @@ okf-playbook/
 ├── evals/                     # 번들별 평가셋 YAML (knowledge.yaml, sample_mart_faq.yaml). 형식은 evals/README.md
 ├── evaluation.md              # 질문별 검색·답변 평가표 (4~9회차에 채움)
 ├── package.json · tsconfig.json  # Node 22.18+ TS 직접 실행, yaml 패키지
-├── .env.example               # 로컬 Express용 ANTHROPIC_API_KEY 예시 (.env로 복사)
+├── .env.example               # 로컬 Express용 ANTHROPIC_API_KEY, 레시피 원본 받기용 FOODSAFETY_API_KEY 예시 (값 없이 이름만, .env로 복사)
 ├── server/                    # 로컬 Express API (pnpm dev:api). app.ts = createApp({ generate }), generate.ts = SDK 호출 결과 → GenerationResult, errors.ts = SDK 오류 → GenerationError(화면 문구), index.ts = 키 읽기·listen. 의존성은 server/package.json
 ├── web/                       # 웹 화면 (pnpm dev / pnpm build:web), 웹 의존성은 web/package.json
 │   ├── vite.config.ts · tsconfig.json · index.html

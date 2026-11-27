@@ -19,6 +19,8 @@
     "eval": "node cli/eval.ts",
     "trace": "node cli/trace.ts",
     "graph": "node cli/graph.ts",
+    "recipe:fetch": "node --env-file-if-exists=.env scripts/fetch-recipe-db.ts",
+    "recipe:build": "node scripts/build-recipe-bundle.ts",
     "okf:validate": "uv run -q --no-project --with pyyaml python -I .agents/skills/okf-generate/scripts/validate.py",
     "okf:scan": "uv run -q --no-project --with pyyaml python -I .agents/skills/okf-consume/scripts/scan.py",
     "okf:sync-skills": "scripts/sync-okf-skills.sh",

@@ -1,6 +1,6 @@
 # 02. 식약처 조리식품 레시피 DB 번들 만들기 (확인 번들, 최소 메타)
 
-Status: needs-info (사용자의 Open API 키와 아래 "확인할 것"의 답을 기다린다)
+Status: done (2026-11-27. 번들과 스크립트를 만들었다. 질문 쓰기는 이슈 03, 그래프 배치가 느린 문제는 `.scratch/okf-web-ui/issues/01-graph-large-bundle-layout.md`)
 
 새 세션에서 이 파일만 읽고 시작할 수 있게 적었다. 배경은 [0단계 명세](../spec.md)에 있다. 형식과 저장소 규칙은 [이슈 01](01-hf-faq-source-and-rules.md)을 따른다.
 
@@ -83,6 +83,7 @@ sample_mart_faq 한 번들에 맞춘 검색 조정이 다른 번들에서도 통
 ## 만드는 방법
 
 **`/okf-generate` 스킬(`.claude/skills/okf-generate/SKILL.md`)의 절차 1~9를 따른다.** 스킬 파일은 고치지 않는다(AGENTS.md "공식 OKF 스킬"). 이 저장소에 맞춰 바꾸는 점은 이슈 01과 같고, 규모 때문에 하나를 더한다.
+** 문서 한글로 작성할떄 /korean-humanizer 스킬 사용해서 최종 점검 및 수정해줘 
 
 | 스킬 절차 | 이 저장소에서 |
 | --- | --- |
@@ -202,3 +203,71 @@ bundles/recipe_db/
 - 커밋(사용자가 요청할 때만)
 
 ## Comments
+
+### 2026-11-27 (claude-code/claude-opus-5-5)
+
+**사용자 답과 허락.** "확인할 것" 1~6에 대한 답은 다음과 같다. 1 `HASH_TAG`는 넣는다. 2 대표 이미지(`ATT_FILE_NO_MAIN`)만 링크로 두고 `MANUAL_IMG*`·`ATT_FILE_NO_MK`는 넣지 않는다. 3 끝 글자는 지우고 기록한다. 4 단위 근거를 찾으면 붙이고, 못 찾으면 숫자만 둔다. 5 메뉴명 목록을 줄지는 이슈 03에서 정한다(미결). 6 요리종류는 원문 그대로 폴더로 쓴다. 원본 받기 실행도 허락받았고, 트리는 "이슈 계획대로 진행"으로 정했다. 같은 내용을 `bundles/recipe_db/log.md`에도 적었다.
+
+**받은 원본.** 2026-11-27 11:32:38 KST에 `pnpm recipe:fetch`로 API를 두 번 불렀다(`json/1/1000`, `json/1001/1156`). `total_count`는 1,156이다. 두 응답 모두 `INFO-000`이었고, 행 수 합은 1,156이고, `RCP_SEQ`는 겹치지 않았다. 다시 받지 않았다. 파일은 `source/recipe_db/cookrcp01-0001-1000.json`(1,000행, 2,326,156바이트)과 `cookrcp01-1001-1156.json`(156행, 346,743바이트)이고 SHA-256은 `source/recipe_db/README.md`에 있다. 실제 데이터는 이슈의 가정과 맞았다. 요리종류 6개는 모두 폴더 이름으로 쓸 수 있었고, `RCP_SEQ`는 숫자이며 중복이 없었고, `total_count`도 일치했다. 그래서 멈추지 않았다.
+
+**키 확인.** 키는 `process.env.FOODSAFETY_API_KEY`로만 읽는다(`node --env-file-if-exists=.env`). 오류 출력에서는 요청 URL의 키를 `<KEY>`로 가린다. 키 값을 화면에 내지 않는 방식으로 `git grep`(추적 파일과 무시하지 않은 새 파일)과 `git log --all -S`를 돌렸고 결과는 0건이었다.
+
+**만든 파일과 바꾼 파일.**
+
+- `bundles/recipe_db/`: 파일 1,168개. 레시피 개념 1,156개(`type: Recipe`), 목차 8개(루트 `index.md`, `recipes/index.md`, 요리종류별 `index.md` 6개), `references/index.md`, 원본 JSON 사본 2개(바이트 같음), `log.md`(사람이 씀).
+- `source/recipe_db/`: 원본 JSON 2개와 `README.md`.
+- `scripts/fetch-recipe-db.ts`(`pnpm recipe:fetch`): 이미 받은 파일이 있으면 받지 않는다. 확인에 하나라도 실패하면 파일을 쓰지 않는다.
+- `scripts/build-recipe-bundle.ts`(`pnpm recipe:build`): 순수 함수 `buildBundle(sources) → { files: Map<경로, 내용>, report }`와 진입점으로 나눴다. 진입점은 `recipes/`, 루트 `index.md`, `references/`만 지우고 다시 쓴다.
+- `tests/recipe-bundle.test.ts`: 17개. 빈 단계(RCP_SEQ 33 모양), 끝 글자, 빈 해시태그, 쉼표 해시태그, 이스케이프, 영양성분 빈 열, 같은 메뉴명, 만들지 않는 행, 없는 요리종류에서 실패, 다시 만들어도 같음, 검증 경고 0, 받기 확인(코드·건수·구간·중복), 키 가리기를 확인한다.
+- `package.json`(`recipe:fetch`, `recipe:build`), `tsconfig.json`, `.env.example`(`FOODSAFETY_API_KEY=`), `AGENTS.md` 디렉터리 구조.
+- `.scratch/okf-web-ui/issues/01-graph-large-bundle-layout.md`(아래 웹 확인).
+
+**tsconfig 결정.** `tsconfig.json`의 `include`에 `scripts`를 넣었다. 변환 함수는 이슈가 정한 대로 `scripts/`에 두고, 받기 스크립트와 기존 `lint-comments.ts`도 함께 타입 검사한다. `pnpm typecheck`는 통과한다.
+
+**요리종류 표.** 반찬 `side-dish` 574, 국&찌개 `soup-stew` 103, 밥 `rice` 119, 일품 `one-dish` 181, 후식 `dessert` 142, 기타 `other` 37. 조리방법은 끓이기 326, 기타 310, 굽기 259, 볶기 108, 찌기 82, 튀기기 71이다.
+
+**건수 맞추기.** 개념 1,156 + 만들지 않은 행 0 = `total_count` 1,156. `RCP_NM`이 빈 행은 없었다. `RCP_PARTS_DTLS`와 `MANUAL*`이 모두 빈 행도 없었다. 재료가 빈 3행(691, 692, 831)과 만드는 법이 빈 1행(2980)은 다른 절이 있어서 개념으로 만들었다.
+
+**빈 값·중복·이상 글자.** 자세한 표는 `bundles/recipe_db/log.md`에 있다.
+
+- 빈 값: `INFO_WGT` 871, `HASH_TAG` 799, `RCP_NA_TIP` 54, `RCP_PARTS_DTLS` 3, `ATT_FILE_NO_MAIN` 2, `ATT_FILE_NO_MK` 1. `MANUAL07`~`20`은 모든 행에서 비었다(최대 6단계).
+- 중간 단계가 빈 행: 33(02·03·05), 36(03·04·05).
+- 지운 끝 글자: 6행에서 단계 17개(RCP_SEQ 18, 19, 28, 39, 85, 96). 모두 소문자였다.
+- 같은 메뉴명: 7묶음 14행(봄주먹밥, 깻잎장아찌롤, 양배추롤, 둥지튀김, 버섯 리조또, 가지볶음, 비타 오이 물김치). 재료와 단계가 모두 같은 행은 없다.
+- 이상 글자: HTML 태그가 28행에 있다(`<br>` 60곳, `<br />` 6곳, `<strong>` 1곳). 이스케이프해 글자 그대로 보이게 했다. `&#8226;`이 1행(761), 빈 줄이 재료 12행·팁 3행에 있다. 줄 끝 공백 46행은 정리했다. 분수 글자 69행과 전각 `－` 1행(3688)은 그대로 두었다. 영양성분은 1,126행이 소수, 30행이 정수다. `HASH_TAG`에 책자 이름이 쉼표로 이어진 행이 1건(3459) 있어 쉼표로 나눴다.
+- API 안내 페이지의 출력 미리보기에는 받은 원본에 없는 RCP_SEQ(9, 17, 34 등)가 있다. 미리보기와 받은 원본은 시점이 다르다.
+
+**이슈 규칙에서 정하거나 더한 것.**
+
+- 영양성분 빈 값은 표의 열을 뺐다(`-`로 채우지 않음). 표 아래에 "단위는 원본에 없다."를 적었다.
+- 이스케이프 목록에 `~`·`` ` ``·`|`·`\`와 엔티티처럼 보이는 `&…;`의 `&`를 더했다. `20~30분`이 GitHub에서 취소선으로 보이지 않게 하려는 것이다. 줄 앞의 `+`·`=`·`숫자)`도 이스케이프했다.
+- 각주는 절마다 마지막 블록에 하나씩 달았다.
+
+**영양성분 단위.** 근거를 찾지 못해 숫자만 두었다. 확인한 곳은 세 군데다. 응답에는 숫자 문자열만 있다. 식품안전나라 API 안내(`COOKRCP01`)의 출력 항목 표에는 이름만 있다. 공공데이터포털 15060073 페이지와 `/catalog/15060073/openapi.json` 메타데이터에도 단위가 없다.
+
+**검증과 테스트 결과.**
+
+- `pnpm validate bundles/recipe_db`: 문서 1166개, asset 2개, 오류 0개, 경고 0개, 정보 0개.
+- `pnpm okf:validate bundles/recipe_db`: `1166 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant.`
+- `pnpm recipe:build`를 다시 돌려도 번들 파일 1,168개의 SHA-1이 모두 같았다.
+- `pnpm test`: 383개 통과, 실패 0. `pnpm typecheck` 통과. `pnpm lint`(`lint:comments 통과`), 새 스크립트와 테스트에 주석은 없다.
+- 검증기 차이: `log.md` 초안에서 인라인 코드 안에 적은 링크 모양 글자(`[메뉴명](rcp-N.md)`)를 TS 검증기는 `broken-link` 경고로 냈고, 공식 검증기는 경고를 내지 않았다. 이번에는 `log.md` 문장을 바꿔 피했다. TS 검증기를 고칠지는 정하지 않았다.
+
+**웹 확인(검색은 하지 않음).** 헤드리스 Chrome, 캐시를 끄고 잰 값이다.
+
+- `pnpm build:web`: 메인 청크 `index-*.js`가 5,123.97 kB(gzip 1,127.56 kB)다. recipe_db를 빼고 빌드하면 2,776.40 kB(gzip 717.39 kB)다. `web/dist` 전체는 6,204 KB, 빼면 3,912 KB다. 원본 JSON 사본은 dist에 들어가지 않는다.
+- `vite preview`의 첫 화면(`/chat`, 기본 번들): 0.43~0.62초, JS 힙 36 MB. recipe_db를 뺀 빌드는 0.36~0.44초, 15 MB다.
+- 번들 목록: `/chat?bundle=recipe_db`에서 "식약처 조리식품의 레시피 DB"가 보인다(0.34초).
+- 그래프 `/graph?bundle=recipe_db`: 첫 그림까지 2.5초(스크립트 1.9초). 범례는 "개념 1156개 · 간선 0개(선 0개) · 개념 이외 참조 1156개"다(참조는 `sources`의 원본 JSON). 격자로 바꾸기 0.17초, 휠 확대 0.05초. 연결 구조 배치로 되돌리면 메인 스레드가 1.5초 멈춘다. hf_faq(개념 304개)는 첫 그림까지 0.76초다.
+- `pnpm dev`: 첫 화면 1.5~1.7초. 그래프 recipe_db 5.3초, 연결 구조 배치 3.3초, hf_faq 3.0초.
+- 고치지 않고 `.scratch/okf-web-ui/issues/01-graph-large-bundle-layout.md`(needs-triage)에 남겼다.
+
+**지킨 것.** 이 번들로 `pnpm retrieve`·`pnpm eval`·`pnpm compare`·웹 질문을 하지 않았다. 평가 질문을 쓰지 않았다. `BUNDLE_SETTINGS`·`BUNDLE_RETRIEVAL`, `verified`, `human:`, `stale_after`, 주제 허브, 다른 표현은 넣지 않았다. 커밋하지 않았다. 한국어 문서는 korean-humanizer 지침(`~/.agents/skill-update-backups/.../03-korean-humanizer/instruction.md`. 이 세션의 스킬 목록에는 없어 로컬 사본을 읽었다)으로 번역투를 점검해 한 곳을 고쳤다.
+
+**남은 일.** 이슈 03은 질문 초안 쓰기다. 사용자가 할 일 6·7(질문을 고쳐 `confirmed`로 바꾸기, 확인 번들 규칙 지키기)은 그대로 남아 있다.
+
+### 2026-11-27 후속 결정 (사용자)
+
+- **확인할 것 5 (메뉴명 목록):** A안(메뉴명 없이 먼저 쓰기)으로 정했다. 번들에 있는 요리를 묻는 질문이 몫(exact·paraphrase·multi)의 절반에 못 미치면 고정 시드로 뽑은 메뉴명 60개만 주는(본문 미제공) B안으로 2차 실행한다.
+- **원본 파일 중복 제거:** `source/recipe_db/`의 JSON 두 개(2.6MB)를 지우고 `README.md`만 남겼다. 원본 JSON 한 벌은 `bundles/recipe_db/references/`에만 두고, `scripts/fetch-recipe-db.ts`와 `scripts/build-recipe-bundle.ts` 모두 `bundles/recipe_db/references/`를 바라보게 바꿨다(`hf_faq`도 같은 방식으로 `source/hf_faq/hf-faq.csv` 중복을 지웠다).
+- **검증기 차이 수정:** `src/okf/concept.ts`의 `extractLinks`가 인라인 코드·펜스·들여쓰기 코드 블록을 건너뛰도록 고쳐 공식 검증기와 맞췄다.
