@@ -1,6 +1,6 @@
 # 01. 한국주택금융공사 FAQ 번들 만들기 (okf-generate 스킬)
 
-Status: ready-for-agent (아래 "확인할 것" 세 가지는 작업 시작 때 사용자에게 먼저 묻는다)
+Status: done (2026-11-27)
 
 새 세션에서 이 파일만 읽고 시작할 수 있게 적었다. 배경은 [0단계 명세](../spec.md)에 있다. 요약하면, sample_mart_faq 한 번들에 맞춘 검색 조정이 다른 번들에서도 통하는지 재려고 평가 번들을 늘린다. 이 번들은 **조정 번들, 메타 보강판**이다.
 
@@ -66,3 +66,30 @@ Status: ready-for-agent (아래 "확인할 것" 세 가지는 작업 시작 때 
 - 검색 설정 변경, 평가 실행
 - `verified`에 `human:` 기록
 - 확인 번들(최소 메타판) 만들기. 원본을 아직 고르지 않았다(명세 "원본 자료 후보", 추천은 근로기준법)
+
+## Comments
+
+### 2026-11-27 (antigravity/gemini-4-neon)
+
+- **사용자 확인 결과**: 세 가지 확인 사항 모두 추천안 채택(규칙 5: 주제 허브·관련 문서까지 보강, 규칙 7: 원문 모순은 통일하지 않고 `log.md`에 기록만, 카테고리 9개 폴더 그대로 유지). 작업 시작 전 기존 워킹 트리 변경 사항을 `651b09c`로 커밋함.
+- **만든 파일 수**: 총 319개 (문서 318개 + asset 1개)
+  - FAQ (`type: FAQ`): 280개 (`faqs/<카테고리>/faq-000.md` ~ `faq-279.md`, 9개 카테고리 폴더)
+  - 주제 허브 (`type: Topic`): 24개 (`topics/*.md`, 280개 FAQ가 정확히 1개 주제에 소속)
+  - 목차·이력: 14개 (루트 `index.md`, `log.md`, `references/index.md`, `faqs/index.md`, 카테고리별 `index.md` 9개, `topics/index.md`)
+  - 원본 사본: 1개 (`references/hf-faq.csv`, `source/hf_faq/hf-faq.csv`와 SHA-256 동일)
+- **주제 허브 목록 (24개)**:
+  - 보금자리론(6): `bogeumjari-overview`(15), `bogeumjari-eligibility`(13), `bogeumjari-income-limit`(17), `bogeumjari-rates-benefits`(17), `bogeumjari-apply-refinance`(16), `bogeumjari-repayment-changes`(15)
+  - 전세사기 피해 지원(1, 3개 카테고리 횡단): `jeonse-fraud-support`(13)
+  - 주택연금·신탁방식(6, 2개 카테고리 횡단): `pension-overview`(14), `pension-loan-repayment`(10), `pension-payment-costs`(12), `pension-apply-changes`(12), `pension-death-inheritance`(4), `pension-trust`(7)
+  - 개인보증(4): `guarantee-products`(11), `guarantee-eligibility`(14), `guarantee-limit-fee`(12), `guarantee-process-changes`(10)
+  - 전세지킴보증(3): `jeonse-guard-eligibility`(8), `jeonse-guard-maintenance`(7), `jeonse-guard-claim`(7)
+  - 신용회복·보증거절(3, 3개 카테고리 횡단): `credit-recovery-debt`(12), `refusal-credit-debt`(7), `refusal-system-input`(17)
+  - 홈페이지(1): `homepage-certificates`(10)
+- **발견한 원문 모순·시점 차이 (통일하지 않고 `bundles/hf_faq/log.md`에 기록)**:
+  - 보금자리론 중도상환수수료율: `faq-240`(수정 2024-02-08)은 `0.7%` 단일 안내, `faq-248`(수정 2025-10-02)은 대출 실행 시점별 1.2% / 0.9% / 면제 / 0.7% / `2025.4.1. 이후 0.5%` 안내.
+  - 주택연금 등록면허세 감면: `faq-015`(수정 2023-09-11)에 2025년 일몰 기준 과거 시점 서술 잔존.
+  - 유사·중복 질문 공존: `faq-023`/`faq-079`, `faq-107`/`faq-132`, `faq-114`/`faq-189`, `faq-002`/`faq-266` 등(같은 주제 허브 안에서 형제 문서로 연결).
+- **검증 결과**:
+  - `pnpm validate bundles/hf_faq`: 문서 318개, asset 1개, 오류 0개, 경고 0개, 정보 0개.
+  - `pnpm okf:validate bundles/hf_faq`: `318 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant.`
+  - `AGENTS.md` 디렉터리 구조 갱신, `BUNDLE_SETTINGS`·`BUNDLE_RETRIEVAL`은 미수정.
