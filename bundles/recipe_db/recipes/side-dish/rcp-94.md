@@ -1,18 +1,18 @@
 ---
 type: Recipe
 title: "브로콜리 컬리플라워 샐러드와 두유 요거트 소스"
-description: "요리종류 반찬, 조리방법 기타인 브로콜리 컬리플라워 샐러드와 두유 요거트 소스 레시피."
-tags: ["반찬", "기타"]
+description: "요리종류 반찬, 조리방법 기타인 브로콜리 컬리플라워 샐러드와 두유 요거트 소스 레시피. 주재료: 브로콜리, 브로컬리, 두유, 요거트, 요구르트, 강낭콩, 콩, 양파, 레몬, 호두."
+tags: ["반찬", "기타", "브로콜리", "브로컬리", "두유", "요거트", "요구르트", "강낭콩", "콩", "양파", "레몬", "호두"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
     title: 식약처 조리식품의 레시피 DB 원본 JSON
 ---
 
-요리종류 반찬, 조리방법 기타인 브로콜리 컬리플라워 샐러드와 두유 요거트 소스 레시피.[^recipe-db]
+요리종류 반찬, 조리방법 기타인 브로콜리 컬리플라워 샐러드와 두유 요거트 소스 레시피. 주재료: 브로콜리, 브로컬리, 두유, 요거트, 요구르트, 강낭콩, 콩, 양파, 레몬, 호두.[^recipe-db]
 
 [대표 이미지](http://www.foodsafetykorea.go.kr/uploadimg/cook/10_00094_2.png)[^recipe-db]
 

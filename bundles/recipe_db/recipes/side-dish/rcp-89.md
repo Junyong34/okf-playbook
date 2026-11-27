@@ -1,18 +1,18 @@
 ---
 type: Recipe
 title: "시금치 우유 소스와 그린매쉬드포테이토"
-description: "요리종류 반찬, 조리방법 찌기인 시금치 우유 소스와 그린매쉬드포테이토 레시피."
-tags: ["반찬", "찌기"]
+description: "요리종류 반찬, 조리방법 찌기인 시금치 우유 소스와 그린매쉬드포테이토 레시피. 주재료: 시금치, 우유, 감자, 치커리, 아몬드."
+tags: ["반찬", "찌기", "시금치", "우유", "감자", "치커리", "아몬드"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
     title: 식약처 조리식품의 레시피 DB 원본 JSON
 ---
 
-요리종류 반찬, 조리방법 찌기인 시금치 우유 소스와 그린매쉬드포테이토 레시피.[^recipe-db]
+요리종류 반찬, 조리방법 찌기인 시금치 우유 소스와 그린매쉬드포테이토 레시피. 주재료: 시금치, 우유, 감자, 치커리, 아몬드.[^recipe-db]
 
 [대표 이미지](http://www.foodsafetykorea.go.kr/uploadimg/cook/10_00089_2.png)[^recipe-db]
 

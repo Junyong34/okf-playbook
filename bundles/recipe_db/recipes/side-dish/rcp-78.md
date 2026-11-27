@@ -1,18 +1,18 @@
 ---
 type: Recipe
 title: "깻잎향을 입힌 관자 샐러드"
-description: "요리종류 반찬, 조리방법 굽기인 깻잎향을 입힌 관자 샐러드 레시피."
-tags: ["반찬", "굽기", "석류원액"]
+description: "요리종류 반찬, 조리방법 굽기인 깻잎향을 입힌 관자 샐러드 레시피. 주재료: 깻잎, 관자."
+tags: ["반찬", "굽기", "석류원액", "깻잎", "관자"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
     title: 식약처 조리식품의 레시피 DB 원본 JSON
 ---
 
-요리종류 반찬, 조리방법 굽기인 깻잎향을 입힌 관자 샐러드 레시피.[^recipe-db]
+요리종류 반찬, 조리방법 굽기인 깻잎향을 입힌 관자 샐러드 레시피. 주재료: 깻잎, 관자.[^recipe-db]
 
 [대표 이미지](http://www.foodsafetykorea.go.kr/uploadimg/cook/10_00078_1.png)[^recipe-db]
 

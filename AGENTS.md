@@ -43,6 +43,7 @@ okf-playbook/
 │   ├── lint-comments.ts       # 주석 금지 lint (pnpm lint:comments [--list 파일 · --strip 파일 · --update])
 │   ├── comment-baseline.json  # 파일별 허용 주석 수. 줄이기만 한다 (래칫)
 │   ├── fetch-recipe-db.ts     # 식품안전나라 COOKRCP01 원본을 받은 바이트 그대로 bundles/recipe_db/references/에 저장 (pnpm recipe:fetch, 키는 .env의 FOODSAFETY_API_KEY. 이미 받았으면 받지 않음)
+│   ├── recipe-ingredients.ts  # 레시피 주재료 추출·동의어·카테고리 태그 정규화 규칙
 │   └── build-recipe-bundle.ts # bundles/recipe_db/references/ 원본 JSON → bundles/recipe_db/ 변환 (pnpm recipe:build, 원본 JSON과 log.md는 건드리지 않음. 다시 돌려도 같은 파일)
 ├── .scratch/                  # 로컬 Markdown 이슈·스펙 (필요할 때 생성)
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
@@ -73,7 +74,7 @@ okf-playbook/
 │   │   ├── faqs/              # 카테고리 9개별 목차와 FAQ 280개 (type: FAQ)
 │   │   ├── topics/            # 카테고리를 가로지르는 주제 허브 24개 (type: Topic, FAQ마다 하나에 속함)
 │   │   └── references/        # 원본 CSV 사본(CP949)과 출처·이용 조건 목차
-│   └── recipe_db/             # 식약처 조리식품 레시피 DB의 OKF v0.3 번들 (확인 번들, 최소 메타판. pnpm recipe:build가 만든다. 결정을 마치기 전에는 이 번들로 검색하지 않는다)
+│   └── recipe_db/             # 식약처 조리식품 레시피 DB의 OKF v0.3 번들 (주재료·동의어 태그 보강판. pnpm recipe:build가 만든다)
 │       ├── index.md · log.md  # 번들 목차(스크립트)와 변경 기록(사람이 씀: 변환 규칙·건수·빈 값·중복·이상 글자)
 │       ├── recipes/           # 요리종류 6개 폴더별 목차와 레시피 1,156개 (type: Recipe, rcp-<RCP_SEQ>.md)
 │       └── references/        # 원본 JSON 사본 2개와 출처·이용 조건·SHA-256 목차

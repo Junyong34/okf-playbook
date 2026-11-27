@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { categoryTagsFor, extractIngredients } from './recipe-ingredients.ts';
 
 export const BUNDLE_DIR = 'bundles/recipe_db';
 export const SOURCE_DIR = 'bundles/recipe_db/references';
 export const SOURCE_FILES = ['cookrcp01-0001-1000.json', 'cookrcp01-1001-1156.json'];
-export const GENERATED_BY = 'claude-code/claude-opus-5-5';
-export const GENERATED_AT = '2026-11-27T02:40:00Z';
+export const GENERATED_BY = 'antigravity/gemini-4-neon';
+export const GENERATED_AT = '2026-11-27T06:15:00Z';
 export const RECEIVED_AT = '2026-11-27 11:32:38 KST';
 export const SOURCE_ID = 'recipe-db';
 export const SOURCE_TITLE = '식약처 조리식품의 레시피 DB 원본 JSON';
@@ -85,13 +86,23 @@ export function slugFor(category: string): string {
   return slug;
 }
 
+export function ingredientsFor(row: RecipeRow): string[] {
+  return extractIngredients(field(row, 'RCP_NM'), field(row, 'RCP_PARTS_DTLS'), field(row, 'HASH_TAG'));
+}
+
 export function describe(row: RecipeRow): string {
-  return `요리종류 ${field(row, 'RCP_PAT2').trim()}, 조리방법 ${field(row, 'RCP_WAY2').trim()}인 ${field(row, 'RCP_NM').trim()} 레시피.`;
+  const base = `요리종류 ${field(row, 'RCP_PAT2').trim()}, 조리방법 ${field(row, 'RCP_WAY2').trim()}인 ${field(row, 'RCP_NM').trim()} 레시피.`;
+  const ingredients = ingredientsFor(row);
+  if (ingredients.length === 0) return base;
+  return `${base} 주재료: ${ingredients.slice(0, 12).join(', ')}.`;
 }
 
 export function tagsFor(row: RecipeRow): string[] {
   const hashTags = field(row, 'HASH_TAG').split(',').map((tag) => tag.trim()).filter(Boolean);
-  return [...new Set([field(row, 'RCP_PAT2').trim(), field(row, 'RCP_WAY2').trim(), ...hashTags])];
+  const category = categoryTagsFor(field(row, 'RCP_PAT2'));
+  const method = field(row, 'RCP_WAY2').trim();
+  const ingredients = ingredientsFor(row);
+  return [...new Set([...category, ...(method ? [method] : []), ...hashTags, ...ingredients])];
 }
 
 export function skipReason(row: RecipeRow): string | null {

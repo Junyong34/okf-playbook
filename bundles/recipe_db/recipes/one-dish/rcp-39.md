@@ -1,18 +1,18 @@
 ---
 type: Recipe
 title: "청국장 두부 검은깨 냉스프"
-description: "요리종류 일품, 조리방법 끓이기인 청국장 두부 검은깨 냉스프 레시피."
-tags: ["일품", "끓이기"]
+description: "요리종류 일품, 조리방법 끓이기인 청국장 두부 검은깨 냉스프 레시피. 주재료: 두부, 요거트, 요구르트."
+tags: ["일품", "끓이기", "두부", "요거트", "요구르트"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
     title: 식약처 조리식품의 레시피 DB 원본 JSON
 ---
 
-요리종류 일품, 조리방법 끓이기인 청국장 두부 검은깨 냉스프 레시피.[^recipe-db]
+요리종류 일품, 조리방법 끓이기인 청국장 두부 검은깨 냉스프 레시피. 주재료: 두부, 요거트, 요구르트.[^recipe-db]
 
 [대표 이미지](http://www.foodsafetykorea.go.kr/uploadimg/cook/10_00039_2.png)[^recipe-db]
 

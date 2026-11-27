@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildBundle, escapeLine, GENERATED_PATHS, recipeDocument, SOURCE_DIR as BUILD_SOURCE_DIR, tagsFor,
+  buildBundle, escapeLine, GENERATED_PATHS, ingredientsFor, recipeDocument, SOURCE_DIR as BUILD_SOURCE_DIR, tagsFor,
   type RecipeRow, type SourceFile,
 } from '../scripts/build-recipe-bundle.ts';
 import {
   checkPages, maskKey, pageFileName, pageRanges, requestUrl, SOURCE_DIR as FETCH_SOURCE_DIR, type Page,
 } from '../scripts/fetch-recipe-db.ts';
+import { categoryTagsFor, extractIngredients } from '../scripts/recipe-ingredients.ts';
 import { validateBundle } from '../src/okf/validate.ts';
 
 const encoder = new TextEncoder();
@@ -97,16 +98,38 @@ test('레시피 행 하나가 요리종류 폴더의 rcp-<RCP_SEQ>.md 개념 하
   ]);
 });
 
-test('frontmatter는 원문 필드로만 만든 최소 메타다', () => {
+test('frontmatter에 원문 필드와 추출한 주재료·동의어 태그가 함께 들어간다', () => {
   const text = recipeDocument('cookrcp01-0001-1000.json', shrimp).text;
-  assert.match(text, /^---\ntype: Recipe\ntitle: "새우 두부 계란찜"\ndescription: "요리종류 반찬, 조리방법 찌기인 새우 두부 계란찜 레시피."\ntags: \["반찬", "찌기", "연두부"\]\n/);
+  assert.match(text, /^---\ntype: Recipe\ntitle: "새우 두부 계란찜"\n/);
+  assert.match(text, /description: "요리종류 반찬, 조리방법 찌기인 새우 두부 계란찜 레시피\. 주재료: /);
+  assert.match(text, /tags: \["반찬", "찌기", "연두부", "달걀", "계란", "두부", "새우"\]\n/);
   assert.match(text, /resource: \/references\/cookrcp01-0001-1000\.json/);
   assert.doesNotMatch(text, /verified|stale_after|관련 문서/);
 });
 
-test('빈 해시태그는 tags에 넣지 않고 쉼표로 이은 해시태그는 나눈다', () => {
-  assert.deepEqual(tagsFor(soup), ['국&찌개', '끓이기']);
-  assert.deepEqual(tagsFor(row({ RCP_PAT2: '일품', RCP_WAY2: '기타', HASH_TAG: '삼삼한 밥상, 마이나슈' })), ['일품', '기타', '삼삼한 밥상', '마이나슈']);
+test('빈 해시태그는 tags에 넣지 않고 쉼표 해시태그와 요리종류·주재료 동의어를 함께 넣는다', () => {
+  assert.deepEqual(tagsFor(soup), ['국&찌개', '국', '찌개', '끓이기', '북어', '명태', '새우', '사과']);
+  assert.deepEqual(
+    tagsFor(row({ RCP_PAT2: '일품', RCP_WAY2: '기타', HASH_TAG: '삼삼한 밥상, 마이나슈' })),
+    ['일품', '기타', '삼삼한 밥상', '마이나슈'],
+  );
+  assert.deepEqual(categoryTagsFor('국&찌개'), ['국&찌개', '국', '찌개']);
+});
+
+test('동의어와 하위 식재료를 정규화하되 1글자·복합어 오탐은 막는다', () => {
+  const avocadoEgg = extractIngredients('아보카도 달걀 샌드위치', '아보카도 50g, 달걀 1개, 식빵 2장');
+  assert.ok(avocadoEgg.includes('아보카도') && avocadoEgg.includes('달걀') && avocadoEgg.includes('계란'));
+  const beef = extractIngredients('한우 불고기', '대파 10g, 표고버섯 20g, 방울토마토 3개');
+  assert.ok(beef.includes('소고기') && beef.includes('쇠고기') && beef.includes('파') && beef.includes('버섯') && beef.includes('토마토'));
+  const guarded = extractIngredients('양배추 샐러드', '무염버터 5g, 양파 20g, 파프리카 30g, 김치 10g, 새우젓 5g, 고춧가루 3g');
+  assert.ok(!guarded.includes('무'));
+  assert.ok(!guarded.includes('파'));
+  assert.ok(!guarded.includes('김'));
+  assert.ok(!guarded.includes('배추'));
+  assert.ok(!guarded.includes('새우'));
+  assert.ok(!guarded.includes('고추'));
+  assert.ok(guarded.includes('양배추') && guarded.includes('양파') && guarded.includes('파프리카') && guarded.includes('김치'));
+  assert.ok(ingredientsFor(shrimp).includes('달걀') && ingredientsFor(shrimp).includes('계란'));
 });
 
 test('만드는 법은 빈 단계를 건너뛰고 원문 번호를 이스케이프해 그대로 보인다', () => {
@@ -155,7 +178,7 @@ test('목차는 요리종류별로 RCP_SEQ 오름차순이고 원본 사본은 �
   const { files } = buildBundle(sources);
   assert.equal(
     files.get('recipes/soup-stew/index.md'),
-    '# 국&찌개\n\n* [사과 새우 북엇국](rcp-33.md) - 요리종류 국&찌개, 조리방법 끓이기인 사과 새우 북엇국 레시피.\n* [사과 새우 북엇국](rcp-1001.md) - 요리종류 국&찌개, 조리방법 끓이기인 사과 새우 북엇국 레시피.\n',
+    '# 국&찌개\n\n* [사과 새우 북엇국](rcp-33.md) - 요리종류 국&찌개, 조리방법 끓이기인 사과 새우 북엇국 레시피. 주재료: 북어, 명태, 새우, 사과.\n* [사과 새우 북엇국](rcp-1001.md) - 요리종류 국&찌개, 조리방법 끓이기인 사과 새우 북엇국 레시피. 주재료: 북어, 명태, 새우, 사과.\n',
   );
   assert.deepEqual(files.get('references/cookrcp01-0001-1000.json'), sources[0]!.bytes);
   assert.match(String(files.get('references/index.md')), /<KEY>/);

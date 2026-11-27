@@ -1,18 +1,18 @@
 ---
 type: Recipe
 title: "호박 고구마 스프"
-description: "요리종류 일품, 조리방법 끓이기인 호박 고구마 스프 레시피."
-tags: ["일품", "끓이기", "단호박"]
+description: "요리종류 일품, 조리방법 끓이기인 호박 고구마 스프 레시피. 주재료: 고구마, 호박, 단호박, 우유."
+tags: ["일품", "끓이기", "단호박", "고구마", "호박", "우유"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
     title: 식약처 조리식품의 레시피 DB 원본 JSON
 ---
 
-요리종류 일품, 조리방법 끓이기인 호박 고구마 스프 레시피.[^recipe-db]
+요리종류 일품, 조리방법 끓이기인 호박 고구마 스프 레시피. 주재료: 고구마, 호박, 단호박, 우유.[^recipe-db]
 
 [대표 이미지](http://www.foodsafetykorea.go.kr/uploadimg/cook/10_00040_2.png)[^recipe-db]
 

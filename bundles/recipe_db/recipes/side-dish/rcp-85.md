@@ -4,8 +4,8 @@ title: "케일 오미자 샐러드"
 description: "요리종류 반찬, 조리방법 기타인 케일 오미자 샐러드 레시피."
 tags: ["반찬", "기타"]
 generated:
-  by: "claude-code/claude-opus-5-5"
-  at: "2026-11-27T02:40:00Z"
+  by: "antigravity/gemini-4-neon"
+  at: "2026-11-27T06:15:00Z"
 sources:
   - id: recipe-db
     resource: /references/cookrcp01-0001-1000.json
