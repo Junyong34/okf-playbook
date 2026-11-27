@@ -1,0 +1,410 @@
+format: okf-eval-suite/1
+bundle: bundles/recipe_db
+description: >-
+  2026-11-27에 codex/gpt-6.2-sol (medium)로 작성한 초안이다.
+  A안은 번들 소개와 요리종류·조리방법·수록 필드만 보고 45문항을 썼다.
+  원본 확인에서 답 있는 문항 11개와 답 없음 6개를 채택하고 28개를 제외했다.
+  답 있는 문항이 목표 30~34개의 절반에 못 미쳐 B안을 진행했다.
+  B안은 원본 파일명순으로 읽은 RCP_NM을 첫 등장 순서로 중복 제거한 뒤
+  Python random.Random(42).sample로 뽑은 메뉴명 60개만 보고 30문항을 썼고, 23개를 채택했다.
+  근거와 경로는 검색기 없이 원본 JSON 필드와 레시피 Markdown의 rg 검색으로 확인했다.
+  총 40문항이며 tune 28개, holdout 12개다.
+questions:
+  - id: tofu-steak-protein
+    text: "두부스테이크의 단백질 수치는 얼마인가요?"
+    types: [exact]
+    group: steak-protein
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=두부스테이크, INFO_PRO."
+    claims:
+      - claim: "두부스테이크의 단백질는 19이다."
+        paths: [recipes/one-dish/rcp-652.md]
+
+  - id: cabbage-roll-sodium
+    text: "양배추롤 레시피의 나트륨 수치는 얼마인가요?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=양배추롤, INFO_NA. 동명 2건."
+    claims:
+      - claim: "양배추롤의 나트륨 수치는 현미·쇠고기 레시피에서 127.6, 닭고기 레시피에서 111.5이다."
+        paths: [recipes/side-dish/rcp-298.md, recipes/side-dish/rcp-536.md]
+
+  - id: broccoli-soup-steps
+    text: "브로컬리 수프를 만드는 순서를 알려 주세요."
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=브로콜리스프(브로컬리 수프), MANUAL01~06."
+    claims:
+      - claim: "닭육수에 브로콜리와 양송이를 끓이고 생크림을 넣어 갈아 함초소금으로 간한다. 다진 청양고추로 버터를 만들고, 갈아 놓은 토마토와 설탕으로 시럽을 만든다. 바게트에 시럽과 버터를 발라 140도 오븐에서 2분간 구운 뒤 수프에 곁들인다."
+        paths: [recipes/one-dish/rcp-347.md]
+
+  - id: squash-porridge-category
+    text: "단호박을 넣고 끓인 호박죽은 어떤 요리종류인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=호박죽, RCP_PARTS_DTLS에 단호박, RCP_PAT2."
+    claims:
+      - claim: "호박죽의 요리종류는 일품이다."
+        paths: [recipes/one-dish/rcp-397.md]
+
+  - id: chicken-steak-protein
+    text: "닭 가슴살 스테이크의 단백질 수치는 얼마인가요?"
+    types: [exact]
+    group: steak-protein
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=닭가슴살 스테이크(공백 무시), INFO_PRO."
+    claims:
+      - claim: "닭가슴살 스테이크의 단백질는 22이다."
+        paths: [recipes/one-dish/rcp-618.md]
+
+  - id: sweet-potato-cake-carbs
+    text: "고구마로 만든 케이크의 탄수화물 수치는 얼마인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 고구마와 케이크·케익, INFO_CAR."
+    claims:
+      - claim: "수(Sugaer)다(Down) 고구마 케이크의 탄수화물는 44.2이다."
+        paths: [recipes/dessert/rcp-1107.md]
+
+  - id: japchae-less-salty
+    text: "잡채를 싱겁게 만들려면 어떻게 해요?"
+    types: [ending-trap]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=잡채, RCP_NA_TIP."
+    claims:
+      - claim: "당면, 고기, 채소를 간 없이 볶고, 먹기 직전에 저나트륨 간장소스로 무친다."
+        paths: [recipes/side-dish/rcp-825.md]
+
+  - id: shrimp-pineapple-rice
+    text: "밥으로 분류되고 볶는 레시피 중 새우와 파인애플이 모두 들어가는 것은 무엇인가요?"
+    types: [multi]
+    split: tune
+    review: draft
+    note: "JSON RCP_PAT2=밥, RCP_WAY2=볶기, RCP_PARTS_DTLS에 새우와 파인애플 모두 포함(2건)."
+    claims:
+      - claim: "밥·볶기로 분류되며 새우와 파인애플을 모두 쓰는 레시피는 파인애플볶음밥과 깐풍주먹밥이다."
+        paths: [recipes/rice/rcp-418.md, recipes/rice/rcp-222.md]
+
+  - id: tofu-perilla-soup-options
+    text: "국&찌개로 분류되고 끓이는 레시피 중 두부와 들깨가루가 모두 들어가는 것은 무엇인가요?"
+    types: [multi]
+    split: holdout
+    review: draft
+    note: "JSON RCP_PAT2=국&찌개, RCP_WAY2=끓이기, RCP_PARTS_DTLS에 두부와 들깨가루 모두 포함(1건)."
+    claims:
+      - claim: "국&찌개·끓이기로 분류되고 두부와 들깨가루를 함께 쓰는 레시피는 황태미역 곤약스프다."
+        paths: [recipes/soup-stew/rcp-640.md]
+
+  - id: sweet-potato-cheese-fried-options
+    text: "일품으로 분류되고 튀기는 레시피 중 고구마와 치즈가 모두 들어가는 것은 무엇인가요?"
+    types: [multi]
+    split: tune
+    review: draft
+    note: "JSON RCP_PAT2=일품, RCP_WAY2=튀기기, RCP_PARTS_DTLS에 고구마와 치즈 모두 포함(1건)."
+    claims:
+      - claim: "일품·튀기기로 분류되고 고구마와 치즈를 함께 쓰는 레시피는 치즈 두부 튀김이다."
+        paths: [recipes/one-dish/rcp-3214.md]
+
+  - id: tofu-vs-chicken-steak-protein
+    text: "두부스테이크와 닭가슴살 스테이크의 단백질 수치를 각각 알려 주세요."
+    types: [multi]
+    group: steak-protein
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=두부스테이크, 닭가슴살 스테이크(공백 무시), 각각 INFO_PRO."
+    claims:
+      - claim: "두부스테이크의 단백질는 19이다."
+        paths: [recipes/one-dish/rcp-652.md]
+      - claim: "닭가슴살 스테이크의 단백질는 22이다."
+        paths: [recipes/one-dish/rcp-618.md]
+
+  - id: yogurt-chain-chocolate-shell
+    text: "요아정 초코쉘 그릭요거트 레시피에 어떤 재료가 들어가나요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "레시피 본문 rg -il로 요아정|초코쉘 검색, 0건."
+    claims: []
+
+  - id: dubai-chocolate-ingredients
+    text: "두바이 초콜릿을 만들려면 어떤 재료를 준비해야 하나요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "레시피 본문 rg -il로 두바이.{0,3}초콜[릿렛] 검색, 0건."
+    claims: []
+
+  - id: mala-tanghulu-sodium
+    text: "마라탕후루의 나트륨 수치는 얼마인가요?"
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: "레시피 본문 rg -il로 마라.{0,3}탕후루 검색, 0건."
+    claims: []
+
+  - id: squash-porridge-storage
+    text: "단호박죽을 냉장고에 넣으면 며칠까지 보관할 수 있나요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "호박죽 rcp-397.md 본문에서 냉장|보관|유통기한|[0-9]+일 검색, 0건."
+    claims: []
+
+  - id: potato-soup-cost
+    text: "감자수프 한 그릇을 만드는 데 재료비가 몇 원 드나요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "레시피 본문에서 재료비|원어치 검색, 0건. 감자 재료가 있는 수프·스프의 재료와 조리 절에서 가격 확인."
+    claims: []
+
+  - id: tofu-steak-store
+    text: "두부스테이크에 들어가는 두부는 어느 매장에서 살 수 있나요?"
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: "두부스테이크 rcp-652.md 본문에서 구매|판매|마켓|마트|매장|판매처 검색, 0건."
+    claims: []
+
+  - id: octopus-barley-porridge-energy
+    text: "주꾸미보리죽의 열량 수치는 얼마인가요?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=주꾸미보리죽, INFO_ENG."
+    claims:
+      - claim: "주꾸미보리죽의 열량는 327.4이다."
+        paths: [recipes/rice/rcp-474.md]
+
+  - id: glasswort-milk-porridge-first-step
+    text: "함초타락죽을 만들 때 첫 단계는 무엇인가요?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=함초타락죽, MANUAL01."
+    claims:
+      - claim: "함초를 씻은 뒤 물이 나오지 않도록 송송 썬다."
+        paths: [recipes/rice/rcp-355.md]
+
+  - id: mackerel-doenjang-category
+    text: "고등어된장구이는 어떤 요리종류로 분류되나요?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=고등어된장구이, RCP_PAT2."
+    claims:
+      - claim: "고등어된장구이의 요리종류는 반찬이다."
+        paths: [recipes/side-dish/rcp-713.md]
+
+  - id: cold-carrot-soup-sodium
+    text: "차가운 당근 수프의 나트륨 수치는 얼마인가요?"
+    types: [exact]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=차가운 당근 수프, INFO_NA."
+    claims:
+      - claim: "차가운 당근 수프의 나트륨는 57이다."
+        paths: [recipes/one-dish/rcp-1045.md]
+
+  - id: perilla-pickle-roll-ingredients
+    text: "깻잎장아찌롤에 들어가는 재료는 무엇인가요?"
+    types: [exact]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=깻잎장아찌롤, RCP_PARTS_DTLS. 동명 2건."
+    claims:
+      - claim: "깻잎장아찌롤에는 쌀, 깻잎장아찌, 김, 새싹이 들어간다. 밑간에 참기름과 참깨를 쓰고, 드레싱에는 양파, 피클, 삶은 달걀, 마요네즈, 머스터드소스에는 설탕, 물, 머스터드 재료를 쓴다."
+        paths: [recipes/rice/rcp-225.md, recipes/rice/rcp-776.md]
+
+  - id: lemon-salmon-papillote-method
+    text: "레몬연어 파피요트는 어떤 조리방법으로 분류되나요?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=레몬연어 파피요트, RCP_WAY2."
+    claims:
+      - claim: "레몬연어 파피요트의 조리방법는 찌기이다."
+        paths: [recipes/one-dish/rcp-3272.md]
+
+  - id: fruit-pickle-jelly-carbs
+    text: "과일 피클 젤리의 탄수화물 수치는 얼마인가요?"
+    types: [exact]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=과일 피클 젤리, INFO_CAR."
+    claims:
+      - claim: "과일 피클 젤리의 탄수화물는 14.5이다."
+        paths: [recipes/dessert/rcp-3231.md]
+
+  - id: octopus-barley-porridge-category
+    text: "쭈꾸미하고 보리를 넣은 죽은 어떤 요리종류인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 주꾸미·쭈꾸미, 보리, 죽, RCP_PAT2."
+    claims:
+      - claim: "주꾸미보리죽의 요리종류는 밥이다."
+        paths: [recipes/rice/rcp-474.md]
+
+  - id: taro-soft-tofu-soup-sodium
+    text: "토란을 넣은 순두부국의 나트륨 수치는 얼마인가요?"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM에서 토란과 순두부, INFO_NA."
+    claims:
+      - claim: "토란순두부찌개의 나트륨는 409.2이다."
+        paths: [recipes/soup-stew/rcp-283.md]
+
+  - id: clam-cream-pasta-ingredients
+    text: "조개를 넣은 크림 파스타에는 어떤 재료가 들어가나요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=조개크림파스타(공백 무시), RCP_PARTS_DTLS."
+    claims:
+      - claim: "조개크림파스타에는 스파게티, 올리브오일, 소금, 양송이, 새우, 파슬리가루, 버터, 양파, 마늘, 밀가루, 우유, 생크림이 들어가고, 육수에 조개와 물을 쓴다."
+        paths: [recipes/one-dish/rcp-450.md]
+
+  - id: watermelon-rind-prep
+    text: "수박 껍데기와 풋고추를 볶는 요리에서는 수박을 어떻게 손질하나요?"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM에서 수박껍질과 풋고추, MANUAL01~02."
+    claims:
+      - claim: "수박 껍질의 녹색 부분을 제거하고 얇게 채 썬 뒤 소금을 뿌려 살짝 절이고 물기를 짠다."
+        paths: [recipes/side-dish/rcp-685.md]
+
+  - id: tofu-veggie-salad-category
+    text: "두부 야채 샐러드는 어떤 요리종류인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 두부와 채소·야채, 샐러드, RCP_PAT2."
+    claims:
+      - claim: "두부채소샐러드의 요리종류는 반찬이다."
+        paths: [recipes/side-dish/rcp-412.md]
+
+  - id: walnut-rice-cakes-sodium
+    text: "호두를 넣은 떡볶이의 나트륨 수치는 얼마인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 호두와 떡볶이, INFO_NA."
+    claims:
+      - claim: "호두떡볶이의 나트륨는 219.7이다."
+        paths: [recipes/side-dish/rcp-759.md]
+
+  - id: mustard-cucumber-pepper-kimchi-method
+    text: "겨자를 넣은 오이고추 김치는 어떤 조리방법으로 분류되나요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 겨자와 오이고추, RCP_WAY2."
+    claims:
+      - claim: "겨자 오이고추소박이의 조리방법는 기타이다."
+        paths: [recipes/side-dish/rcp-144.md]
+
+  - id: green-pea-soup-stock-tip
+    text: "완두콩 수프의 나트륨 저감 팁은 무엇인가요?"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=완두콩 스프(수프의 원문 표기), RCP_NA_TIP."
+    claims:
+      - claim: "완두콩 스프의 저감 조리법 팁에는 닭뼈와 여러 채소를 함께 끓인 닭육수를 쓴다고 적혀 있다."
+        paths: [recipes/one-dish/rcp-927.md]
+
+  - id: kohlrabi-omija-water-kimchi-sodium
+    text: "콜라비와 오미자를 넣은 물김치의 나트륨 수치는 얼마인가요?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 콜라비와 오미자, 물김치, INFO_NA."
+    claims:
+      - claim: "콜라비오미자 물김치의 나트륨는 151.4이다."
+        paths: [recipes/side-dish/rcp-669.md]
+
+  - id: potato-oyster-mushroom-soup-energy
+    text: "감자와 느타리버섯을 넣고 끓인 국의 열량 수치는 얼마인가요?"
+    types: [paraphrase]
+    group: mushroom-soup-energy
+    split: tune
+    review: draft
+    note: "JSON RCP_NM에서 감자와 느타리버섯, RCP_WAY2=끓이기, INFO_ENG."
+    claims:
+      - claim: "감자느타리버섯국의 열량는 53.3이다."
+        paths: [recipes/soup-stew/rcp-674.md]
+
+  - id: black-bean-fishball-category
+    text: "검정콩이 들어간 생선 완자 조림은 어떤 요리종류인가요?"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM에서 검은콩·검정콩과 피시볼·생선완자, 조림, RCP_PAT2."
+    claims:
+      - claim: "검은콩피시볼조림의 요리종류는 반찬이다."
+        paths: [recipes/side-dish/rcp-255.md]
+
+  - id: meatball-doenjang-soup-steps
+    text: "완자된장국을 만들려면 어떻게 해요?"
+    types: [ending-trap]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=완자된장국, MANUAL01~06."
+    claims:
+      - claim: "감자, 애호박, 표고버섯과 향채를 손질하고 두부는 으깨 물기를 뺀다. 당면과 숙주는 데쳐 다지고 브로콜리는 따로 데친다. 돼지고기에 마늘, 쪽파, 양파, 부추, 숙주, 당면, 두부와 녹말가루를 섞어 완자를 빚어 굽는다. 된장을 푼 물에 애호박, 감자, 표고를 끓이고 날콩가루, 청양고추와 완자를 넣어 더 끓인다. 브로콜리를 담은 그릇에 국물을 붓고 대파와 고추를 얹는다."
+        paths: [recipes/soup-stew/rcp-291.md]
+
+  - id: eggplant-tangsuyuk-steps
+    text: "가지 탕수육을 만들려면 어떻게 해요?"
+    types: [ending-trap]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=가지 탕수육, MANUAL01~06."
+    claims:
+      - claim: "가지를 어슷하게 4등분해 칼집을 내고, 밑간한 돼지고기에 다진 두부와 아삭이고추를 섞어 칼집에 채운다. 튀김가루를 묻혀 180℃ 기름에서 7~8분간 두 번 튀긴다. 가지소스 재료를 물과 함께 4분간 끓여 튀긴 가지에 뿌린다."
+        paths: [recipes/one-dish/rcp-3246.md]
+
+  - id: tofu-seafood-skewers-steps
+    text: "두부 해산물 꼬치구이는 어떻게 만들 수 있나요?"
+    types: [ending-trap]
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=두부 해산물 꼬치구이, MANUAL01~06."
+    claims:
+      - claim: "두부를 잘라 소금으로 물기를 빼고 소라살과 패주를 손질한다. 다진 마늘에 소금, 올리브유, 다진 바질을 섞어 소스를 만든다. 두부와 해산물을 번갈아 꼬치에 끼우고 소스를 발라 250℃ 오븐이나 그릴에서 노릇하게 굽는다."
+        paths: [recipes/side-dish/rcp-882.md]
+
+  - id: mussel-vs-abalone-porridge-sodium
+    text: "홍합죽과 전복죽의 나트륨 수치를 각각 알려 주세요."
+    types: [multi]
+    split: holdout
+    review: draft
+    note: "JSON RCP_NM=홍합죽, 전복죽, 각각 INFO_NA."
+    claims:
+      - claim: "홍합죽의 나트륨는 42이다."
+        paths: [recipes/rice/rcp-448.md]
+      - claim: "전복죽의 나트륨는 109.9이다."
+        paths: [recipes/rice/rcp-545.md]
+
+  - id: eggplant-vs-mushroom-soup-energy
+    text: "가지나물냉국과 감자느타리버섯국의 열량 수치를 각각 알려 주세요."
+    types: [multi]
+    group: mushroom-soup-energy
+    split: tune
+    review: draft
+    note: "JSON RCP_NM=가지나물냉국, 감자느타리버섯국, 각각 INFO_ENG."
+    claims:
+      - claim: "가지나물냉국의 열량는 28.7이다."
+        paths: [recipes/side-dish/rcp-678.md]
+      - claim: "감자느타리버섯국의 열량는 53.3이다."
+        paths: [recipes/soup-stew/rcp-674.md]

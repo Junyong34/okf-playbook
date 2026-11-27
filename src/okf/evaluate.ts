@@ -1,6 +1,6 @@
 import type { Bundle } from './types.ts';
 import { rankMatches, retrieve, type Options, type Pick, type RankOptions, type Scoring, type ThresholdScope } from './retrieve.ts';
-import type { SplitName, Suite, SuiteQuestion } from './suite.ts';
+import type { Claim, SplitName, Suite, SuiteQuestion } from './suite.ts';
 
 export type EvalSetting = { name: string; options: Options };
 
@@ -27,6 +27,14 @@ export type SettingSummary = {
   extra: number;
 };
 
+export function claimHits(claim: Claim, picked: ReadonlySet<string>): number {
+  return claim.paths.filter((p) => picked.has(p)).length;
+}
+
+export function claimFound(claim: Claim, picked: ReadonlySet<string>): boolean {
+  return claimHits(claim, picked) >= (claim.count ?? 1);
+}
+
 export function scoreQuestion(question: SuiteQuestion, picks: Pick[]): QuestionScore {
   const paths = picks.map((p) => p.path);
   const expected = new Set(question.claims.flatMap((c) => c.paths));
@@ -34,7 +42,8 @@ export function scoreQuestion(question: SuiteQuestion, picks: Pick[]): QuestionS
   if (question.claims.length === 0) {
     return { question, picks, answerable: false, claimsFound: 0, complete: false, reciprocalRank: 0, extra, correct: picks.length === 0 };
   }
-  const found = question.claims.map((c) => c.paths.some((p) => paths.includes(p)));
+  const picked = new Set(paths);
+  const found = question.claims.map((c) => claimFound(c, picked));
   const complete = question.claims.every((c, i) => c.grade !== 'core' || found[i]);
   const firstHit = paths.findIndex((p) => expected.has(p));
   return {

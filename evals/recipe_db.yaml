@@ -1,0 +1,380 @@
+format: okf-eval-suite/1
+bundle: bundles/recipe_db
+description: >-
+  2026-11-27에 Claude(claude-opus-5-5)가 작성한 초안이다. 사용자 말투의 추천·조건형 질문 38문항이다
+  (tune 26, holdout 12, 답 없음 6). 정답은 검색기 없이 레시피 Markdown의 요리종류·조리방법(description),
+  재료 목록, 영양성분 표를 스크립트로 걸러 정했다(.scratch/recipe-eval-rewrite/). 데이터에 없는
+  조건(아기, 다이어트, 손님, 비 오는 날 등)은 정답 조건에서 빼고 note에 적었다. 데이터에 없는 조건을
+  빼면 남는 요청이 없는 질문과 번들에 없는 메뉴는 답 없음이다. 개수를 요구하는 질문은 count로
+  서로 다른 정답 레시피를 그 수만큼 골라야 찾은 것으로 센다. 사실 확인형 이전 판은
+  .scratch/recipe-eval-rewrite/recipe_db.facts-v1.yaml에 있다.
+questions:
+  - id: baby-egg-side-dishes
+    text: "아기가 먹을 수 있는 계란반찬 레시피 2개 추천해줘"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "\"아기가 먹을 수 있는\"은 데이터에 없는 조건이라 정답 조건에서 뺐다. 계란이 든 반찬 중 아기·영유아용이라고 적힌 레시피는 없다. 답변은 이 점을 밝혀야 한다."
+    claims:
+      - claim: "계란(달걀)이 재료에 들어간 반찬 레시피 2개를 추천한다."
+        count: 2
+        paths: [recipes/side-dish/rcp-28.md, recipes/side-dish/rcp-181.md, recipes/side-dish/rcp-247.md, recipes/side-dish/rcp-255.md, recipes/side-dish/rcp-260.md, recipes/side-dish/rcp-308.md, recipes/side-dish/rcp-321.md, recipes/side-dish/rcp-348.md, recipes/side-dish/rcp-362.md, recipes/side-dish/rcp-363.md, recipes/side-dish/rcp-378.md, recipes/side-dish/rcp-379.md, recipes/side-dish/rcp-398.md, recipes/side-dish/rcp-414.md, recipes/side-dish/rcp-421.md, recipes/side-dish/rcp-432.md, recipes/side-dish/rcp-435.md, recipes/side-dish/rcp-436.md, recipes/side-dish/rcp-442.md, recipes/side-dish/rcp-449.md, recipes/side-dish/rcp-466.md, recipes/side-dish/rcp-481.md, recipes/side-dish/rcp-484.md, recipes/side-dish/rcp-501.md, recipes/side-dish/rcp-505.md, recipes/side-dish/rcp-518.md, recipes/side-dish/rcp-526.md, recipes/side-dish/rcp-529.md, recipes/side-dish/rcp-533.md, recipes/side-dish/rcp-538.md, recipes/side-dish/rcp-543.md, recipes/side-dish/rcp-556.md, recipes/side-dish/rcp-565.md, recipes/side-dish/rcp-575.md, recipes/side-dish/rcp-582.md, recipes/side-dish/rcp-584.md, recipes/side-dish/rcp-588.md, recipes/side-dish/rcp-614.md, recipes/side-dish/rcp-616.md, recipes/side-dish/rcp-619.md, recipes/side-dish/rcp-632.md, recipes/side-dish/rcp-647.md, recipes/side-dish/rcp-649.md, recipes/side-dish/rcp-700.md, recipes/side-dish/rcp-733.md, recipes/side-dish/rcp-738.md, recipes/side-dish/rcp-757.md, recipes/side-dish/rcp-785.md, recipes/side-dish/rcp-786.md, recipes/side-dish/rcp-795.md, recipes/side-dish/rcp-800.md, recipes/side-dish/rcp-801.md, recipes/side-dish/rcp-809.md, recipes/side-dish/rcp-825.md, recipes/side-dish/rcp-828.md, recipes/side-dish/rcp-839.md, recipes/side-dish/rcp-868.md, recipes/side-dish/rcp-889.md, recipes/side-dish/rcp-891.md, recipes/side-dish/rcp-930.md, recipes/side-dish/rcp-943.md, recipes/side-dish/rcp-944.md, recipes/side-dish/rcp-966.md, recipes/side-dish/rcp-969.md, recipes/side-dish/rcp-970.md, recipes/side-dish/rcp-982.md, recipes/side-dish/rcp-986.md, recipes/side-dish/rcp-1014.md, recipes/side-dish/rcp-1026.md, recipes/side-dish/rcp-1042.md, recipes/side-dish/rcp-1072.md, recipes/side-dish/rcp-1073.md, recipes/side-dish/rcp-1077.md, recipes/side-dish/rcp-2955.md, recipes/side-dish/rcp-2958.md, recipes/side-dish/rcp-2959.md, recipes/side-dish/rcp-2969.md, recipes/side-dish/rcp-2970.md, recipes/side-dish/rcp-2973.md, recipes/side-dish/rcp-3008.md, recipes/side-dish/rcp-3073.md, recipes/side-dish/rcp-3074.md, recipes/side-dish/rcp-3083.md, recipes/side-dish/rcp-3084.md, recipes/side-dish/rcp-3086.md, recipes/side-dish/rcp-3087.md, recipes/side-dish/rcp-3088.md, recipes/side-dish/rcp-3089.md, recipes/side-dish/rcp-3092.md, recipes/side-dish/rcp-3094.md, recipes/side-dish/rcp-3098.md, recipes/side-dish/rcp-3274.md, recipes/side-dish/rcp-3290.md, recipes/side-dish/rcp-3299.md, recipes/side-dish/rcp-3363.md, recipes/side-dish/rcp-3367.md, recipes/side-dish/rcp-3463.md]
+
+  - id: tofu-soup
+    text: "두부 넣고 끓이는 국이나 찌개 하나 알려줘"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "두부가 재료에 들어간 국&찌개 레시피를 하나 알려 준다."
+        paths: [recipes/soup-stew/rcp-37.md, recipes/soup-stew/rcp-137.md, recipes/soup-stew/rcp-138.md, recipes/soup-stew/rcp-140.md, recipes/soup-stew/rcp-263.md, recipes/soup-stew/rcp-264.md, recipes/soup-stew/rcp-271.md, recipes/soup-stew/rcp-272.md, recipes/soup-stew/rcp-274.md, recipes/soup-stew/rcp-275.md, recipes/soup-stew/rcp-276.md, recipes/soup-stew/rcp-277.md, recipes/soup-stew/rcp-279.md, recipes/soup-stew/rcp-280.md, recipes/soup-stew/rcp-281.md, recipes/soup-stew/rcp-282.md, recipes/soup-stew/rcp-283.md, recipes/soup-stew/rcp-284.md, recipes/soup-stew/rcp-285.md, recipes/soup-stew/rcp-291.md, recipes/soup-stew/rcp-292.md, recipes/soup-stew/rcp-294.md, recipes/soup-stew/rcp-295.md, recipes/soup-stew/rcp-356.md, recipes/soup-stew/rcp-437.md, recipes/soup-stew/rcp-523.md, recipes/soup-stew/rcp-640.md, recipes/soup-stew/rcp-674.md, recipes/soup-stew/rcp-875.md, recipes/soup-stew/rcp-932.md, recipes/soup-stew/rcp-1043.md, recipes/soup-stew/rcp-3007.md, recipes/soup-stew/rcp-3063.md, recipes/soup-stew/rcp-3067.md]
+
+  - id: potato-onion-fridge
+    text: "냉장고에 감자랑 양파밖에 없는데 뭐 해 먹을 수 있을까요? 두 가지만요"
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    note: "\"밖에 없는데\"는 다른 재료가 없다는 뜻이지만 레시피마다 양념·부재료가 있어 감자와 양파가 모두 든 레시피를 정답으로 했다."
+    claims:
+      - claim: "감자와 양파가 모두 재료에 들어간 레시피 2개를 알려 준다."
+        count: 2
+        paths: [recipes/dessert/rcp-502.md, recipes/dessert/rcp-744.md, recipes/dessert/rcp-3680.md, recipes/one-dish/rcp-304.md, recipes/one-dish/rcp-389.md, recipes/one-dish/rcp-396.md, recipes/one-dish/rcp-429.md, recipes/one-dish/rcp-441.md, recipes/one-dish/rcp-514.md, recipes/one-dish/rcp-595.md, recipes/one-dish/rcp-599.md, recipes/one-dish/rcp-608.md, recipes/one-dish/rcp-668.md, recipes/one-dish/rcp-3209.md, recipes/one-dish/rcp-3213.md, recipes/one-dish/rcp-3240.md, recipes/one-dish/rcp-3276.md, recipes/one-dish/rcp-3763.md, recipes/rice/rcp-218.md, recipes/rice/rcp-220.md, recipes/rice/rcp-337.md, recipes/rice/rcp-673.md, recipes/rice/rcp-1063.md, recipes/rice/rcp-3568.md, recipes/side-dish/rcp-301.md, recipes/side-dish/rcp-331.md, recipes/side-dish/rcp-339.md, recipes/side-dish/rcp-354.md, recipes/side-dish/rcp-358.md, recipes/side-dish/rcp-383.md, recipes/side-dish/rcp-384.md, recipes/side-dish/rcp-402.md, recipes/side-dish/rcp-411.md, recipes/side-dish/rcp-432.md, recipes/side-dish/rcp-503.md, recipes/side-dish/rcp-579.md, recipes/side-dish/rcp-614.md, recipes/side-dish/rcp-659.md, recipes/side-dish/rcp-671.md, recipes/side-dish/rcp-679.md, recipes/side-dish/rcp-694.md, recipes/side-dish/rcp-708.md, recipes/side-dish/rcp-757.md, recipes/side-dish/rcp-795.md, recipes/side-dish/rcp-800.md, recipes/side-dish/rcp-907.md, recipes/side-dish/rcp-969.md, recipes/side-dish/rcp-2955.md, recipes/side-dish/rcp-2970.md, recipes/side-dish/rcp-2999.md, recipes/side-dish/rcp-3280.md, recipes/side-dish/rcp-3298.md, recipes/side-dish/rcp-3469.md, recipes/side-dish/rcp-3571.md, recipes/side-dish/rcp-3579.md, recipes/soup-stew/rcp-37.md, recipes/soup-stew/rcp-277.md, recipes/soup-stew/rcp-282.md, recipes/soup-stew/rcp-291.md, recipes/soup-stew/rcp-324.md, recipes/soup-stew/rcp-427.md, recipes/soup-stew/rcp-737.md, recipes/soup-stew/rcp-3070.md]
+
+  - id: chicken-breast-diet
+    text: "다이어트 중인데 닭가슴살 요리 3개만 알려줘"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "\"다이어트\"는 데이터에 없는 조건이라 정답 조건에서 뺐다."
+    claims:
+      - claim: "닭가슴살이 재료에 들어간 레시피 3개를 알려 준다."
+        count: 3
+        paths: [recipes/one-dish/rcp-114.md, recipes/one-dish/rcp-305.md, recipes/one-dish/rcp-312.md, recipes/one-dish/rcp-322.md, recipes/one-dish/rcp-469.md, recipes/one-dish/rcp-981.md, recipes/one-dish/rcp-1010.md, recipes/one-dish/rcp-1028.md, recipes/one-dish/rcp-1030.md, recipes/one-dish/rcp-3209.md, recipes/one-dish/rcp-3212.md, recipes/one-dish/rcp-3217.md, recipes/one-dish/rcp-3234.md, recipes/one-dish/rcp-3284.md, recipes/one-dish/rcp-3770.md, recipes/other/rcp-3197.md, recipes/other/rcp-3211.md, recipes/rice/rcp-220.md, recipes/rice/rcp-230.md, recipes/rice/rcp-319.md, recipes/rice/rcp-336.md, recipes/side-dish/rcp-236.md, recipes/side-dish/rcp-242.md, recipes/side-dish/rcp-243.md, recipes/side-dish/rcp-245.md, recipes/side-dish/rcp-246.md, recipes/side-dish/rcp-261.md, recipes/side-dish/rcp-297.md, recipes/side-dish/rcp-301.md, recipes/side-dish/rcp-348.md, recipes/side-dish/rcp-352.md, recipes/side-dish/rcp-357.md, recipes/side-dish/rcp-363.md, recipes/side-dish/rcp-382.md, recipes/side-dish/rcp-384.md, recipes/side-dish/rcp-402.md, recipes/side-dish/rcp-435.md, recipes/side-dish/rcp-471.md, recipes/side-dish/rcp-497.md, recipes/side-dish/rcp-500.md, recipes/side-dish/rcp-520.md, recipes/side-dish/rcp-525.md, recipes/side-dish/rcp-541.md, recipes/side-dish/rcp-699.md, recipes/side-dish/rcp-849.md, recipes/side-dish/rcp-861.md, recipes/side-dish/rcp-865.md, recipes/side-dish/rcp-928.md, recipes/side-dish/rcp-1027.md, recipes/side-dish/rcp-3083.md, recipes/side-dish/rcp-3572.md, recipes/soup-stew/rcp-271.md, recipes/soup-stew/rcp-278.md, recipes/soup-stew/rcp-290.md, recipes/soup-stew/rcp-294.md]
+
+  - id: baked-sweet-potato-dessert
+    text: "오븐에 구워 먹는 고구마 디저트 있어?"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "디저트↔후식, 오븐에 구워↔조리방법 굽기. 오븐 사용 여부는 따로 보지 않았다."
+    claims:
+      - claim: "요리종류 후식, 조리방법 굽기이고 고구마가 들어간 레시피를 알려 준다."
+        paths: [recipes/dessert/rcp-747.md, recipes/dessert/rcp-1058.md, recipes/dessert/rcp-1105.md, recipes/dessert/rcp-1108.md, recipes/dessert/rcp-1112.md, recipes/dessert/rcp-1113.md]
+
+  - id: steamed-shrimp
+    text: "새우로 찜 요리 하고 싶은데 레시피 있어요?"
+    types: [paraphrase, ending-trap]
+    split: holdout
+    review: draft
+    claims:
+      - claim: "조리방법 찌기이고 새우가 들어간 레시피를 알려 준다."
+        paths: [recipes/one-dish/rcp-648.md, recipes/one-dish/rcp-3206.md, recipes/one-dish/rcp-3213.md, recipes/one-dish/rcp-3273.md, recipes/side-dish/rcp-28.md, recipes/side-dish/rcp-241.md, recipes/side-dish/rcp-249.md, recipes/side-dish/rcp-446.md, recipes/side-dish/rcp-526.md, recipes/side-dish/rcp-643.md, recipes/side-dish/rcp-706.md, recipes/side-dish/rcp-738.md, recipes/side-dish/rcp-943.md, recipes/side-dish/rcp-945.md, recipes/side-dish/rcp-959.md]
+
+  - id: rainy-day-jeon
+    text: "비 오는 날 부침개 해 먹고 싶어요. 전 레시피 하나만 알려줘"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "\"비 오는 날\"은 데이터에 없는 조건이라 뺐다. 이름 끝이나 묶음 이름에 \"전\"이 붙은 레시피를 정답으로 했다."
+    claims:
+      - claim: "이름에 전이나 부침이 들어간 레시피를 하나 알려 준다."
+        paths: [recipes/dessert/rcp-985.md, recipes/one-dish/rcp-3248.md, recipes/one-dish/rcp-3763.md, recipes/side-dish/rcp-181.md, recipes/side-dish/rcp-363.md, recipes/side-dish/rcp-411.md, recipes/side-dish/rcp-694.md, recipes/side-dish/rcp-708.md, recipes/side-dish/rcp-740.md, recipes/side-dish/rcp-813.md, recipes/side-dish/rcp-834.md, recipes/side-dish/rcp-839.md, recipes/side-dish/rcp-852.md, recipes/side-dish/rcp-867.md, recipes/side-dish/rcp-883.md, recipes/side-dish/rcp-987.md, recipes/side-dish/rcp-2964.md, recipes/side-dish/rcp-2995.md, recipes/side-dish/rcp-3003.md, recipes/side-dish/rcp-3088.md, recipes/side-dish/rcp-3089.md, recipes/side-dish/rcp-3090.md, recipes/side-dish/rcp-3091.md, recipes/side-dish/rcp-3295.md]
+
+  - id: kids-dessert
+    text: "아이 간식으로 줄 만한 디저트 2개 추천해 주세요"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "\"아이 간식\"은 데이터에 없는 조건이라 뺐다(본문에 아이를 언급한 후식도 있지만 조건으로 쓰지 않았다)."
+    claims:
+      - claim: "요리종류 후식인 레시피 2개를 추천한다."
+        count: 2
+        paths: [recipes/dessert/rcp-108.md, recipes/dessert/rcp-202.md, recipes/dessert/rcp-212.md, recipes/dessert/rcp-214.md, recipes/dessert/rcp-313.md, recipes/dessert/rcp-320.md, recipes/dessert/rcp-359.md, recipes/dessert/rcp-365.md, recipes/dessert/rcp-388.md, recipes/dessert/rcp-400.md, recipes/dessert/rcp-470.md, recipes/dessert/rcp-502.md, recipes/dessert/rcp-558.md, recipes/dessert/rcp-574.md, recipes/dessert/rcp-591.md, recipes/dessert/rcp-597.md, recipes/dessert/rcp-603.md, recipes/dessert/rcp-607.md, recipes/dessert/rcp-609.md, recipes/dessert/rcp-610.md, recipes/dessert/rcp-613.md, recipes/dessert/rcp-686.md, recipes/dessert/rcp-688.md, recipes/dessert/rcp-703.md, recipes/dessert/rcp-712.md, recipes/dessert/rcp-730.md, recipes/dessert/rcp-731.md, recipes/dessert/rcp-744.md, recipes/dessert/rcp-747.md, recipes/dessert/rcp-771.md, recipes/dessert/rcp-772.md, recipes/dessert/rcp-802.md, recipes/dessert/rcp-803.md, recipes/dessert/rcp-814.md, recipes/dessert/rcp-817.md, recipes/dessert/rcp-843.md, recipes/dessert/rcp-897.md, recipes/dessert/rcp-900.md, recipes/dessert/rcp-903.md, recipes/dessert/rcp-917.md, recipes/dessert/rcp-926.md, recipes/dessert/rcp-938.md, recipes/dessert/rcp-942.md, recipes/dessert/rcp-947.md, recipes/dessert/rcp-948.md, recipes/dessert/rcp-949.md, recipes/dessert/rcp-950.md, recipes/dessert/rcp-951.md, recipes/dessert/rcp-952.md, recipes/dessert/rcp-953.md, recipes/dessert/rcp-954.md, recipes/dessert/rcp-956.md, recipes/dessert/rcp-958.md, recipes/dessert/rcp-964.md, recipes/dessert/rcp-985.md, recipes/dessert/rcp-992.md, recipes/dessert/rcp-997.md, recipes/dessert/rcp-998.md, recipes/dessert/rcp-999.md, recipes/dessert/rcp-1000.md, recipes/dessert/rcp-1001.md, recipes/dessert/rcp-1002.md, recipes/dessert/rcp-1003.md, recipes/dessert/rcp-1004.md, recipes/dessert/rcp-1005.md, recipes/dessert/rcp-1024.md, recipes/dessert/rcp-1038.md, recipes/dessert/rcp-1049.md, recipes/dessert/rcp-1051.md, recipes/dessert/rcp-1054.md, recipes/dessert/rcp-1055.md, recipes/dessert/rcp-1056.md, recipes/dessert/rcp-1057.md, recipes/dessert/rcp-1058.md, recipes/dessert/rcp-1091.md, recipes/dessert/rcp-1092.md, recipes/dessert/rcp-1093.md, recipes/dessert/rcp-1094.md, recipes/dessert/rcp-1095.md, recipes/dessert/rcp-1096.md, recipes/dessert/rcp-1097.md, recipes/dessert/rcp-1098.md, recipes/dessert/rcp-1099.md, recipes/dessert/rcp-1100.md, recipes/dessert/rcp-1101.md, recipes/dessert/rcp-1102.md, recipes/dessert/rcp-1103.md, recipes/dessert/rcp-1104.md, recipes/dessert/rcp-1105.md, recipes/dessert/rcp-1106.md, recipes/dessert/rcp-1107.md, recipes/dessert/rcp-1108.md, recipes/dessert/rcp-1109.md, recipes/dessert/rcp-1110.md, recipes/dessert/rcp-1111.md, recipes/dessert/rcp-1112.md, recipes/dessert/rcp-1113.md, recipes/dessert/rcp-1114.md, recipes/dessert/rcp-1115.md, recipes/dessert/rcp-1116.md, recipes/dessert/rcp-1117.md, recipes/dessert/rcp-1118.md, recipes/dessert/rcp-1119.md, recipes/dessert/rcp-1120.md, recipes/dessert/rcp-1121.md, recipes/dessert/rcp-1122.md, recipes/dessert/rcp-1123.md, recipes/dessert/rcp-1124.md, recipes/dessert/rcp-1125.md, recipes/dessert/rcp-1126.md, recipes/dessert/rcp-1127.md, recipes/dessert/rcp-1128.md, recipes/dessert/rcp-1129.md, recipes/dessert/rcp-1130.md, recipes/dessert/rcp-1131.md, recipes/dessert/rcp-1132.md, recipes/dessert/rcp-1133.md, recipes/dessert/rcp-1134.md, recipes/dessert/rcp-1135.md, recipes/dessert/rcp-1136.md, recipes/dessert/rcp-1137.md, recipes/dessert/rcp-1138.md, recipes/dessert/rcp-2971.md, recipes/dessert/rcp-3183.md, recipes/dessert/rcp-3229.md, recipes/dessert/rcp-3230.md, recipes/dessert/rcp-3231.md, recipes/dessert/rcp-3232.md, recipes/dessert/rcp-3235.md, recipes/dessert/rcp-3237.md, recipes/dessert/rcp-3238.md, recipes/dessert/rcp-3283.md, recipes/dessert/rcp-3679.md, recipes/dessert/rcp-3680.md, recipes/dessert/rcp-3681.md, recipes/dessert/rcp-3682.md, recipes/dessert/rcp-3683.md, recipes/dessert/rcp-3687.md, recipes/dessert/rcp-3688.md, recipes/dessert/rcp-3689.md, recipes/dessert/rcp-3690.md, recipes/dessert/rcp-3691.md]
+
+  - id: non-spicy-kimchi
+    text: "매운 걸 못 먹는데 고춧가루 안 들어간 김치 있나요?"
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    note: "부정 조건(고춧가루 없음)이다. 요리종류 반찬이고 이름에 김치가 들어간 레시피 중 재료에 고추·고춧가루·청양·칠리가 없고 김치를 재료로 쓰지 않는(김치를 담그는) 레시피를 정답으로 했다."
+    claims:
+      - claim: "이름에 김치가 들어가고 재료에 고추·고춧가루가 없는 레시피를 알려 준다."
+        paths: [recipes/side-dish/rcp-159.md, recipes/side-dish/rcp-162.md, recipes/side-dish/rcp-380.md, recipes/side-dish/rcp-555.md, recipes/side-dish/rcp-669.md, recipes/side-dish/rcp-2966.md]
+
+  - id: mushroom-one-dish
+    text: "밥 대신 한 끼로 먹을 버섯 요리 두 개 알려줘"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "\"한 끼\"를 요리종류 일품으로 읽었다."
+    claims:
+      - claim: "요리종류 일품이고 버섯이 들어간 레시피 2개를 알려 준다."
+        count: 2
+        paths: [recipes/one-dish/rcp-114.md, recipes/one-dish/rcp-131.md, recipes/one-dish/rcp-296.md, recipes/one-dish/rcp-304.md, recipes/one-dish/rcp-307.md, recipes/one-dish/rcp-347.md, recipes/one-dish/rcp-397.md, recipes/one-dish/rcp-454.md, recipes/one-dish/rcp-465.md, recipes/one-dish/rcp-469.md, recipes/one-dish/rcp-491.md, recipes/one-dish/rcp-493.md, recipes/one-dish/rcp-516.md, recipes/one-dish/rcp-524.md, recipes/one-dish/rcp-566.md, recipes/one-dish/rcp-593.md, recipes/one-dish/rcp-594.md, recipes/one-dish/rcp-595.md, recipes/one-dish/rcp-599.md, recipes/one-dish/rcp-605.md, recipes/one-dish/rcp-624.md, recipes/one-dish/rcp-636.md, recipes/one-dish/rcp-652.md, recipes/one-dish/rcp-653.md, recipes/one-dish/rcp-670.md, recipes/one-dish/rcp-855.md, recipes/one-dish/rcp-859.md, recipes/one-dish/rcp-869.md, recipes/one-dish/rcp-1017.md, recipes/one-dish/rcp-1075.md, recipes/one-dish/rcp-1083.md, recipes/one-dish/rcp-3017.md, recipes/one-dish/rcp-3208.md, recipes/one-dish/rcp-3213.md, recipes/one-dish/rcp-3220.md, recipes/one-dish/rcp-3222.md, recipes/one-dish/rcp-3228.md, recipes/one-dish/rcp-3236.md, recipes/one-dish/rcp-3273.md, recipes/one-dish/rcp-3277.md, recipes/one-dish/rcp-3279.md, recipes/one-dish/rcp-3465.md, recipes/one-dish/rcp-3468.md, recipes/one-dish/rcp-3768.md, recipes/one-dish/rcp-3773.md]
+
+  - id: seaweed-soup
+    text: "미역국 끓이는 법 알려줘"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "이름에 미역국이 들어간 레시피의 만드는 법을 알려 준다."
+        paths: [recipes/soup-stew/rcp-922.md, recipes/soup-stew/rcp-2952.md, recipes/soup-stew/rcp-3062.md, recipes/soup-stew/rcp-3065.md, recipes/soup-stew/rcp-3068.md, recipes/soup-stew/rcp-3071.md]
+
+  - id: kimchi-stew
+    text: "김치찌개 레시피 있어요?"
+    types: [exact, ending-trap]
+    split: holdout
+    review: draft
+    claims:
+      - claim: "이름에 김치찌개가 들어간 레시피를 알려 준다."
+        paths: [recipes/soup-stew/rcp-270.md, recipes/soup-stew/rcp-271.md, recipes/soup-stew/rcp-272.md, recipes/soup-stew/rcp-274.md, recipes/soup-stew/rcp-275.md]
+
+  - id: doenjang-soup
+    text: "된장 풀어서 끓이는 국 추천해줘"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "된장이 재료에 들어간 국&찌개 레시피를 추천한다."
+        paths: [recipes/soup-stew/rcp-36.md, recipes/soup-stew/rcp-37.md, recipes/soup-stew/rcp-137.md, recipes/soup-stew/rcp-138.md, recipes/soup-stew/rcp-140.md, recipes/soup-stew/rcp-281.md, recipes/soup-stew/rcp-282.md, recipes/soup-stew/rcp-284.md, recipes/soup-stew/rcp-285.md, recipes/soup-stew/rcp-286.md, recipes/soup-stew/rcp-287.md, recipes/soup-stew/rcp-288.md, recipes/soup-stew/rcp-289.md, recipes/soup-stew/rcp-290.md, recipes/soup-stew/rcp-291.md, recipes/soup-stew/rcp-292.md, recipes/soup-stew/rcp-293.md, recipes/soup-stew/rcp-294.md, recipes/soup-stew/rcp-295.md, recipes/soup-stew/rcp-324.md, recipes/soup-stew/rcp-328.md, recipes/soup-stew/rcp-349.md, recipes/soup-stew/rcp-640.md, recipes/soup-stew/rcp-704.md, recipes/soup-stew/rcp-709.md, recipes/soup-stew/rcp-763.md, recipes/soup-stew/rcp-3007.md, recipes/soup-stew/rcp-3013.md, recipes/soup-stew/rcp-3058.md, recipes/soup-stew/rcp-3067.md]
+
+  - id: low-kcal-rice
+    text: "열량 300 이하인 밥 요리 하나 알려줘"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "수치 비교 조건이다. 영양성분 표의 열량(단위는 원본에 없음)으로 골랐다. 키워드 검색은 수치를 비교하지 못한다."
+    claims:
+      - claim: "요리종류 밥이고 열량이 300 이하인 레시피를 알려 준다."
+        paths: [recipes/rice/rcp-121.md, recipes/rice/rcp-124.md, recipes/rice/rcp-125.md, recipes/rice/rcp-127.md, recipes/rice/rcp-224.md, recipes/rice/rcp-232.md, recipes/rice/rcp-323.md, recipes/rice/rcp-332.md, recipes/rice/rcp-333.md, recipes/rice/rcp-336.md, recipes/rice/rcp-337.md, recipes/rice/rcp-338.md, recipes/rice/rcp-350.md, recipes/rice/rcp-368.md, recipes/rice/rcp-395.md, recipes/rice/rcp-406.md, recipes/rice/rcp-410.md, recipes/rice/rcp-418.md, recipes/rice/rcp-431.md, recipes/rice/rcp-448.md, recipes/rice/rcp-456.md, recipes/rice/rcp-499.md, recipes/rice/rcp-517.md, recipes/rice/rcp-545.md, recipes/rice/rcp-576.md, recipes/rice/rcp-586.md, recipes/rice/rcp-651.md, recipes/rice/rcp-673.md, recipes/rice/rcp-696.md, recipes/rice/rcp-749.md, recipes/rice/rcp-774.md, recipes/rice/rcp-793.md, recipes/rice/rcp-805.md, recipes/rice/rcp-909.md, recipes/rice/rcp-918.md, recipes/rice/rcp-920.md, recipes/rice/rcp-923.md, recipes/rice/rcp-925.md, recipes/rice/rcp-931.md, recipes/rice/rcp-1006.md, recipes/rice/rcp-1020.md, recipes/rice/rcp-1023.md, recipes/rice/rcp-3278.md, recipes/rice/rcp-3281.md, recipes/rice/rcp-3291.md, recipes/rice/rcp-3569.md, recipes/rice/rcp-3570.md]
+
+  - id: high-protein-side
+    text: "단백질이 20 넘는 반찬 2개 알려줘"
+    types: [exact]
+    split: holdout
+    review: draft
+    note: "수치 비교 조건이다. 영양성분 표의 단백질로 골랐다."
+    claims:
+      - claim: "요리종류 반찬이고 단백질이 20을 넘는 레시피 2개를 알려 준다."
+        count: 2
+        paths: [recipes/side-dish/rcp-234.md, recipes/side-dish/rcp-321.md, recipes/side-dish/rcp-325.md, recipes/side-dish/rcp-331.md, recipes/side-dish/rcp-343.md, recipes/side-dish/rcp-352.md, recipes/side-dish/rcp-357.md, recipes/side-dish/rcp-366.md, recipes/side-dish/rcp-375.md, recipes/side-dish/rcp-387.md, recipes/side-dish/rcp-391.md, recipes/side-dish/rcp-392.md, recipes/side-dish/rcp-393.md, recipes/side-dish/rcp-409.md, recipes/side-dish/rcp-434.md, recipes/side-dish/rcp-435.md, recipes/side-dish/rcp-436.md, recipes/side-dish/rcp-444.md, recipes/side-dish/rcp-451.md, recipes/side-dish/rcp-453.md, recipes/side-dish/rcp-458.md, recipes/side-dish/rcp-471.md, recipes/side-dish/rcp-472.md, recipes/side-dish/rcp-473.md, recipes/side-dish/rcp-475.md, recipes/side-dish/rcp-476.md, recipes/side-dish/rcp-477.md, recipes/side-dish/rcp-478.md, recipes/side-dish/rcp-487.md, recipes/side-dish/rcp-489.md, recipes/side-dish/rcp-490.md, recipes/side-dish/rcp-497.md, recipes/side-dish/rcp-500.md, recipes/side-dish/rcp-501.md, recipes/side-dish/rcp-503.md, recipes/side-dish/rcp-505.md, recipes/side-dish/rcp-507.md, recipes/side-dish/rcp-508.md, recipes/side-dish/rcp-509.md, recipes/side-dish/rcp-511.md, recipes/side-dish/rcp-512.md, recipes/side-dish/rcp-513.md, recipes/side-dish/rcp-515.md, recipes/side-dish/rcp-522.md, recipes/side-dish/rcp-525.md, recipes/side-dish/rcp-526.md, recipes/side-dish/rcp-533.md, recipes/side-dish/rcp-534.md, recipes/side-dish/rcp-535.md, recipes/side-dish/rcp-538.md, recipes/side-dish/rcp-541.md, recipes/side-dish/rcp-542.md, recipes/side-dish/rcp-544.md, recipes/side-dish/rcp-551.md, recipes/side-dish/rcp-552.md, recipes/side-dish/rcp-554.md, recipes/side-dish/rcp-556.md, recipes/side-dish/rcp-561.md, recipes/side-dish/rcp-563.md, recipes/side-dish/rcp-565.md, recipes/side-dish/rcp-567.md, recipes/side-dish/rcp-570.md, recipes/side-dish/rcp-575.md, recipes/side-dish/rcp-581.md, recipes/side-dish/rcp-584.md, recipes/side-dish/rcp-588.md, recipes/side-dish/rcp-592.md, recipes/side-dish/rcp-600.md, recipes/side-dish/rcp-602.md, recipes/side-dish/rcp-612.md, recipes/side-dish/rcp-619.md, recipes/side-dish/rcp-621.md, recipes/side-dish/rcp-629.md, recipes/side-dish/rcp-631.md, recipes/side-dish/rcp-634.md, recipes/side-dish/rcp-635.md, recipes/side-dish/rcp-637.md, recipes/side-dish/rcp-641.md, recipes/side-dish/rcp-649.md, recipes/side-dish/rcp-655.md, recipes/side-dish/rcp-657.md, recipes/side-dish/rcp-659.md, recipes/side-dish/rcp-679.md, recipes/side-dish/rcp-680.md, recipes/side-dish/rcp-706.md, recipes/side-dish/rcp-785.md, recipes/side-dish/rcp-798.md, recipes/side-dish/rcp-824.md, recipes/side-dish/rcp-828.md, recipes/side-dish/rcp-912.md, recipes/side-dish/rcp-970.md, recipes/side-dish/rcp-979.md, recipes/side-dish/rcp-980.md, recipes/side-dish/rcp-1072.md, recipes/side-dish/rcp-1074.md, recipes/side-dish/rcp-1076.md, recipes/side-dish/rcp-1079.md, recipes/side-dish/rcp-1082.md, recipes/side-dish/rcp-2990.md, recipes/side-dish/rcp-2992.md, recipes/side-dish/rcp-2995.md, recipes/side-dish/rcp-2997.md, recipes/side-dish/rcp-3003.md, recipes/side-dish/rcp-3072.md, recipes/side-dish/rcp-3074.md, recipes/side-dish/rcp-3083.md, recipes/side-dish/rcp-3086.md, recipes/side-dish/rcp-3089.md, recipes/side-dish/rcp-3091.md, recipes/side-dish/rcp-3172.md, recipes/side-dish/rcp-3262.md, recipes/side-dish/rcp-3267.md, recipes/side-dish/rcp-3270.md, recipes/side-dish/rcp-3274.md, recipes/side-dish/rcp-3280.md, recipes/side-dish/rcp-3367.md, recipes/side-dish/rcp-3464.md, recipes/side-dish/rcp-3469.md, recipes/side-dish/rcp-3574.md, recipes/side-dish/rcp-3576.md]
+
+  - id: low-sodium-soup
+    text: "나트륨 100 이하인 국 있어?"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "수치 비교 조건이다. 영양성분 표의 나트륨으로 골랐다."
+    claims:
+      - claim: "요리종류 국&찌개이고 나트륨이 100 이하인 레시피를 알려 준다."
+        paths: [recipes/soup-stew/rcp-33.md, recipes/soup-stew/rcp-264.md, recipes/soup-stew/rcp-267.md, recipes/soup-stew/rcp-268.md, recipes/soup-stew/rcp-275.md, recipes/soup-stew/rcp-279.md, recipes/soup-stew/rcp-282.md, recipes/soup-stew/rcp-286.md, recipes/soup-stew/rcp-287.md, recipes/soup-stew/rcp-349.md, recipes/soup-stew/rcp-578.md, recipes/soup-stew/rcp-777.md, recipes/soup-stew/rcp-932.md, recipes/soup-stew/rcp-989.md, recipes/soup-stew/rcp-2952.md, recipes/soup-stew/rcp-2957.md, recipes/soup-stew/rcp-2962.md, recipes/soup-stew/rcp-2967.md, recipes/soup-stew/rcp-2972.md, recipes/soup-stew/rcp-2991.md, recipes/soup-stew/rcp-3001.md, recipes/soup-stew/rcp-3007.md, recipes/soup-stew/rcp-3013.md, recipes/soup-stew/rcp-3058.md, recipes/soup-stew/rcp-3060.md, recipes/soup-stew/rcp-3062.md, recipes/soup-stew/rcp-3063.md, recipes/soup-stew/rcp-3064.md, recipes/soup-stew/rcp-3065.md, recipes/soup-stew/rcp-3066.md, recipes/soup-stew/rcp-3067.md, recipes/soup-stew/rcp-3068.md, recipes/soup-stew/rcp-3069.md, recipes/soup-stew/rcp-3070.md, recipes/soup-stew/rcp-3071.md, recipes/soup-stew/rcp-3288.md, recipes/soup-stew/rcp-3292.md, recipes/soup-stew/rcp-3462.md]
+
+  - id: fried-rice
+    text: "볶음밥 종류 뭐 있어? 두 개만"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "이름에 볶음밥이 들어간 레시피 2개를 알려 준다."
+        count: 2
+        paths: [recipes/rice/rcp-215.md, recipes/rice/rcp-216.md, recipes/rice/rcp-217.md, recipes/rice/rcp-218.md, recipes/rice/rcp-219.md, recipes/rice/rcp-220.md, recipes/rice/rcp-418.md, recipes/rice/rcp-439.md, recipes/rice/rcp-459.md, recipes/rice/rcp-586.md, recipes/rice/rcp-784.md, recipes/rice/rcp-931.md, recipes/rice/rcp-3286.md, recipes/rice/rcp-3570.md]
+
+  - id: salmon
+    text: "연어로 할 수 있는 요리 추천해줘"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "연어가 재료에 들어간 레시피를 추천한다."
+        paths: [recipes/one-dish/rcp-172.md, recipes/one-dish/rcp-381.md, recipes/one-dish/rcp-514.md, recipes/one-dish/rcp-571.md, recipes/one-dish/rcp-3243.md, recipes/one-dish/rcp-3272.md, recipes/other/rcp-210.md, recipes/rice/rcp-228.md, recipes/rice/rcp-573.md, recipes/side-dish/rcp-233.md, recipes/side-dish/rcp-315.md, recipes/side-dish/rcp-425.md, recipes/side-dish/rcp-434.md, recipes/side-dish/rcp-515.md, recipes/side-dish/rcp-554.md, recipes/side-dish/rcp-570.md, recipes/side-dish/rcp-590.md, recipes/side-dish/rcp-602.md, recipes/side-dish/rcp-604.md, recipes/side-dish/rcp-612.md, recipes/side-dish/rcp-634.md, recipes/side-dish/rcp-659.md, recipes/side-dish/rcp-888.md]
+
+  - id: broccoli-side
+    text: "브로콜리로 만드는 반찬 있어요?"
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    note: "원본은 브로콜리와 브로컬리를 섞어 쓴다."
+    claims:
+      - claim: "브로콜리(원본 표기 브로컬리 포함)가 재료에 들어간 반찬 레시피를 알려 준다."
+        paths: [recipes/side-dish/rcp-94.md, recipes/side-dish/rcp-237.md, recipes/side-dish/rcp-253.md, recipes/side-dish/rcp-260.md, recipes/side-dish/rcp-261.md, recipes/side-dish/rcp-297.md, recipes/side-dish/rcp-321.md, recipes/side-dish/rcp-352.md, recipes/side-dish/rcp-383.md, recipes/side-dish/rcp-402.md, recipes/side-dish/rcp-458.md, recipes/side-dish/rcp-475.md, recipes/side-dish/rcp-476.md, recipes/side-dish/rcp-495.md, recipes/side-dish/rcp-503.md, recipes/side-dish/rcp-525.md, recipes/side-dish/rcp-526.md, recipes/side-dish/rcp-543.md, recipes/side-dish/rcp-592.md, recipes/side-dish/rcp-600.md, recipes/side-dish/rcp-699.md, recipes/side-dish/rcp-715.md, recipes/side-dish/rcp-804.md, recipes/side-dish/rcp-815.md, recipes/side-dish/rcp-865.md, recipes/side-dish/rcp-1039.md, recipes/side-dish/rcp-2965.md, recipes/side-dish/rcp-2973.md, recipes/side-dish/rcp-3095.md, recipes/side-dish/rcp-3298.md]
+
+  - id: jjukkumi
+    text: "쭈꾸미 들어간 요리 알려줘"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "표준어는 주꾸미다."
+    claims:
+      - claim: "주꾸미(쭈꾸미)가 재료에 들어간 레시피를 알려 준다."
+        paths: [recipes/one-dish/rcp-869.md, recipes/one-dish/rcp-3002.md, recipes/rice/rcp-219.md, recipes/rice/rcp-474.md, recipes/side-dish/rcp-357.md, recipes/side-dish/rcp-409.md, recipes/side-dish/rcp-414.md, recipes/side-dish/rcp-500.md, recipes/side-dish/rcp-534.md, recipes/side-dish/rcp-540.md, recipes/side-dish/rcp-612.md, recipes/side-dish/rcp-717.md, recipes/soup-stew/rcp-270.md, recipes/soup-stew/rcp-275.md, recipes/soup-stew/rcp-295.md, recipes/soup-stew/rcp-334.md, recipes/soup-stew/rcp-423.md]
+
+  - id: beef-for-guests
+    text: "손님 초대할 때 낼 만한 소고기 일품요리 2개 추천해줘"
+    types: [exact]
+    split: tune
+    review: draft
+    note: "\"손님 초대\"는 데이터에 없는 조건이라 뺐다. 재료에 소고기·쇠고기·한우·우둔이 적힌 레시피로 골랐다. 부위명(등심·안심)만 적힌 레시피는 돼지고기와 구별되지 않아 뺐다."
+    claims:
+      - claim: "요리종류 일품이고 소고기(쇠고기)가 들어간 레시피 2개를 추천한다."
+        count: 2
+        paths: [recipes/one-dish/rcp-296.md, recipes/one-dish/rcp-389.md, recipes/one-dish/rcp-467.md, recipes/one-dish/rcp-482.md, recipes/one-dish/rcp-486.md, recipes/one-dish/rcp-494.md, recipes/one-dish/rcp-506.md, recipes/one-dish/rcp-599.md, recipes/one-dish/rcp-648.md, recipes/one-dish/rcp-859.md, recipes/one-dish/rcp-916.md, recipes/one-dish/rcp-3213.md, recipes/one-dish/rcp-3273.md, recipes/one-dish/rcp-3459.md, recipes/one-dish/rcp-3773.md, recipes/one-dish/rcp-3781.md]
+
+  - id: cold-soup
+    text: "여름에 시원하게 먹을 냉국 있어?"
+    types: [exact]
+    split: holdout
+    review: draft
+    note: "\"여름에\"는 데이터에 없는 조건이라 뺐다."
+    claims:
+      - claim: "이름에 냉국이 들어간 레시피를 알려 준다."
+        paths: [recipes/rice/rcp-666.md, recipes/side-dish/rcp-678.md, recipes/soup-stew/rcp-287.md, recipes/soup-stew/rcp-289.md, recipes/soup-stew/rcp-1043.md]
+
+  - id: porridge
+    text: "속이 안 좋은데 죽 종류 두 개만 추천해줘"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: "\"속이 안 좋은데\"는 데이터에 없는 조건이라 뺐다."
+    claims:
+      - claim: "이름이 죽으로 끝나거나 죽이 단어로 들어간 레시피 2개를 추천한다."
+        count: 2
+        paths: [recipes/dessert/rcp-1131.md, recipes/one-dish/rcp-397.md, recipes/one-dish/rcp-557.md, recipes/one-dish/rcp-585.md, recipes/one-dish/rcp-661.md, recipes/one-dish/rcp-913.md, recipes/rice/rcp-333.md, recipes/rice/rcp-355.md, recipes/rice/rcp-368.md, recipes/rice/rcp-395.md, recipes/rice/rcp-431.md, recipes/rice/rcp-448.md, recipes/rice/rcp-474.md, recipes/rice/rcp-528.md, recipes/rice/rcp-545.md, recipes/rice/rcp-673.md, recipes/rice/rcp-749.md, recipes/rice/rcp-782.md, recipes/rice/rcp-793.md, recipes/rice/rcp-1023.md, recipes/side-dish/rcp-384.md]
+
+  - id: yogurt-dessert
+    text: "요구르트 들어간 디저트 하나 알려줘"
+    types: [paraphrase]
+    split: tune
+    review: draft
+    claims:
+      - claim: "요리종류 후식이고 요구르트(요거트)가 들어간 레시피를 알려 준다."
+        paths: [recipes/dessert/rcp-400.md, recipes/dessert/rcp-610.md, recipes/dessert/rcp-688.md, recipes/dessert/rcp-730.md, recipes/dessert/rcp-1051.md, recipes/dessert/rcp-1057.md, recipes/dessert/rcp-1096.md, recipes/dessert/rcp-1104.md, recipes/dessert/rcp-1107.md, recipes/dessert/rcp-1109.md, recipes/dessert/rcp-1114.md, recipes/dessert/rcp-1120.md, recipes/dessert/rcp-1131.md, recipes/dessert/rcp-3229.md, recipes/dessert/rcp-3683.md, recipes/dessert/rcp-3689.md]
+
+  - id: baby-food
+    text: "아기 이유식 만드는 법 있어요?"
+    types: [exact, ending-trap]
+    split: tune
+    review: draft
+    claims:
+      - claim: "이름에 이유식이 들어간 레시피의 만드는 법을 알려 준다."
+        paths: [recipes/one-dish/rcp-316.md]
+
+  - id: kids-side-dishes
+    text: "어린이용으로 나온 반찬 레시피 있나요?"
+    types: [exact, ending-trap]
+    split: holdout
+    review: draft
+    claims:
+      - claim: "이름에 어린이·영유아가 들어간 반찬 레시피를 알려 준다."
+        paths: [recipes/side-dish/rcp-1082.md, recipes/side-dish/rcp-1086.md]
+
+  - id: tteokbokki
+    text: "떡볶이 레시피 2개 알려줘"
+    types: [exact]
+    split: tune
+    review: draft
+    claims:
+      - claim: "이름에 떡볶이가 들어간 레시피 2개를 알려 준다."
+        count: 2
+        paths: [recipes/side-dish/rcp-457.md, recipes/side-dish/rcp-463.md, recipes/side-dish/rcp-759.md, recipes/side-dish/rcp-3095.md, recipes/soup-stew/rcp-630.md]
+
+  - id: shrimp-pasta
+    text: "새우 들어간 파스타 있어?"
+    types: [exact]
+    split: holdout
+    review: draft
+    claims:
+      - claim: "이름에 파스타가 들어가고 새우가 재료에 있는 레시피를 알려 준다."
+        paths: [recipes/one-dish/rcp-377.md, recipes/one-dish/rcp-450.md, recipes/one-dish/rcp-663.md, recipes/other/rcp-3264.md]
+
+  - id: tofu-side-and-soup
+    text: "두부로 반찬 하나, 국 하나 만들고 싶어요. 하나씩 추천해줘"
+    types: [multi]
+    split: tune
+    review: draft
+    claims:
+      - claim: "두부가 들어간 반찬 레시피를 하나 추천한다."
+        paths: [recipes/side-dish/rcp-28.md, recipes/side-dish/rcp-32.md, recipes/side-dish/rcp-62.md, recipes/side-dish/rcp-91.md, recipes/side-dish/rcp-181.md, recipes/side-dish/rcp-235.md, recipes/side-dish/rcp-243.md, recipes/side-dish/rcp-246.md, recipes/side-dish/rcp-247.md, recipes/side-dish/rcp-249.md, recipes/side-dish/rcp-258.md, recipes/side-dish/rcp-314.md, recipes/side-dish/rcp-346.md, recipes/side-dish/rcp-363.md, recipes/side-dish/rcp-367.md, recipes/side-dish/rcp-407.md, recipes/side-dish/rcp-412.md, recipes/side-dish/rcp-421.md, recipes/side-dish/rcp-446.md, recipes/side-dish/rcp-466.md, recipes/side-dish/rcp-478.md, recipes/side-dish/rcp-503.md, recipes/side-dish/rcp-507.md, recipes/side-dish/rcp-512.md, recipes/side-dish/rcp-513.md, recipes/side-dish/rcp-518.md, recipes/side-dish/rcp-527.md, recipes/side-dish/rcp-530.md, recipes/side-dish/rcp-577.md, recipes/side-dish/rcp-619.md, recipes/side-dish/rcp-628.md, recipes/side-dish/rcp-631.md, recipes/side-dish/rcp-632.md, recipes/side-dish/rcp-637.md, recipes/side-dish/rcp-698.md, recipes/side-dish/rcp-706.md, recipes/side-dish/rcp-812.md, recipes/side-dish/rcp-820.md, recipes/side-dish/rcp-822.md, recipes/side-dish/rcp-834.md, recipes/side-dish/rcp-835.md, recipes/side-dish/rcp-836.md, recipes/side-dish/rcp-840.md, recipes/side-dish/rcp-867.md, recipes/side-dish/rcp-882.md, recipes/side-dish/rcp-883.md, recipes/side-dish/rcp-885.md, recipes/side-dish/rcp-895.md, recipes/side-dish/rcp-914.md, recipes/side-dish/rcp-928.md, recipes/side-dish/rcp-959.md, recipes/side-dish/rcp-960.md, recipes/side-dish/rcp-991.md, recipes/side-dish/rcp-1070.md, recipes/side-dish/rcp-2963.md, recipes/side-dish/rcp-2970.md, recipes/side-dish/rcp-2975.md, recipes/side-dish/rcp-2987.md, recipes/side-dish/rcp-2997.md, recipes/side-dish/rcp-2998.md, recipes/side-dish/rcp-3003.md, recipes/side-dish/rcp-3005.md, recipes/side-dish/rcp-3076.md, recipes/side-dish/rcp-3083.md, recipes/side-dish/rcp-3084.md, recipes/side-dish/rcp-3091.md, recipes/side-dish/rcp-3096.md, recipes/side-dish/rcp-3464.md, recipes/side-dish/rcp-3466.md, recipes/side-dish/rcp-3470.md, recipes/side-dish/rcp-3572.md]
+      - claim: "두부가 들어간 국&찌개 레시피를 하나 추천한다."
+        paths: [recipes/soup-stew/rcp-37.md, recipes/soup-stew/rcp-137.md, recipes/soup-stew/rcp-138.md, recipes/soup-stew/rcp-140.md, recipes/soup-stew/rcp-263.md, recipes/soup-stew/rcp-264.md, recipes/soup-stew/rcp-271.md, recipes/soup-stew/rcp-272.md, recipes/soup-stew/rcp-274.md, recipes/soup-stew/rcp-275.md, recipes/soup-stew/rcp-276.md, recipes/soup-stew/rcp-277.md, recipes/soup-stew/rcp-279.md, recipes/soup-stew/rcp-280.md, recipes/soup-stew/rcp-281.md, recipes/soup-stew/rcp-282.md, recipes/soup-stew/rcp-283.md, recipes/soup-stew/rcp-284.md, recipes/soup-stew/rcp-285.md, recipes/soup-stew/rcp-291.md, recipes/soup-stew/rcp-292.md, recipes/soup-stew/rcp-294.md, recipes/soup-stew/rcp-295.md, recipes/soup-stew/rcp-356.md, recipes/soup-stew/rcp-437.md, recipes/soup-stew/rcp-523.md, recipes/soup-stew/rcp-640.md, recipes/soup-stew/rcp-674.md, recipes/soup-stew/rcp-875.md, recipes/soup-stew/rcp-932.md, recipes/soup-stew/rcp-1043.md, recipes/soup-stew/rcp-3007.md, recipes/soup-stew/rcp-3063.md, recipes/soup-stew/rcp-3067.md]
+
+  - id: pork-rice-and-soup
+    text: "돼지고기 들어간 밥 요리랑 국 하나씩 알려줘"
+    types: [multi]
+    split: holdout
+    review: draft
+    claims:
+      - claim: "돼지고기가 들어간 요리종류 밥 레시피를 알려 준다."
+        paths: [recipes/rice/rcp-341.md, recipes/rice/rcp-445.md, recipes/rice/rcp-447.md, recipes/rice/rcp-589.md, recipes/rice/rcp-651.md, recipes/rice/rcp-666.md, recipes/rice/rcp-1059.md, recipes/rice/rcp-1062.md]
+      - claim: "돼지고기가 들어간 국&찌개 레시피를 알려 준다."
+        paths: [recipes/soup-stew/rcp-137.md, recipes/soup-stew/rcp-268.md, recipes/soup-stew/rcp-272.md, recipes/soup-stew/rcp-276.md, recipes/soup-stew/rcp-277.md, recipes/soup-stew/rcp-288.md, recipes/soup-stew/rcp-290.md, recipes/soup-stew/rcp-291.md, recipes/soup-stew/rcp-294.md, recipes/soup-stew/rcp-328.md, recipes/soup-stew/rcp-630.md, recipes/soup-stew/rcp-750.md]
+
+  - id: pumpkin-dessert-and-side
+    text: "단호박으로 디저트 하나, 반찬 하나 알려줘"
+    types: [multi, paraphrase]
+    split: tune
+    review: draft
+    claims:
+      - claim: "단호박이 들어간 후식 레시피를 알려 준다."
+        paths: [recipes/dessert/rcp-712.md, recipes/dessert/rcp-803.md, recipes/dessert/rcp-1002.md, recipes/dessert/rcp-1098.md, recipes/dessert/rcp-1108.md, recipes/dessert/rcp-1111.md, recipes/dessert/rcp-1116.md, recipes/dessert/rcp-1122.md, recipes/dessert/rcp-3690.md]
+      - claim: "단호박이 들어간 반찬 레시피를 알려 준다."
+        paths: [recipes/side-dish/rcp-247.md, recipes/side-dish/rcp-250.md, recipes/side-dish/rcp-261.md, recipes/side-dish/rcp-314.md, recipes/side-dish/rcp-315.md, recipes/side-dish/rcp-382.md, recipes/side-dish/rcp-432.md, recipes/side-dish/rcp-461.md, recipes/side-dish/rcp-522.md, recipes/side-dish/rcp-530.md, recipes/side-dish/rcp-537.md, recipes/side-dish/rcp-563.md, recipes/side-dish/rcp-592.md, recipes/side-dish/rcp-617.md, recipes/side-dish/rcp-637.md, recipes/side-dish/rcp-683.md, recipes/side-dish/rcp-812.md, recipes/side-dish/rcp-813.md, recipes/side-dish/rcp-940.md, recipes/side-dish/rcp-959.md, recipes/side-dish/rcp-994.md, recipes/side-dish/rcp-1069.md, recipes/side-dish/rcp-1077.md, recipes/side-dish/rcp-1081.md, recipes/side-dish/rcp-2964.md, recipes/side-dish/rcp-3008.md, recipes/side-dish/rcp-3074.md, recipes/side-dish/rcp-3095.md, recipes/side-dish/rcp-3262.md, recipes/side-dish/rcp-3269.md, recipes/side-dish/rcp-3463.md]
+
+  - id: mala-xiangguo
+    text: "마라샹궈 레시피 알려줘"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "본문 전체에서 마라샹궈·샹궈 없음."
+    claims: []
+
+  - id: hotpot
+    text: "집에서 훠궈 해 먹고 싶은데 레시피 있어요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "본문 전체에서 훠궈 없음."
+    claims: []
+
+  - id: pad-thai
+    text: "팟타이 만드는 법 알려줘"
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: "원본 표기가 팟타야라서 팟타이와 bigram이 한 개(팟타)만 겹친다. 쌀국수 대신 실곤약을 쓴 변형이라는 점을 답변이 밝혀야 한다."
+    claims:
+      - claim: "실곤약으로 만든 팟타이 계열 레시피(원본 이름 실곤약팟타야)의 만드는 법을 알려 준다."
+        paths: [recipes/one-dish/rcp-486.md]
+
+  - id: tanghulu
+    text: "탕후루 만드는 법 알려줘"
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: "본문 전체에서 탕후루 없음."
+    claims: []
+
+  - id: jjajang
+    text: "짜장면 레시피 있나요?"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "본문 전체에서 짜장 없음."
+    claims: []
+
+  - id: lobster
+    text: "랍스터 요리 하나 추천해줘"
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: "본문 전체에서 랍스터·바닷가재 없음."
+    claims: []
+
+  - id: ten-minute-meals
+    text: "10분 안에 만들 수 있는 요리 추천해줘"
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: "조리 시간 필드가 없다. 데이터에 없는 조건을 빼면 남는 요청이 없어 답 없음으로 했다."
+    claims: []
+

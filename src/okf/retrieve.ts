@@ -29,6 +29,17 @@ export function bigrams(text: string): Set<string> {
   return out;
 }
 
+export const QUESTION_ENDING_BIGRAMS = new Set([
+  '나요', '가요', '까요', '어요', '아요', '해요', '예요', '에요', '세요', '니까', '습니', '니다', '하죠', '는지', '은지',
+  '할까', '될까', '을까', '일까', '한가', '인가', '있나', '없나', '되나', '하나', '있어', '있는',
+  '려면', '으려', '으면', '는데', '은데', '인데', '면서', '아도', '어도', '해도', '해서', '어서', '아서', '하고', '다가',
+  '아야', '어야', '해야', '으로', '에서', '에게', '까지', '부터', '보다', '처럼', '이랑', '에는', '에도',
+]);
+
+export function questionBigrams(question: string): string[] {
+  return [...bigrams(question)].filter((b) => !QUESTION_ENDING_BIGRAMS.has(b));
+}
+
 export function bigramCounts(text: string): Map<string, number> {
   const out = new Map<string, number>();
   for (const word of wordsOf(text)) {
@@ -84,13 +95,13 @@ export function searchText(c: Concept, fields: Options['fields']): string {
 
 export function score(question: string, c: Concept, fields: Options['fields']): { score: number; matched: string[] } {
   const doc = bigrams(searchText(c, fields));
-  const matched = [...bigrams(question)].filter((b) => doc.has(b)).sort();
+  const matched = questionBigrams(question).filter((b) => doc.has(b)).sort();
   return { score: matched.length, matched };
 }
 
 export function metaMatches(question: string, c: Concept): string[] {
   const meta = bigrams([c.title, c.tags.join(' ')].join('\n'));
-  return [...bigrams(question)].filter((b) => meta.has(b)).sort();
+  return questionBigrams(question).filter((b) => meta.has(b)).sort();
 }
 
 const isTopic = (c: Concept) => c.type === TOPIC_TYPE;
@@ -199,7 +210,7 @@ export type RankOptions = ScoringOptions & { fields: Fields };
 
 export function rankMatches(bundle: Bundle, question: string, options: RankOptions): Pick[] {
   const index = retrievalIndex(bundle);
-  return scoreEntries(index, [...bigrams(question)], options.fields, options)
+  return scoreEntries(index, questionBigrams(question), options.fields, options)
     .filter((s) => s.matched.length > 0)
     .sort((x, y) => y.base - x.base || x.entry.concept.path.localeCompare(y.entry.concept.path))
     .map((s) => ({
@@ -236,16 +247,16 @@ export function retrieve(bundle: Bundle, question: string, options: Partial<Opti
   const index = retrievalIndex(bundle);
   const byPath = index.byPath;
   const questionWords = wordsOf(question);
-  const questionBigrams = [...bigrams(question)];
+  const questionTerms = questionBigrams(question);
   const stats = index.stats[opt.fields];
   const picks: Pick[] = [];
   const warnings: string[] = [];
 
-  const area = topicArea(questionBigrams, index);
-  const ranked = scoreEntries(index, questionBigrams, opt.fields, { ...opt, scoring })
+  const area = topicArea(questionTerms, index);
+  const ranked = scoreEntries(index, questionTerms, opt.fields, { ...opt, scoring })
     .map(({ entry: { concept: c, meta: metaSet, tagTerms }, matched, base, ratio }) => {
       const useMeta = opt.boostMeta && opt.fields === 'body+meta';
-      const meta = useMeta ? overlap(questionBigrams, metaSet) : [];
+      const meta = useMeta ? overlap(questionTerms, metaSet) : [];
       const tagHits = useMeta && scoring === 'bm25' ? tagTerms.filter((tag) => matchesTag(questionWords, tag)) : [];
       const metaMatched = [...new Set([...meta, ...tagHits])].sort();
       const topic = area.get(c.path);

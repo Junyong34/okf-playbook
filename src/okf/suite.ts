@@ -16,7 +16,7 @@ export type Review = (typeof REVIEWS)[number];
 export const GRADES = ['core', 'support'] as const;
 export type Grade = (typeof GRADES)[number];
 
-export type Claim = { claim: string; paths: string[]; grade: Grade };
+export type Claim = { claim: string; paths: string[]; grade: Grade; count?: number };
 
 export type SuiteQuestion = {
   id: string;
@@ -42,7 +42,7 @@ export type ParsedSuite = { suite: Suite | null; issues: SuiteIssue[] };
 
 const SUITE_KEYS = ['format', 'bundle', 'description', 'questions'];
 const QUESTION_KEYS = ['id', 'text', 'types', 'claims', 'review', 'split', 'group', 'note'];
-const CLAIM_KEYS = ['claim', 'paths', 'grade'];
+const CLAIM_KEYS = ['claim', 'paths', 'grade', 'count'];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -109,7 +109,10 @@ export function parseSuite(text: string): ParsedSuite {
         if (!paths.every(isText)) error(cw, 'paths는 문자열 목록이어야 합니다.');
         if (new Set(paths).size !== paths.length) warn(cw, 'paths에 같은 경로가 두 번 있습니다.');
         if (c.grade !== undefined && !isOneOf(GRADES, c.grade)) error(cw, `grade는 ${GRADES.join(' 또는 ')}이어야 합니다.`);
-        claims.push({ claim: String(c.claim ?? ''), paths: paths.filter(isText), grade: isOneOf(GRADES, c.grade) ? c.grade : 'core' });
+        const countOk = c.count === undefined || (Number.isInteger(c.count) && (c.count as number) >= 1 && (c.count as number) <= paths.length);
+        if (!countOk) error(cw, `count는 1 이상 paths 수(${paths.length}) 이하의 정수여야 합니다.`);
+        const count = countOk && typeof c.count === 'number' && c.count > 1 ? { count: c.count } : {};
+        claims.push({ claim: String(c.claim ?? ''), paths: paths.filter(isText), grade: isOneOf(GRADES, c.grade) ? c.grade : 'core', ...count });
       });
 
     const noAnswer = types.includes('no-answer');

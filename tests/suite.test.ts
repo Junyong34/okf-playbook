@@ -23,6 +23,15 @@ describe('parseSuite', () => {
     assert.deepEqual(suite?.questions[0].claims, [{ claim: '주장', paths: ['policies/returns.md'], grade: 'core' }]);
   });
 
+  test('count는 1보다 클 때만 남기고, 정수가 아니거나 paths 수를 넘으면 오류다', () => {
+    const claimWith = (count: string) => `${header}questions:
+  - {id: a, text: x, types: [exact], review: draft, claims: [{claim: c, paths: [a.md, b.md], count: ${count}}]}
+`;
+    assert.deepEqual(parseSuite(claimWith('2')).suite?.questions[0].claims[0], { claim: 'c', paths: ['a.md', 'b.md'], grade: 'core', count: 2 });
+    assert.deepEqual(parseSuite(claimWith('1')).suite?.questions[0].claims[0], { claim: 'c', paths: ['a.md', 'b.md'], grade: 'core' });
+    for (const bad of ['3', '0', '1.5', 'two']) assert.ok(errorsOf(claimWith(bad)).some((m) => m.includes('count')), bad);
+  });
+
   test('format이 다르면 오류다', () => {
     assert.ok(errorsOf('format: other\nbundle: b\nquestions: []\n').some((m) => m.includes('format')));
   });

@@ -26,11 +26,13 @@ questions:
       - claim: 매직배송 상품은 결제완료 단계에서 배송시간을 바꿀 수 있다.
         paths: [faqs/purchase/faq-232.md, faqs/purchase/faq-249.md]
         grade: core               # 선택. core(기본) 또는 support
+        count: 2                  # 선택. 서로 다른 paths를 몇 개 골라야 찾은 것인가(기본 1)
 ```
 
 ## 필드의 뜻
 
 - **`claims`**: 질문에 답하려면 필요한 주장 목록이다. 기대 근거를 경로가 아니라 주장 단위로 적는다. 주장 하나를 받치는 개념이 여럿이면 `paths`에 모두 적고, 그중 하나만 고르면 그 주장의 근거를 찾은 것으로 센다.
+- **`count`**: "레시피 2개 추천해줘"처럼 개수를 요구하는 주장에 쓴다. `paths`는 조건을 만족하는 정답 후보 전체이고, 그중 서로 다른 개념을 `count`개 이상 골라야 그 주장을 찾은 것으로 센다. 1 이상 `paths` 수 이하의 정수다. 상한(`--max`, 기본 3)보다 크면 찾을 수 없다.
 - **`grade`**: `core`는 답의 중심 주장, `support`는 있으면 좋은 보조 주장이다. nDCG 이득값은 채점 쪽에서 정한다(예: core 1.0, support 0.5).
 - **`types`**: 질문 유형이다. 하나 이상 적고 여러 개를 함께 적을 수 있다.
   - `exact`: 번들의 표현과 같은 키워드나 고유명사로 묻는다.
@@ -46,6 +48,8 @@ questions:
 
 - `knowledge.yaml`: `src/okf/compare.ts`의 `QUESTIONS` 여덟 문항. 기대 경로는 그대로 옮겼고 주장 문장·유형·grade는 초안이다. 개념이 4개뿐이라 회귀 확인에 쓴다.
 - `sample_mart_faq.yaml`: 하이브리드 검색 실험용 30문항(tune 21, holdout 9). 정답은 FAQ 본문을 읽고 정한 초안이다.
+- `hf_faq.yaml`: 한국주택금융공사 FAQ 평가셋 36문항(tune 25, holdout 11, 모두 draft). 본문을 보지 않은 모델(`codex/gpt-6.2-sol`, medium)이 질문 초안을 쓰고 검색기 없이 grep으로 정답을 확인했다.
+- `recipe_db.yaml`: 식약처 조리식품 레시피 DB 평가셋 38문항(tune 26, holdout 12, 답 없음 6, 모두 draft). "아기가 먹을 수 있는 계란반찬 2개 추천해줘"처럼 사용자 말투의 추천·조건형 질문이다. 정답은 검색기 없이 요리종류·조리방법·재료·영양성분을 스크립트로 걸러 정했고(`.scratch/recipe-eval-rewrite/`), 데이터에 없는 조건(아기, 다이어트 등)은 정답 조건에서 빼고 `note`에 적었다. 수치·영양을 묻는 사실 확인형 이전 판(40문항)은 `.scratch/recipe-eval-rewrite/recipe_db.facts-v1.yaml`에 있다.
 
 ## 채점
 

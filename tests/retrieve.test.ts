@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBundle } from '../src/okf/load.ts';
 import { DEFAULT_MIN_SCORE, DEFAULT_OPTIONS } from '../src/okf/search-settings.ts';
-import { bigramCounts, bigrams, type Options, idf, rankMatches, readConcepts, retrieve, score } from '../src/okf/retrieve.ts';
+import { bigramCounts, bigrams, type Options, idf, questionBigrams, rankMatches, readConcepts, retrieve, score } from '../src/okf/retrieve.ts';
 import type { Bundle } from '../src/okf/types.ts';
 
 const bundle = (files: Record<string, string>): Bundle => new Map(Object.entries(files));
@@ -22,6 +22,16 @@ describe('R1단계 제공 함수 확인 (이미 통과)', () => {
   test('readConcepts: index.md는 빼고, frontmatter를 읽을 수 없거나 type이 없는 파일은 건너뛴다', () => {
     const cs = readConcepts(bundle({ 'index.md': '# 목차', 'a.md': doc('Policy', '본문'), 'b.md': '---\ntags:[x]\n---\n', 'c.md': '# 제목만' }));
     assert.deepEqual(cs.map((c) => c.path), ['a.md']);
+  });
+});
+
+describe('질문 어미·조사 bigram 제외 (docs/adr/0004-retrieval-prompt-citation-check.md)', () => {
+  test('questionBigrams는 질문 끝 어미와 조사 bigram을 빼고 내용 bigram을 남긴다', () => {
+    assert.deepEqual(questionBigrams('보증서 받으려면 공사에 가야 하나요?'), ['보증', '증서', '받으', '공사', '사에', '가야']);
+  });
+  test('개념 쪽 bigram은 그대로라 같은 글자가 본문에 있어도 어미로는 점수를 얻지 않는다', () => {
+    const b = bundle({ 'a.md': doc('FAQ', '보증서를 받으려면 은행에서 신청하나요'), 'b.md': doc('FAQ', '전입 신고') });
+    assert.deepEqual(rankMatches(b, '전입 하려면 해야 하나요', { scoring: 'bm25', fields: 'body' }).map((p) => p.path), ['b.md']);
   });
 });
 

@@ -1,0 +1,382 @@
+format: okf-eval-suite/1
+bundle: bundles/hf_faq
+description: >-
+  codex/gpt-6.2-sol (medium)이 2026-11-27에 작성했다. FAQ 본문을 읽기 전에
+  카테고리명으로 질문 초안 50개를 확정한 뒤 grep(rg)과 FAQ 본문 대조로 근거를 확인했다.
+  최종 36문항을 tune 25문항과 holdout 11문항으로 나눴다.
+questions:
+  - id: mortgage-early-repayment
+    text: 보금자리론 받았다가 여유 돈 생기면 일찍 갚아도 돼요? 수수료가 붙나요?
+    types: [multi]
+    split: tune
+    review: draft
+    note: 중도상환·조기상환·일부 상환을 rg로 찾아 대조. 수수료율은 248의 실행 시점별 안내를 기준으로 삼음.
+    claims:
+      - claim: u-보금자리론 잔액은 만기 전에 일부 또는 전부 상환할 수 있다.
+        paths: [faqs/bogeumjari/faq-229.md]
+      - claim: 면제 대상이 아니라면 실행 후 3년 안에 일찍 갚을 때 남은 기간에 비례해 중도상환수수료가 붙는다.
+        paths: [faqs/bogeumjari/faq-127.md, faqs/bogeumjari/faq-240.md, faqs/bogeumjari/faq-248.md]
+      - claim: 대출 실행 시점에 따라 중도상환수수료율이 다르다.
+        paths: [faqs/bogeumjari/faq-248.md]
+      - claim: 특례보금자리론은 조기상환수수료가 면제된다.
+        paths: [faqs/bogeumjari/faq-127.md, faqs/bogeumjari/faq-200.md, faqs/bogeumjari/faq-248.md]
+
+  - id: mortgage-repayment-methods
+    text: 보금자리론 상환 방법에는 뭐가 있어요?
+    types: [exact]
+    split: tune
+    review: draft
+    note: 상환방식·균등분할상환을 rg로 찾아 세 방식이 함께 설명된 본문 확인.
+    claims:
+      - claim: 상환 방법은 원리금균등분할상환, 원금균등분할상환(체감식), 체증식분할상환이다.
+        paths: [faqs/bogeumjari/faq-178.md]
+
+  - id: mortgage-fixed-rate
+    text: 보금자리론 이자는 처음 정한 대로 끝까지 가나요?
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: 만기까지·고정금리를 rg로 찾아 실행 후 금리 설명을 대조.
+    claims:
+      - claim: 보금자리론은 대출 실행 시 적용한 금리가 만기까지 고정된다.
+        paths: [faqs/bogeumjari/faq-122.md, faqs/bogeumjari/faq-127.md, faqs/bogeumjari/faq-132.md]
+
+  - id: mortgage-moving-with-existing-home
+    text: 집이 하나 있는데 이사할 집을 사면서 보금자리론을 받을 수 있을까요?
+    types: [multi]
+    split: tune
+    review: draft
+    note: 일시적 2주택·기존주택 처분을 rg로 찾아 구입용도와 처분기한 대조.
+    claims:
+      - claim: 기존 집 한 채를 보유한 사람이 이사할 집을 사는 경우 기존 집을 처분하는 조건으로 구입용도 보금자리론을 이용할 수 있다.
+        paths: [faqs/bogeumjari/faq-004.md, faqs/bogeumjari/faq-097.md, faqs/bogeumjari/faq-164.md]
+      - claim: 기존 집의 일반 처분기한은 대출 실행일로부터 3년이다.
+        paths: [faqs/bogeumjari/faq-004.md, faqs/bogeumjari/faq-097.md, faqs/bogeumjari/faq-164.md]
+
+  - id: mortgage-spouse-income
+    text: 부부 중 저만 일하는데 보금자리론 심사할 때 배우자 소득도 확인해요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 배우자 소득·증빙소득을 rg로 찾아 소득 산정 본문 대조.
+    claims:
+      - claim: 2023년 9월 27일 신청 접수분부터 배우자 소득은 필수 합산 대상이다. 배우자에게 소득이 없다면 합산할 배우자 소득은 없다.
+        paths: [faqs/bogeumjari/faq-142.md]
+
+  - id: mortgage-application-steps
+    text: 보금자리론은 어디서 신청하고, 신청한 다음에 뭘 해야 하죠?
+    types: [multi]
+    split: tune
+    review: draft
+    note: 신청방법·인터넷 신청·콜센터를 rg로 찾아 신청 채널과 이후 절차를 대조.
+    claims:
+      - claim: 공사 홈페이지에서 보금자리론을 신청할 수 있다.
+        paths: [faqs/bogeumjari/faq-011.md, faqs/bogeumjari/faq-145.md, faqs/bogeumjari/faq-209.md]
+      - claim: 신청 후 전화 상담으로 절차를 안내받고, 심사와 승인 후 은행에서 대출을 실행한다.
+        paths: [faqs/bogeumjari/faq-011.md, faqs/bogeumjari/faq-145.md]
+
+  - id: mortgage-officetel
+    text: 보금자리론으로 오피스텔을 살 수 있나요?
+    types: [exact, ending-trap]
+    split: holdout
+    review: draft
+    note: 오피스텔을 rg로 찾아 일반 상품의 대상주택과 피해자용 예외를 대조.
+    claims:
+      - claim: 일반 보금자리론의 대상주택에는 주거용 오피스텔이 포함되지 않는다.
+        paths: [faqs/bogeumjari/faq-273.md]
+      - claim: 전세사기피해자 보금자리론은 주거목적을 확인한 오피스텔을 구입용도로 취급할 수 있다.
+        paths: [faqs/fraud-victim-loan/faq-254.md]
+        grade: support
+
+  - id: mortgage-move-in
+    text: 보금자리론 받으려면 꼭 제가 그 집에 들어가 살아야 하나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 전입·전입유지를 rg로 찾아 118의 과거 폐지 안내와 125의 2025년 적용 조건을 대조.
+    claims:
+      - claim: 2025년 6월 28일 이후 매매계약을 체결하거나 계약금을 납부한 수도권·규제지역 구입용도 건은 실행 후 6개월 안에 담보주택에 전입해야 하며, 별도 전입유지요건은 없다.
+        paths: [faqs/bogeumjari/faq-125.md]
+
+  - id: mortgage-update-phone
+    text: 보금자리론을 쓰는 중에 전화번호가 바뀌었어요. 어디서 고치면 되죠?
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: 전화번호·연락처와 변경·수정 조합을 rg로 찾아 보금자리론 이용 중 연락처 수정 절차를 확인했으나 근거 없음.
+    claims: []
+
+  - id: mortgage-application-cancellation
+    text: 보금자리론을 신청했다가 집 계약이 깨지면 신청을 취소할 수 있나요?
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: 신청·접수와 취소·철회 조합을 rg로 찾고 121의 대출계약 철회 절차를 대조. 집 계약이 깨졌을 때 대출 신청 단계의 취소 방법은 근거 없음.
+    claims: []
+
+  - id: pension-couple-age
+    text: 주택연금은 부부 둘 다 나이가 차야 신청할 수 있나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 연령·55세·60세를 rg로 대조. 이용자격 FAQ 035를 기준으로 삼았으며 개요 FAQ 036에는 60세가 남아 있음.
+    claims:
+      - claim: 부부 둘 다 연령 요건을 충족할 필요는 없으며, 주택소유자나 배우자 중 한 사람이 만 55세 이상이면 연령 요건을 충족한다.
+        paths: [faqs/pension/faq-035.md]
+
+  - id: pension-spousal-continuation
+    text: 주택연금 받다가 제가 먼저 죽으면 배우자는 계속 받을 수 있어요?
+    types: [multi]
+    group: pension-spousal-continuation
+    split: holdout
+    review: draft
+    note: 사망·채무인수·자동승계를 rg로 찾아 근저당 방식 중복 FAQ와 신탁 방식 본문을 대조.
+    claims:
+      - claim: 가입자가 사망하면 배우자가 6개월 안에 채무인수를 마쳐 주택연금을 이어 받을 수 있다.
+        paths: [faqs/pension/faq-023.md, faqs/pension/faq-079.md, faqs/pension-trust/faq-089.md]
+      - claim: 근저당 방식에서 채무를 인수하려는 배우자는 상속인 동의를 받아 주택 소유권을 전부 이전받아야 한다.
+        paths: [faqs/pension/faq-023.md, faqs/pension/faq-079.md]
+      - claim: 신탁 방식의 배우자는 주택 상속등기 없이 채무인수로 연금수급권과 거주·수익권을 승계할 수 있다.
+        paths: [faqs/pension-trust/faq-089.md]
+
+  - id: pension-heirs-shortfall
+    text: 집값보다 연금으로 받은 돈이 많으면 자녀가 차액을 갚아야 해요?
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: 부족분·상속인·주택가격 범위를 rg로 찾아 같은 정산 원칙을 설명한 본문 대조.
+    claims:
+      - claim: 주택연금 대출잔액이 담보주택 가격을 넘더라도 나머지 차액을 자녀 등 상속인에게 청구하지 않는다.
+        paths: [faqs/pension/faq-023.md, faqs/pension/faq-036.md, faqs/pension/faq-079.md]
+
+  - id: pension-moving
+    text: 주택연금 가입하고 다른 집으로 이사할 수 있나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 담보주택 변경·이사를 rg로 찾아 승인과 신규주택 조건 확인.
+    claims:
+      - claim: 공사의 담보주택 변경 승인을 받으면 이사할 수 있다. 새 집은 승인일 기준 공시가격 등이 12억 원 이하이거나 기존 집의 공시가격 등 이하여야 하며, 담보주택 유형 간 변경은 제한된다.
+        paths: [faqs/pension/faq-010.md]
+
+  - id: pension-rejoin-same-home
+    text: 받던 주택연금을 중간에 그만뒀다가 같은 집으로 다시 가입할 수 있나요?
+    types: [paraphrase]
+    split: holdout
+    review: draft
+    note: 재가입·3년 동안을 rg로 찾아 동일 주택 제한과 예외 확인.
+    claims:
+      - claim: 중도 해지 후 동일 주택으로는 원칙적으로 3년간 재가입할 수 없지만, 재가입 때 평가액이 직전 가입 때 평가액에 당시 연금모형의 주택가격상승률을 적용한 금액 이하면 재가입할 수 있다.
+        paths: [faqs/pension/faq-029.md]
+
+  - id: pension-nursing-home
+    text: 주택연금을 받다가 요양원에 들어가면 연금이 끊기나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 요양시설·불가피한 경우를 rg로 찾아 실거주 예외와 인정 절차 대조.
+    claims:
+      - claim: 요양원 입소는 실거주 예외로 인정될 수 있다. 공사가 불가피한 사유로 인정하면 연금을 계속 받을 수 있으며, 주소를 옮길 때는 공사 승인이 필요하다.
+        paths: [faqs/pension/faq-085.md]
+
+  - id: pension-child-co-ownership
+    text: 집을 자녀와 공동으로 갖고 있는데 주택연금이 될까요?
+    types: [ending-trap]
+    split: tune
+    review: draft
+    note: 자녀 소유·공동소유·제3자 소유를 rg로 찾아 신청인 단독 또는 부부 공동명의 기준 확인.
+    claims:
+      - claim: 본인 단독 소유 또는 부부 공동소유 주택만 가입할 수 있어 자녀와 공동소유한 주택은 가입할 수 없다.
+        paths: [faqs/pension/faq-031.md]
+
+  - id: pension-title-ownership
+    text: 주택연금을 받으면 집주인이 공사로 바뀌나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 소유권 이전·저당권방식을 rg로 찾아 담보 설정과 신탁등기의 차이 확인.
+    claims:
+      - claim: 공사로 소유권 명의가 이전되는 것은 신탁 방식이며, 가입자는 주택에 거주하고 사용하거나 수익을 얻을 권리를 유지한다.
+        paths: [faqs/pension-trust/faq-075.md, faqs/pension-trust/faq-082.md]
+
+  - id: trust-residual-assets
+    text: 신탁방식 주택연금은 남은 재산을 제가 지정한 사람에게 줄 수 있나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 귀속권리자·잔여재산을 rg로 찾아 신탁 종료 시 수령인 대조.
+    claims:
+      - claim: 가입자와 배우자가 모두 사망한 뒤 연금대출을 상환하고 남은 신탁재산은 신탁계약의 귀속권리자가 받는다.
+        paths: [faqs/pension-trust/faq-054.md, faqs/pension-trust/faq-075.md, faqs/pension-trust/faq-089.md]
+
+  - id: trust-rent-part-of-home
+    text: 신탁방식 주택연금에 가입하고 집 일부를 세 놓을 수 있나요?
+    types: [paraphrase, ending-trap]
+    split: tune
+    review: draft
+    note: 유휴공간·임대차계약을 rg로 찾아 공사 동의 절차 확인.
+    claims:
+      - claim: 신탁주택의 빈 공간은 세를 놓을 수 있으며, 가입자가 계약을 맺고 공사의 동의를 받아야 한다.
+        paths: [faqs/pension-trust/faq-081.md]
+
+  - id: trust-spouse-heir-consent
+    text: 신탁방식 주택연금은 배우자가 이어받을 때 자녀 동의가 필요한가요?
+    types: [exact]
+    group: pension-spousal-continuation
+    split: holdout
+    review: draft
+    note: 상속인 동의·자동승계를 rg로 찾아 신탁 방식 예외를 대조.
+    claims:
+      - claim: 신탁 방식에서는 자녀 등 상속인의 동의로 주택 소유권을 이전받는 절차 없이 배우자가 주택연금 채무를 인수해 연금을 승계한다.
+        paths: [faqs/pension/faq-023.md, faqs/pension/faq-079.md, faqs/pension-trust/faq-089.md]
+
+  - id: loan-guarantee-application-office
+    text: 전세자금보증은 공사에 직접 가서 신청해야 하나요?
+    types: [exact]
+    split: tune
+    review: draft
+    note: 공사 방문·은행 보증신청을 rg로 찾아 전세자금보증 접수처 대조.
+    claims:
+      - claim: 일반 전세자금보증은 대출을 신청하는 은행에서 함께 신청하므로 공사에 따로 방문할 필요가 없다.
+        paths: [faqs/guarantee/faq-203.md, faqs/guarantee/faq-239.md, faqs/guarantee/faq-256.md]
+
+  - id: loan-guarantee-fee-timing
+    text: 전세대출을 받을 때 보증료도 내나요? 한꺼번에 내야 하나요?
+    types: [exact]
+    split: tune
+    review: draft
+    note: 보증료·선납을 rg로 찾아 납부 시점과 일괄 선납 조건 확인.
+    claims:
+      - claim: 보증료는 대출 실행 때 1년분 선납이 원칙이다. 보증기한까지 전부 선납할 수도 있으며 1년 초과분에는 현가할인이 적용된다.
+        paths: [faqs/guarantee/faq-177.md]
+
+  - id: loan-guarantee-renewal
+    text: 전세계약 연장할 때 보증도 다시 신청해야 하나요?
+    types: [ending-trap]
+    split: tune
+    review: draft
+    note: 갱신일·기한연장을 rg로 찾아 신규 갱신 계약의 신청과 기존 보증 연장 사례를 대조.
+    claims:
+      - claim: 전세계약을 갱신해도 기존 전세자금보증은 은행에서 기한연장을 받아 계속 이용할 수 있다. 연장 가능 여부는 보증 조건에 따라 달라진다.
+        paths: [faqs/guarantee/faq-184.md, faqs/guarantee/faq-188.md, faqs/guarantee/faq-204.md]
+
+  - id: loan-guarantee-low-credit-score
+    text: 신용점수가 낮아도 전세대출 보증을 받을 수 있어요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: CSS·신용평가·보증거절등급을 rg로 찾아 개인보증과 거절코드 본문 대조.
+    claims:
+      - claim: 일반 전세자금보증은 공사 개인신용평가(CSS) 결과가 보증거절등급이면 이용할 수 없다.
+        paths: [faqs/guarantee/faq-169.md, faqs/guarantee-refusal/faq-043.md]
+
+  - id: loan-guarantee-foreign-applicant
+    text: 외국인도 전세자금보증을 신청할 수 있나요?
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: 외국인·국적·대한민국 국민을 rg로 찾아 전세자금보증 자격 본문과 전세지킴보증 자격을 구분. 전세자금보증의 외국인 신청 근거 없음.
+    claims: []
+
+  - id: deposit-guarantee-application-office
+    text: 전세지킴보증 신청은 어디에서 하나요?
+    types: [exact]
+    split: holdout
+    review: draft
+    note: 전세지킴보증 가입·위탁 은행을 rg로 찾아 접수처 확인.
+    claims:
+      - claim: 전세지킴보증은 공사와 협약한 위탁은행에서 신청한다.
+        paths: [faqs/jeonse-guard/faq-070.md]
+
+  - id: deposit-guarantee-application-deadline
+    text: 전세 계약하고 시간이 꽤 지났는데 전세지킴보증에 지금 가입할 수 있나요?
+    types: [no-answer]
+    split: holdout
+    review: draft
+    note: 절반·신청기한·잔금을 rg로 찾고 060과 245의 계약 요건을 대조. 계약 후 경과 기간에 따른 전세지킴보증 접수기한은 근거 없음.
+    claims: []
+
+  - id: deposit-guarantee-landlord-consent
+    text: 전세지킴보증 가입하려면 집주인 동의가 필요한가요?
+    types: [exact]
+    split: tune
+    review: draft
+    note: 임대인 동의·날인을 rg로 찾아 동의 필요 여부와 주택별 제출서류 확인.
+    claims:
+      - claim: 전세지킴보증 가입에 집주인 동의는 필수가 아니다. 다만 단독·다가구 주택은 집주인이나 공인중개업자가 날인한 선순위 임대차보증금 확인서가 필요하다.
+        paths: [faqs/jeonse-guard/faq-208.md]
+
+  - id: deposit-and-loan-guarantees-difference
+    text: 전세지킴보증이랑 전세자금보증은 어떤 차이가 있어요?
+    types: [exact, multi]
+    split: tune
+    review: draft
+    note: 전세대출·보증금 반환을 rg로 찾아 두 보증이 보호하는 대상을 대조.
+    claims:
+      - claim: 전세자금보증은 세입자가 은행에서 전세대출을 받을 수 있도록 대출을 신용보증하는 제도다.
+        paths: [faqs/guarantee/faq-203.md, faqs/guarantee/faq-242.md, faqs/guarantee/faq-257.md]
+      - claim: 전세지킴보증은 집주인이 돌려줘야 하는 전세보증금의 반환을 약관 범위에서 보증한다.
+        paths: [faqs/jeonse-guard/faq-213.md]
+
+  - id: homepage-forgot-password
+    text: 홈페이지 로그인 비밀번호를 잊어버렸는데 어떻게 찾나요?
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: 비밀번호·암호·계정·로그인을 rg로 찾아 인증서 암호 설정과 계정 잠김 안내를 대조. 로그인 비밀번호 찾기 절차는 근거 없음.
+    claims: []
+
+  - id: homepage-login-without-joint-certificate
+    text: 공동인증서 없이 홈페이지에 로그인할 수 있나요?
+    types: [exact]
+    split: tune
+    review: draft
+    note: 공동인증서·금융인증서·로그인을 rg로 찾아 인증서 등록 안내와 상품 신청 안내를 대조.
+    claims:
+      - claim: 공사 인터넷금융서비스의 인증서 등록에는 공동인증서 외에 금융인증서도 쓸 수 있다.
+        paths: [faqs/homepage/faq-174.md]
+
+  - id: credit-recovery-installments
+    text: 공사에 빚이 넘어갔다는데 분할해서 갚을 수 있나요?
+    types: [paraphrase]
+    split: tune
+    review: draft
+    note: 분할상환·분할상환약정을 rg로 찾아 대상이 명시된 사례를 확인.
+    claims:
+      - claim: 공사로 넘어온 채무 중 학자금 미수채권은 분할상환할 수 있으며, 홈페이지나 앱에서 채무조정을 신청한다.
+        paths: [faqs/credit-recovery/faq-217.md]
+      - claim: 전세사기 피해주택을 담보로 보금자리론을 쓰면서 공사가 대신 상환한 전세대출금은, 공사의 대위변제 후 6개월 이내에 분할상환약정을 체결해 정상 이행하면 된다.
+        paths: [faqs/bogeumjari/faq-103.md]
+        grade: support
+
+  - id: fraud-victim-buy-auctioned-home
+    text: 전세사기 피해자로 인정받았는데 경매에서 그 집을 사도 보금자리론이 나오나요?
+    types: [ending-trap]
+    split: holdout
+    review: draft
+    note: 경매·낙찰·매각대금을 rg로 찾아 경매 취득 가능 근거와 피해자 상품의 적용 사례를 대조.
+    claims:
+      - claim: 경매로 낙찰받은 피해주택도 전세사기피해자 보금자리론의 구입용도로 신청할 수 있다.
+        paths: [faqs/bogeumjari/faq-090.md, faqs/bogeumjari/faq-100.md, faqs/bogeumjari/faq-103.md]
+
+  - id: fraud-victim-required-documents
+    text: 전세사기피해자 보금자리론은 무슨 서류를 내야 해요?
+    types: [multi]
+    split: holdout
+    review: draft
+    note: 피해자등 결정문·낙찰증빙서류·제출서류를 rg로 찾아 공통서류와 피해자 확인서류를 대조.
+    claims:
+      - claim: 일반 신청 공통서류에는 부동산 등기서류, 매매계약서, 인감증명서, 주민등록등본과 신분증 등이 포함되며 소득서류는 소득 유형에 따라 다르다.
+        paths: [faqs/bogeumjari/faq-165.md]
+      - claim: 전세사기피해자 여부는 전세사기피해자등 결정문 등으로 확인한다.
+        paths: [faqs/bogeumjari/faq-100.md]
+      - claim: 피해주택을 경매나 공매로 취득했다면 경락허가서나 매각결정통지서 같은 낙찰 증빙이 필요하다.
+        paths: [faqs/bogeumjari/faq-100.md, faqs/bogeumjari/faq-112.md]
+
+  - id: homepage-download-submitted-files
+    text: 홈페이지에서 제가 올린 서류를 한꺼번에 내려받을 수 있어요?
+    types: [no-answer]
+    split: tune
+    review: draft
+    note: 다운로드·일괄·내려받기를 rg로 검색하고 한글명 첨부파일 FAQ를 확인. 제출 서류 일괄 다운로드 근거 없음.
+    claims: []

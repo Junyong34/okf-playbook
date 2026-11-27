@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleGroup } from '@astryxdesign/core/Collapsible';
 import { Grid } from '@astryxdesign/core/Grid';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
-import { outcomeOf, type QuestionScore } from '@okf/evaluate.ts';
+import { claimFound, claimHits, outcomeOf, type QuestionScore } from '@okf/evaluate.ts';
 import { formatScore } from '@okf/retrieve.ts';
 import { useBundles } from '@/features/bundles/BundleContext.ts';
 import { OUTCOME_BADGE, SCOPE_LABEL } from '../format.ts';
@@ -44,23 +44,32 @@ function Picks({ score }: { score: QuestionScore }) {
   );
 }
 
+const MAX_LISTED_PATHS = 10;
+
 function Claims({ score }: { score: QuestionScore }) {
   if (score.question.claims.length === 0) return <Text type="supporting" color="secondary">번들에 답이 없음 (0개를 골라야 성공)</Text>;
   const picked = new Set(score.picks.map((p) => p.path));
   return (
     <VStack gap={2}>
-      {score.question.claims.map((c, i) => (
-        <VStack key={i} gap={1}>
-          <HStack gap={1} vAlign="center" wrap="wrap">
-            <Badge variant={c.paths.some((p) => picked.has(p)) ? 'success' : 'error'} label={c.paths.some((p) => picked.has(p)) ? '찾음' : '못 찾음'} />
-            {c.grade === 'support' && <Badge variant="neutral" label="보조" />}
-            <Text type="label">{c.claim}</Text>
-          </HStack>
-          {c.paths.map((p) => (
-            <PathLine key={p} path={p} mark={picked.has(p) ? 'hit' : 'miss'} />
-          ))}
-        </VStack>
-      ))}
+      {score.question.claims.map((c, i) => {
+        const found = claimFound(c, picked);
+        const shown = c.paths.length > MAX_LISTED_PATHS ? c.paths.filter((p) => picked.has(p)) : c.paths;
+        const hidden = c.paths.length - shown.length;
+        return (
+          <VStack key={i} gap={1}>
+            <HStack gap={1} vAlign="center" wrap="wrap">
+              <Badge variant={found ? 'success' : 'error'} label={found ? '찾음' : '못 찾음'} />
+              {c.count !== undefined && <Badge variant="neutral" label={`${claimHits(c, picked)}/${c.count}개`} />}
+              {c.grade === 'support' && <Badge variant="neutral" label="보조" />}
+              <Text type="label">{c.claim}</Text>
+            </HStack>
+            {shown.map((p) => (
+              <PathLine key={p} path={p} mark={picked.has(p) ? 'hit' : 'miss'} />
+            ))}
+            {hidden > 0 && <Text type="supporting" color="secondary">{`정답 후보 ${hidden}개 더 있음`}</Text>}
+          </VStack>
+        );
+      })}
     </VStack>
   );
 }

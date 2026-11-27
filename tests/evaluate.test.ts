@@ -16,6 +16,13 @@ describe('scoreQuestion', () => {
     assert.deepEqual(s.extra, ['x.md']);
   });
 
+  test('count가 있으면 서로 다른 정답 경로를 그 수만큼 골라야 찾은 것으로 센다', () => {
+    const claim = { claim: 'c', paths: ['a.md', 'b.md', 'c.md'], grade: 'core' as const, count: 2 };
+    assert.equal(scoreQuestion(q([claim]), [k('a.md'), k('x.md')]).complete, false);
+    assert.equal(scoreQuestion(q([claim]), [k('a.md'), k('x.md')]).claimsFound, 0);
+    assert.equal(scoreQuestion(q([claim]), [k('c.md'), k('a.md')]).complete, true);
+  });
+
   test('support 주장을 못 찾아도 core를 모두 찾으면 완전 회수다', () => {
     const s = scoreQuestion(
       q([

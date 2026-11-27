@@ -49,6 +49,7 @@ okf-playbook/
 │   ├── okf-v0.3-migration/    # v0.3 마이그레이션 스펙 (spec.md: 결정 사항과 하지 않을 일)
 │   ├── okf-web-ui/            # 웹 화면(상담·디버깅·그래프) 스펙과 이슈(issues/01: 큰 번들 그래프 배치가 느림)
 │   ├── retrieval-generalization/ # 번들이 바뀌어도 검색이 잘 되는지 재는 체계(0단계) 스펙과 이슈
+│   ├── recipe-eval-rewrite/   # 레시피 평가셋을 추천·조건형 질문으로 바꾼 기록 (정답 생성 스크립트, 이전 판 백업)
 │   └── comment-cleanup/       # 주석 정리 기록과 우회 구현 이슈
 ├── source/                    # OKF로 변환하기 전 데이터·출처 기록 (원본 파일은 번들 references/에만 한 벌 둔다)
 │   ├── sample-faq.json       # FAQ 테스트 샘플
@@ -108,7 +109,7 @@ okf-playbook/
 │   ├── trace.ts                   # 개념의 출처를 원문까지 따라가기 (pnpm trace policies/returns.md)
 │   └── graph.ts                   # 번들 그래프 출력 (pnpm graph [--mermaid])
 ├── answers/                   # 질문별 모델 답변 (q1.txt ~ q6.txt 자리, 현재 q4.txt만 있음. 저장 방법은 answers/README.md)
-├── evals/                     # 번들별 평가셋 YAML (knowledge.yaml, sample_mart_faq.yaml). 형식은 evals/README.md
+├── evals/                     # 번들별 평가셋 YAML (knowledge.yaml, sample_mart_faq.yaml, hf_faq.yaml, recipe_db.yaml). 형식은 evals/README.md
 ├── evaluation.md              # 질문별 검색·답변 평가표 (4~9회차에 채움)
 ├── package.json · tsconfig.json  # Node 22.18+ TS 직접 실행, yaml 패키지
 ├── .env.example               # 로컬 Express용 ANTHROPIC_API_KEY, 레시피 원본 받기용 FOODSAFETY_API_KEY 예시 (값 없이 이름만, .env로 복사)
