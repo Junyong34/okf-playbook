@@ -1,5 +1,5 @@
-import type { Bundle } from '@okf/types.ts';
-import { bundleVersion, frontmatterData, isBlank, readBundleFile } from '@okf/concept.ts';
+import type { Bundle } from './types.ts';
+import { bundleVersion, frontmatterData, isBlank, readBundleFile } from './concept.ts';
 
 export type BundleMeta = { okfVersion: string; title: string; description: string };
 

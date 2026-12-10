@@ -1,5 +1,6 @@
 import type { VoiceGuide } from '@okf/request.ts';
 import vocAnswerGuide from '../../../docs/voc-answer-guide.md?raw';
+import { HF_FAQ_ANSWER_FORMAT, RECIPE_ANSWER_FORMAT } from './answerFormats.ts';
 
 export const BUNDLES_DIR = 'bundles';
 
@@ -14,6 +15,7 @@ export const BUNDLE_ASSET_KEYS: string[] = Object.keys(
 
 export type BundleSettings = {
   sampleQuestions?: string[];
+  answerFormat?: string;
   voice?: VoiceGuide | null;
 };
 
@@ -33,5 +35,12 @@ export const BUNDLE_SETTINGS: Record<string, BundleSettings> = {
       '오늘 적립한 포인트를 오늘 바로 쓸 수 있나요?',
       '쿠폰을 쓰고 결제를 취소했는데 환불 금액이 달라요.',
     ],
+  },
+  hf_faq: {
+    answerFormat: HF_FAQ_ANSWER_FORMAT,
+  },
+  recipe_db: {
+    answerFormat: RECIPE_ANSWER_FORMAT,
+    voice: null,
   },
 };

@@ -18,13 +18,16 @@ okf-playbook/
 ├── GLOSSARY.md                # 용어집 (개념·메타 필드·인용 등 정한 말과 피할 말)
 ├── docs/                      # 학습 계획과 기록
 │   ├── README.md
-│   ├── adr/                   # 결정 기록. 코드 주석 대신 여기 적는다 (0001 주제 허브 검색, 0002 검증 규칙 코드, 0003 명세 해석, 0004 검색·인용 검사, 0005 웹 생성·상태, 0006 웹 플랫폼 제약)
+│   ├── adr/                   # 결정 기록. 코드 주석 대신 여기 적는다 (0001 주제 허브 검색, 0002 검증 규칙 코드, 0003 명세 해석, 0004 검색·인용 검사, 0005 웹 생성·상태, 0006 웹 플랫폼 제약, 0007 탐색 방식·캐싱·도구 루프)
 │   ├── agents/                # 에이전트 스킬 설정 (이슈 트래커, 라벨, 도메인 문서 규칙)
 │   ├── images/                # README용 웹 화면 스크린샷 (상담·디버깅·그래프)
+│   ├── okf-interview-guide.md # OKF 개념·저장소 아키텍처·검색 설정 9개·평가·기술면접 Q&A 통합 가이드
 │   ├── okf-learning-plan.md   # 전체 학습·실습 계획 (기준 문서)
 │   ├── okf-modules.md         # src/okf 모듈별 역할과 CLI별 흐름 (구조를 바꾸면 함께 갱신)
 │   ├── answer-pipeline.md     # 질문 → 답변 처리 순서와 단계별 고도화 지점 (흐름을 바꾸면 함께 갱신)
+│   ├── search-options.md      # 검색 설정 Options 항목별 개념·원리·비유 (옵션을 바꾸면 함께 갱신)
 │   ├── hybrid-search/         # 하이브리드 검색 문서 (README 목차, research.md 리서치·실험 설계, glossary.md 용어 해설)
+│   ├── retrieval-techniques/  # 검색·답변 정확도 기술 조사 (README 목차·hybrid-search와의 관계, research.md 기술별 판단·RAG/CAG/GraphRAG 판정)
 │   ├── okf-v0.3-changes.md    # v0.2 → v0.3 변경 안내 (깨지는 변경, 절 번호 대응, 이 저장소의 결정)
 │   ├── okf-skills-comparison.md # 공식·외부 OKF 스킬 비교
 │   ├── voc-answer-guide.md    # 상담 말투 가이드 (디버깅 화면 말투 설정이 지시문 뒤에 붙임, 근거로 쓰지 않음)
@@ -68,7 +71,7 @@ okf-playbook/
 │   ├── sample_mart_faq/       # 테스트용 마트 FAQ의 OKF v0.3 번들
 │   │   ├── index.md · log.md  # 번들 목차와 변경 기록
 │   │   ├── faqs/              # 카테고리별 목차와 질문별 Markdown
-│   │   ├── topics/            # 카테고리를 가로지르는 주제 허브 29개 (type: Topic, FAQ마다 하나에 속함)
+│   │   ├── topics/            # 카테고리를 가로지르는 주제 허브 28개 (type: Topic, FAQ마다 하나에 속함) + topics/index.md
 │   │   └── references/        # 원본 JSON 사본과 자료 목차
 │   ├── hf_faq/                # 한국주택금융공사 FAQ의 OKF v0.3 번들 (조정 번들, 메타 보강판)
 │   │   ├── index.md · log.md  # 번들 목차와 변경 기록(변환 규칙·원문 모순 포함)
@@ -79,18 +82,20 @@ okf-playbook/
 │       ├── index.md · log.md  # 번들 목차(스크립트)와 변경 기록(사람이 씀: 변환 규칙·건수·빈 값·중복·이상 글자)
 │       ├── recipes/           # 요리종류 6개 폴더별 목차와 레시피 1,156개 (type: Recipe, rcp-<RCP_SEQ>.md)
 │       └── references/        # 원본 JSON 사본 2개와 출처·이용 조건·SHA-256 목차
-├── shared/claude/             # 웹·서버 공용 모델 옵션, 요청 변환, 타입, 생성 이벤트 프로토콜(protocol.ts: NDJSON 인코딩·디코딩·요청 검증·오류 문구)
+├── shared/claude/             # 웹·서버 공용 모델 옵션·가격표(models.ts), 도구 정의(tools.ts), 요청 변환(apiRequest.ts), 타입(types.ts), 생성·탐색 이벤트 프로토콜(protocol.ts: NDJSON 인코딩·디코딩·요청 검증·오류 문구)
 ├── src/okf/                   # 검증·검색 로직 (파일 시스템과 분리, 웹 UI에서 재사용)
 │   ├── types.ts               # Bundle = Map<경로, 내용>, Issue
 │   ├── load.ts                # 디렉터리 → Bundle
+│   ├── bundle-meta.ts         # 번들 메타데이터 읽기(readBundleMeta, okf_version 검사; 웹·서버 공용)
 │   ├── concept.ts             # 개념 읽기: 파일을 한 번 나누고 파싱 (frontmatter 상태, 링크, Concept). 다른 모듈은 이 결과를 읽는다
+│   ├── tools.ts               # 메모리 번들 도구 순수 함수(toolRead·toolScan·toolGrep·executeBundleTool, frontmatter 제거)
 │   ├── search-settings.ts     # 검색 설정: 기본값·범위·번들별 설정·덮어쓰기·검증·같은지·설명 (웹·CLI·평가 공용)
 │   ├── args.ts                # CLI 인자 → 검색 설정 검증 (retrieve·prompt·check-answer·compare 공용)
 │   ├── ask.ts                 # 질의응답: 검색 → 신뢰·주의 판정 → 프롬프트 (CLI·웹 UI 공용)
 │   ├── validate.ts            # Bundle → Issue[] (3회차 실습, 공식 검증기 규칙 이식. 검증 기준)
 │   ├── retrieve.ts            # Bundle + 질문 → 고른 개념과 이유 (4회차 실습)
 │   ├── answer.ts              # 프롬프트 만들기, 답변 인용 검사 (5회차 실습)
-│   ├── request.ts             # 웹 화면의 모델 요청 조립: system(지시문+말투 설정)·user(날짜+문서+질문)와 요청 조립 기록
+│   ├── request.ts             # 웹 화면의 모델 요청 조립(search·all·toc·agent): system(지시문+답변 형식+말투 설정)·user(날짜+문서/목차/인덱스+질문)와 요청 조립 기록
 │   ├── compare.ts             # 검색 설정 비교, 판정과 표 (6회차 실습)
 │   ├── suite.ts               # 평가셋 YAML 읽기·검사 (형식 okf-eval-suite/1, evals/README.md)
 │   ├── evaluate.ts            # 평가셋 채점: 근거 모두 찾음·Recall·MRR·답 없음 0개 선택, 검색 설정 조합표, 순위만 지표, 기준 곡선
@@ -113,14 +118,14 @@ okf-playbook/
 ├── evaluation.md              # 질문별 검색·답변 평가표 (4~9회차에 채움)
 ├── package.json · tsconfig.json  # Node 22.18+ TS 직접 실행, yaml 패키지
 ├── .env.example               # 로컬 Express용 ANTHROPIC_API_KEY, 레시피 원본 받기용 FOODSAFETY_API_KEY 예시 (값 없이 이름만, .env로 복사)
-├── server/                    # 로컬 Express API (pnpm dev:api). app.ts = createApp({ generate }), generate.ts = SDK 호출 결과 → GenerationResult, errors.ts = SDK 오류 → GenerationError(화면 문구), index.ts = 키 읽기·listen. 의존성은 server/package.json
+├── server/                    # 로컬 Express API (pnpm dev:api). app.ts = createApp({ generate, explore }), bundles.ts = 허용 번들 목록 로딩(loadAllowedBundle), agent.ts = 수동 도구 루프(explore), generate.ts = SDK 호출 결과 → GenerationResult, errors.ts = SDK 오류 → GenerationError(화면 문구), index.ts = 키 읽기·listen. 의존성은 server/package.json
 ├── web/                       # 웹 화면 (pnpm dev / pnpm build:web), 웹 의존성은 web/package.json
 │   ├── vite.config.ts · tsconfig.json · index.html
 │   └── src/
 │       ├── app/               # 앱 틀: 테마·라우터·좌측 메뉴(AppShell + SideNav)
-│       ├── config/            # 번들 자동 탐색·번들별 설정(bundles.ts)·평가셋 읽기(evals.ts)·라우트·모델 표시 및 기본값(models.ts)
-│       ├── lib/               # 브라우저 번들 로딩과 Claude API 호출
-│       ├── features/          # 화면별 기능: bundles·qa(공용 처리, 실행 store는 qa/runs.ts, 번들별 store 모음은 qa/QaSessionsProvider.tsx)·chat(상담, 대화 기록 저장은 chat/history.ts·session.ts)·debug(디버깅)·eval(평가셋으로 검색 설정별 결과 비교, 기록은 localStorage)·graph(Sigma.js)
+│       ├── config/            # 번들 자동 탐색·번들별 설정(bundles.ts)·번들별 답변 형식(answerFormats.ts)·평가셋 읽기(evals.ts)·라우트·모델 표시 및 기본값(models.ts)
+│       ├── lib/               # 브라우저 번들 로딩과 Claude 호출(claude/generate.ts·claude/explore.ts)
+│       ├── features/          # 화면별 기능: bundles·qa(공용 처리, 실행 store는 qa/runs.ts, 번들별 store 모음은 qa/QaSessionsProvider.tsx)·chat(상담, 대화 기록 저장은 chat/history.ts·session.ts)·debug(디버깅: RunComparisonTable.tsx 비교표·record/ExplorationTimeline.tsx 탐색 타임라인 등)·eval(평가셋으로 검색 설정별 결과 비교, 기록은 localStorage)·graph(Sigma.js)
 │       ├── shared/            # 화면 공용 UI·유틸
 │       └── styles/            # 전역 CSS (Astryx 레이어 순서)
 │
@@ -129,7 +134,7 @@ okf-playbook/
 └── (다음) 배포용 서버
 ```
 
-디렉터리를 추가하거나 옮기면 이 구조도를 함께 갱신한다. 새 번들은 `bundles/<이름>/`에 두고 그 `index.md`에 `okf_version`을 넣는다. 웹 화면은 `bundles/` 아래를 자동으로 찾는다. 예시 질문이나 다른 말투 설정이 필요할 때만 `web/src/config/bundles.ts`의 `BUNDLE_SETTINGS`에 적는다. 검색 설정이 기본값(BM25)과 달라야 할 때만 `src/okf/search-settings.ts`의 `BUNDLE_RETRIEVAL`에 적는다(웹·CLI 공용, 개념이 아주 적은 번들은 겹친 수).
+디렉터리를 추가하거나 옮기면 이 구조도를 함께 갱신한다. 새 번들은 `bundles/<이름>/`에 두고 그 `index.md`에 `okf_version`을 넣는다. 웹 화면은 `bundles/` 아래를 자동으로 찾는다. 예시 질문·답변 형식(`answerFormat`)이나 다른 말투 설정이 필요할 때만 `web/src/config/bundles.ts`의 `BUNDLE_SETTINGS`에 적는다. 검색 설정이 기본값(BM25)과 달라야 할 때만 `src/okf/search-settings.ts`의 `BUNDLE_RETRIEVAL`에 적는다(웹·CLI 공용, 개념이 아주 적은 번들은 겹친 수).
 
 ## 주석 금지
 

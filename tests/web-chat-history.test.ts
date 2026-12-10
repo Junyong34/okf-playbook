@@ -15,6 +15,7 @@ const source: RunBundle = {
   bundle: new Map([
     ['policies/returns.md', '---\ntype: Policy\ntitle: 반품 정책\n---\n\n# 반품 조건\n\n반품은 수령 후 7일 이내에 신청한다.\n'],
   ]),
+  answerFormat: null,
   voice: null,
 };
 

@@ -106,11 +106,53 @@ describe('createApp', () => {
     await assert.rejects(read(response), (error) => error instanceof GenerationFailure && error.detail.kind === 'bad-request');
   });
 
-  test('1MB를 넘으면 413', async () => {
-    const big = { ...body, request: { ...body.request, system: 'x'.repeat(1_100_000) } };
+  test('허용한 TextBlock 배열 필드만 생성기에 넘긴다', async () => {
+    calls = [];
+    behavior = async () => result;
+    const payload = {
+      ...body,
+      request: {
+        ...body.request,
+        messages: [
+          {
+            role: 'user',
+            extraMsg: true,
+            content: [
+              { type: 'text', text: '문서', cache_control: { type: 'ephemeral' }, extraBlock: 1 },
+              { type: 'text', text: '질문', extraBlock: 2 },
+            ],
+          },
+        ],
+      },
+    };
+    const response = await post(app.url, payload);
+    assert.equal(response.status, 200);
+    await read(response);
+    assert.deepEqual(calls[0].request, {
+      system: '지시문',
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '문서', cache_control: { type: 'ephemeral' } },
+            { type: 'text', text: '질문' },
+          ],
+        },
+      ],
+    });
+  });
+
+  test('1.1MB 요청은 통과하고 4MB를 넘으면 413', async () => {
+    behavior = async () => result;
+    const medium = { ...body, request: { ...body.request, system: 'x'.repeat(1_100_000) } };
+    const okResponse = await post(app.url, medium);
+    assert.equal(okResponse.status, 200);
+    await read(okResponse);
+
+    const big = { ...body, request: { ...body.request, system: 'x'.repeat(4_300_000) } };
     const response = await post(app.url, big);
     assert.equal(response.status, 413);
-    await assert.rejects(read(response), (error) => error instanceof GenerationFailure && error.detail.status === 413);
+    await assert.rejects(read(response), (error) => error instanceof GenerationFailure && error.detail.status === 413 && /4MB/.test(error.detail.message));
   });
 
   test('클라이언트가 끊으면 생성기 signal도 끊긴다', async () => {
@@ -156,7 +198,7 @@ describe('toGenerationResult', () => {
   }) as unknown as FinalMessage;
 
   test('text 블록만 이어 붙이고 usage의 null은 0으로', () => {
-    const got = toGenerationResult(message());
+    const got = toGenerationResult(message(), 'claude-opus-5-5');
     assert.equal(got.text, '가능합니다.');
     assert.deepEqual(got.usage, { input: 10, output: 5, cacheRead: 3, cacheWrite: 0 });
     assert.equal(got.fallbackUsed, false);
@@ -164,18 +206,50 @@ describe('toGenerationResult', () => {
   });
 
   test('모르는 stop_reason은 other', () => {
-    assert.equal(toGenerationResult(message({ stop_reason: 'model_context_window_exceeded' })).stopReason, 'other');
+    assert.equal(toGenerationResult(message({ stop_reason: 'model_context_window_exceeded' }), 'claude-opus-5-5').stopReason, 'other');
   });
 
   test('usage.iterations에 fallback_message가 있으면 fallbackUsed', () => {
     const usage = { input_tokens: 1, output_tokens: 1, iterations: [{ type: 'message' }, { type: 'fallback_message' }] };
-    const got = toGenerationResult(message({ model: 'claude-sonnet-5-5', usage }));
+    const got = toGenerationResult(message({ model: 'claude-sonnet-5-5', usage }), 'claude-opus-5-5');
     assert.equal(got.fallbackUsed, true);
     assert.equal(got.servedModel, 'claude-sonnet-5-5');
   });
 
+  test('도구 호출로 끝난 턴은 tool_use다', () => {
+    assert.equal(toGenerationResult(message({ stop_reason: 'tool_use' }), 'claude-opus-5-5').stopReason, 'tool_use');
+  });
+
+  test('거절된 시도는 출력이 있거나 과금 분류일 때만 billedDeclines에 넣는다', () => {
+    const counts = (output_tokens: number) => ({ input_tokens: 100, output_tokens, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 });
+    const declined = (category: string | null, output: number) =>
+      toGenerationResult(
+        message({
+          model: 'claude-opus-4-8',
+          content: [
+            { type: 'fallback', from: { model: 'claude-opus-5-5' }, to: { model: 'claude-opus-4-8' }, trigger: { type: 'refusal', category } },
+            { type: 'text', text: '답' },
+          ],
+          usage: {
+            ...counts(7),
+            iterations: [
+              { type: 'message', model: 'claude-opus-5-5', ...counts(output) },
+              { type: 'fallback_message', model: 'claude-opus-4-8', ...counts(7) },
+            ],
+          },
+        }),
+        'claude-opus-5-5',
+      ).billedDeclines;
+    const billed = (output: number) => [{ model: 'claude-opus-5-5', usage: { input: 100, output, cacheRead: 0, cacheWrite: 0 } }];
+
+    assert.equal(declined('cyber', 0), undefined);
+    assert.equal(declined(null, 0), undefined);
+    assert.deepEqual(declined('bio', 0), billed(0));
+    assert.deepEqual(declined('cyber', 12), billed(12));
+  });
+
   test('거절이면 stop_details를 refusal로', () => {
-    const got = toGenerationResult(message({ stop_reason: 'refusal', stop_details: { category: 'cyber', explanation: null } }));
+    const got = toGenerationResult(message({ stop_reason: 'refusal', stop_details: { category: 'cyber', explanation: null } }), 'claude-opus-5-5');
     assert.equal(got.stopReason, 'refusal');
     assert.deepEqual(got.refusal, { category: 'cyber', explanation: null });
   });

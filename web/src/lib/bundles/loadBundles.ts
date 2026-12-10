@@ -4,7 +4,7 @@ import type { Options as RetrievalOptions } from '@okf/retrieve.ts';
 import { retrievalFor } from '@okf/search-settings.ts';
 import { readConcepts } from '@okf/concept.ts';
 import { BUNDLE_ASSET_KEYS, BUNDLE_DOCUMENTS, BUNDLE_SETTINGS, BUNDLES_DIR, DEFAULT_VOICE } from '@/config/bundles.ts';
-import { readBundleMeta } from './bundleMeta.ts';
+import { readBundleMeta } from '@okf/bundle-meta.ts';
 import { groupByBundle, orderBundleIds } from './groupByBundle.ts';
 import { toBundle } from './toBundle.ts';
 
@@ -17,6 +17,7 @@ export type LoadedBundle = {
   root: string;
   okfVersion: string;
   bundle: Bundle;
+  answerFormat: string | null;
   voice: VoiceGuide | null;
   sampleQuestions: string[];
   retrieval: RetrievalOptions;
@@ -40,6 +41,7 @@ function discover(): LoadedBundle[] {
       root: files.root,
       okfVersion: meta.okfVersion,
       bundle,
+      answerFormat: settings.answerFormat ?? null,
       voice: settings.voice === undefined ? DEFAULT_VOICE : settings.voice,
       sampleQuestions: settings.sampleQuestions ?? [],
       retrieval: retrievalFor(files.id),

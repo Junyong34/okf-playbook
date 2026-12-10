@@ -1,10 +1,24 @@
-import type { Caution, Tier } from '../../../../src/okf/trust.ts';
+import type { RetrievalMode } from '../../../../src/okf/request.ts';
 import type { Pick } from '../../../../src/okf/retrieve.ts';
+import type { Caution, Tier } from '../../../../src/okf/trust.ts';
 import type { StopReason } from '../../../../shared/claude/types.ts';
-import type { RunPhase } from './runs.ts';
+import type { CacheState, RunPhase } from './runs.ts';
 
-type BadgeVariant = 'neutral' | 'info' | 'success' | 'warning' | 'error';
+type BadgeVariant = 'neutral' | 'info' | 'success' | 'warning' | 'error' | 'teal';
 type DotVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'error';
+
+export const CACHE_STATE_LABEL: Record<CacheState, { label: string; variant: BadgeVariant }> = {
+  cold: { label: 'Cold', variant: 'neutral' },
+  warm: { label: 'Warm', variant: 'teal' },
+  none: { label: '-', variant: 'neutral' },
+};
+
+export const MODE_LABEL: Record<RetrievalMode, string> = {
+  search: '검색',
+  all: '전체',
+  toc: '목차',
+  agent: '에이전트',
+};
 
 export const TIER_LABEL: Record<Tier, { label: string; variant: BadgeVariant }> = {
   'human-reviewed': { label: '사람 검토', variant: 'success' },
@@ -28,6 +42,7 @@ export const VIA_LABEL: Record<Pick['via'], string> = {
 
 export const PHASE_LABEL: Record<RunPhase, { label: string; dot: DotVariant }> = {
   streaming: { label: '생성 중', dot: 'accent' },
+  exploring: { label: '탐색 중', dot: 'accent' },
   done: { label: '완료', dot: 'success' },
   stopped: { label: '중단됨', dot: 'warning' },
   error: { label: '오류', dot: 'error' },
@@ -39,6 +54,7 @@ export const STOP_REASON_LABEL: Record<StopReason, string> = {
   end_turn: '정상 종료',
   max_tokens: '출력 상한 도달',
   stop_sequence: '중지 문자열',
+  tool_use: '도구 호출',
   refusal: '거절',
   pause_turn: '일시 중지',
   other: '기타',

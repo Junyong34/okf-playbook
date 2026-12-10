@@ -6,21 +6,21 @@ import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { useBundles } from '@/features/bundles/BundleContext.ts';
-import type { QaRun } from '@/features/qa/runs.ts';
+import { isRunning, providedPathsOf, type QaRun } from '@/features/qa/runs.ts';
 import { SettingsGroup } from './SettingsGroup.tsx';
 
 export function CitationCheckView({ run }: { run: QaRun }) {
   const { titleOf } = useBundles();
   const check = run.check;
-  const provided = run.prepared.assembled.record.providedPaths;
+  const provided = providedPathsOf(run);
+  const seenOnly = run.seenPaths.filter((p) => !provided.includes(p));
 
   if (!check) {
-    const reason =
-      run.phase === 'streaming'
-        ? '답변이 끝나면 검사합니다.'
-        : run.result?.refusal
-          ? '거절된 답변은 검사하지 않습니다.'
-          : '모델 답변이 있어야 검사할 수 있습니다.';
+    const reason = isRunning(run)
+      ? '답변이 끝나면 검사합니다.'
+      : run.result?.refusal
+        ? '거절된 답변은 검사하지 않습니다.'
+        : '모델 답변이 있어야 검사할 수 있습니다.';
     return <EmptyState title="검사 결과가 없습니다" description={reason} isCompact />;
   }
 
@@ -61,6 +61,18 @@ export function CitationCheckView({ run }: { run: QaRun }) {
           </HStack>
         )}
       </SettingsGroup>
+
+      {seenOnly.length > 0 && (
+        <SettingsGroup
+          title={`목록·검색에만 보임 (${seenOnly.length}개)`}
+          description="scan이나 grep 결과에 나왔지만 read 도구로 본문을 열지 않은 개념입니다. 본문을 열지 않고 인용하면 지어낸 인용으로 잡힙니다.">
+          <HStack gap={1} wrap="wrap">
+            {seenOnly.map((p) => (
+              <Token key={p} size="sm" label={titleOf(p) ?? p} description={p} />
+            ))}
+          </HStack>
+        </SettingsGroup>
+      )}
 
       <SettingsGroup
         title="인용 없음 (확인 필요)"

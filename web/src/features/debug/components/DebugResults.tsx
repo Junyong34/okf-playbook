@@ -4,19 +4,22 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { BeakerIcon } from '@heroicons/react/24/outline';
-import type { QaRun } from '@/features/qa/runs.ts';
+import { isRunning, type QaRun } from '@/features/qa/runs.ts';
 import { AnswerView } from './AnswerView.tsx';
 import { CitationCheckView } from './CitationCheckView.tsx';
 import { ModelRequestView } from './ModelRequestView.tsx';
 import { AssemblyRecordView } from './record/AssemblyRecordView.tsx';
+import { RunComparisonTable } from './RunComparisonTable.tsx';
 import { RunSummary } from './RunSummary.tsx';
 
-export type ResultTab = 'record' | 'request' | 'answer' | 'check';
+export type ResultTab = 'record' | 'request' | 'answer' | 'check' | 'compare';
 
 type DebugResultsProps = {
   run: QaRun | null;
+  runs: readonly QaRun[];
   tab: ResultTab;
   onTabChange: (tab: ResultTab) => void;
+  onSelectRun: (runId: string) => void;
   onRetry: () => void;
 };
 
@@ -27,7 +30,7 @@ function checkBadge(run: QaRun) {
   return <Badge variant="success" label="OK" />;
 }
 
-export function DebugResults({ run, tab, onTabChange, onRetry }: DebugResultsProps) {
+export function DebugResults({ run, runs, tab, onTabChange, onSelectRun, onRetry }: DebugResultsProps) {
   if (!run) {
     return (
       <VStack height="100%" hAlign="center" vAlign="center">
@@ -45,13 +48,29 @@ export function DebugResults({ run, tab, onTabChange, onRetry }: DebugResultsPro
       <TabList value={tab} onChange={(v) => onTabChange(v as ResultTab)} hasDivider>
         <Tab value="record" label="요청 조립 기록" />
         <Tab value="request" label="모델 요청" />
-        <Tab value="answer" label="답변" endContent={run.phase === 'streaming' ? <Badge variant="info" label="생성 중" /> : undefined} />
+        <Tab
+          value="answer"
+          label="답변"
+          endContent={isRunning(run) ? <Badge variant="info" label={run.phase === 'exploring' ? '탐색 중' : '생성 중'} /> : undefined}
+        />
         <Tab value="check" label="인용 검사" endContent={checkBadge(run)} />
+        <Tab value="compare" label="비교" endContent={<Badge variant="neutral" label={String(runs.length)} />} />
       </TabList>
       {tab === 'record' && <AssemblyRecordView run={run} />}
       {tab === 'request' && <ModelRequestView run={run} />}
       {tab === 'answer' && <AnswerView run={run} onRetry={onRetry} />}
       {tab === 'check' && <CitationCheckView run={run} />}
+      {tab === 'compare' && (
+        <RunComparisonTable
+          runs={runs}
+          activeRunId={run.id}
+          onSelectRun={(id) => {
+            const picked = runs.find((item) => item.id === id);
+            onSelectRun(id);
+            onTabChange(picked && (picked.phase === 'assembled' || picked.phase === 'skipped') ? 'record' : 'answer');
+          }}
+        />
+      )}
     </VStack>
   );
 }

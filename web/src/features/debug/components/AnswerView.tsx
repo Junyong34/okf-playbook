@@ -10,7 +10,7 @@ import { AnswerMarkdown } from '@/features/qa/components/AnswerMarkdown.tsx';
 import { GenerationErrorBanner } from '@/features/qa/components/GenerationErrorBanner.tsx';
 import { RefusalBanner } from '@/features/qa/components/RefusalBanner.tsx';
 import { NO_PICKS_ANSWER, STOP_REASON_LABEL } from '@/features/qa/labels.ts';
-import type { QaRun } from '@/features/qa/runs.ts';
+import { isRunning, providedPathsOf, type QaRun } from '@/features/qa/runs.ts';
 import { TextBlock } from '@/shared/ui/TextBlock.tsx';
 
 type ViewMode = 'rendered' | 'raw';
@@ -19,7 +19,7 @@ type AnswerViewProps = { run: QaRun; onRetry: () => void };
 
 export function AnswerView({ run, onRetry }: AnswerViewProps) {
   const [mode, setMode] = useState<ViewMode>('rendered');
-  const providedPaths = run.prepared.assembled.record.providedPaths;
+  const providedPaths = providedPathsOf(run);
 
   if (run.phase === 'assembled') {
     return <EmptyState title="모델을 부르지 않았습니다" description="조립만 보기로 실행했습니다. 모델 호출로 다시 실행하세요." isCompact />;
@@ -35,8 +35,9 @@ export function AnswerView({ run, onRetry }: AnswerViewProps) {
     );
   }
 
-  const isStreaming = run.phase === 'streaming';
+  const running = isRunning(run);
   const stopReason = run.result?.stopReason;
+  const runningLabel = run.phase === 'exploring' ? '탐색 중' : '생성 중';
 
   return (
     <VStack gap={3}>
@@ -48,9 +49,15 @@ export function AnswerView({ run, onRetry }: AnswerViewProps) {
       <HStack gap={3} vAlign="center">
         <StackItem size="fill">
           <HStack gap={2} vAlign="center">
-            {isStreaming && <Spinner size="sm" label="생성 중" />}
+            {running && <Spinner size="sm" label={runningLabel} />}
             <Text type="supporting">
-              {isStreaming ? '받는 중' : stopReason ? `종료 이유: ${STOP_REASON_LABEL[stopReason]}` : ''}
+              {running
+                ? run.phase === 'exploring'
+                  ? '탐색 중'
+                  : '받는 중'
+                : stopReason
+                  ? `종료 이유: ${STOP_REASON_LABEL[stopReason]}`
+                  : ''}
             </Text>
           </HStack>
         </StackItem>
@@ -60,11 +67,15 @@ export function AnswerView({ run, onRetry }: AnswerViewProps) {
         </SegmentedControl>
       </HStack>
 
-      {run.text === '' && isStreaming ? (
-        <Text type="supporting">첫 글자를 기다리는 중입니다.</Text>
+      {run.text === '' ? (
+        running && (
+          <Text type="supporting">
+            {run.phase === 'exploring' ? '도구로 문서를 탐색하고 있습니다.' : '첫 글자를 기다리는 중입니다.'}
+          </Text>
+        )
       ) : mode === 'rendered' ? (
         <Card padding={4}>
-          <AnswerMarkdown text={run.text} providedPaths={providedPaths} isStreaming={isStreaming} density="default" />
+          <AnswerMarkdown text={run.text} providedPaths={providedPaths} isStreaming={running} density="default" />
         </Card>
       ) : (
         <TextBlock title="답변 원문" code={run.text} />

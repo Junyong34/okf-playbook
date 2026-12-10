@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { createChatSession } from '@/features/chat/session.ts';
 import type { HistoryStorage } from '@/features/chat/history.ts';
+import { explore } from '@/lib/claude/explore.ts';
 import { generate } from '@/lib/claude/generate.ts';
 import { createRegistry } from './registry.ts';
 import { createQaRuns } from './runs.ts';
@@ -27,7 +28,7 @@ function createQaSessions(): QaSessions {
   const storage = browserStorage();
   return {
     chat: createRegistry((bundleId) => createChatSession({ runs: createQaRuns({ generate }), storage, bundleId })),
-    debug: createRegistry(() => createQaRuns({ generate })),
+    debug: createRegistry(() => createQaRuns({ generate, explore })),
   };
 }
 
